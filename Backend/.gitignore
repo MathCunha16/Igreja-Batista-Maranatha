@@ -10,6 +10,12 @@ hs_err_pid*
 /out/
 /bin/
 
+# ================== GRADLE CACHE  ==================
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+!gradle/wrapper/gradle-wrapper.properties
+
 # ================== PACOTES GERADOS ==================
 *.jar
 !gradle/wrapper/gradle-wrapper.jar
