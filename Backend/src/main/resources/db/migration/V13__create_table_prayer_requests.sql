@@ -11,4 +11,4 @@ CREATE TABLE IF NOT EXISTS "prayer_requests" (
 
 ALTER TABLE "prayer_requests"
     ADD CONSTRAINT "fk_prayer_requests_user" FOREIGN KEY("user_id") REFERENCES "users"("id")
-        ON UPDATE NO ACTION ON DELETE NO ACTION
+        ON UPDATE NO ACTION ON DELETE NO ACTION;
