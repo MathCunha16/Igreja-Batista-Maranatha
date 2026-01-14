@@ -1,0 +1,42 @@
+package br.com.maranatha.application.impl.user;
+
+import br.com.maranatha.application.port.in.user.CreateUserCommand;
+import br.com.maranatha.application.port.in.user.CreateUserUseCase;
+import br.com.maranatha.application.port.out.PasswordEncoderPort;
+import br.com.maranatha.application.port.out.UserRepositoryPort;
+import br.com.maranatha.domain.model.User;
+import br.com.maranatha.domain.model.enums.UserRole;
+
+import java.time.LocalDateTime;
+import java.util.UUID;
+
+public class CreateUserImpl implements CreateUserUseCase {
+
+    private final UserRepositoryPort userRepositoryPort;
+    private final PasswordEncoderPort passwordEncoderPort;
+
+    public CreateUserImpl(UserRepositoryPort userRepositoryPort, PasswordEncoderPort passwordEncoderPort) {
+        this.userRepositoryPort = userRepositoryPort;
+        this.passwordEncoderPort = passwordEncoderPort;
+    }
+
+    @Override
+    public User create(CreateUserCommand command) {
+        if (userRepositoryPort.existsByEmail(command.email())) {
+            throw new IllegalArgumentException("Email Already Exists");
+        }
+
+        User newUser = new User();
+        newUser.setId(UUID.randomUUID());
+        newUser.setFullName(command.fullName());
+        newUser.setEmail(command.email());
+        newUser.setHashedPassword(passwordEncoderPort.encode(command.password()));
+        // Standart Role
+        newUser.setRole(UserRole.MEMBER);
+        // Audition
+        newUser.setCreatedAt(LocalDateTime.now());
+
+        return userRepositoryPort.save(newUser);
+    }
+
+}

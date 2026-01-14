@@ -1,0 +1,14 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: maranatha-db
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: maranatha_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg-maranatha:/var/lib/postgresql/data
+
+volumes:
+  pg-maranatha:

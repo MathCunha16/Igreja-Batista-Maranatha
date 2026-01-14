@@ -22,3 +22,9 @@ spring:
   flyway:
     enabled: true
     baseline-on-migrate: true
+
+jwt:
+  public:
+    key: classpath:keys/public_key.pem
+  private:
+    key: classpath:keys/private_key.pem
