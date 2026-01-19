@@ -1,4 +1,4 @@
-package br.com.maranatha.adapter.in.web.user.mapper;
+package br.com.maranatha.adapter.in.web.user;
 
 import br.com.maranatha.adapter.in.web.user.dto.CreateUserRequest;
 import br.com.maranatha.adapter.in.web.user.dto.CreateUserResponse;

@@ -23,7 +23,7 @@ repositories {
 }
 
 dependencies {
-	// SPRING BOOT, FLYWAY, HIBERNATE, MAPSTRUCT (Core)
+	// SPRING BOOT, SECURITY FLYWAY, HIBERNATE, MAPSTRUCT (Core)
 	implementation("org.springframework.boot:spring-boot-starter-data-jpa")
 	implementation("org.springframework.boot:spring-boot-starter-flyway")
 	implementation("org.springframework.boot:spring-boot-starter-validation")

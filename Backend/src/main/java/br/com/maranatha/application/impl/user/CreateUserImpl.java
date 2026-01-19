@@ -1,11 +1,13 @@
 package br.com.maranatha.application.impl.user;
 
+import br.com.maranatha.application.exception.ResourceAlreadyExistsException;
 import br.com.maranatha.application.port.in.user.CreateUserCommand;
 import br.com.maranatha.application.port.in.user.CreateUserUseCase;
 import br.com.maranatha.application.port.out.PasswordEncoderPort;
 import br.com.maranatha.application.port.out.UserRepositoryPort;
 import br.com.maranatha.domain.model.User;
 import br.com.maranatha.domain.model.enums.UserRole;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -21,9 +23,10 @@ public class CreateUserImpl implements CreateUserUseCase {
     }
 
     @Override
+    @Transactional
     public User create(CreateUserCommand command) {
         if (userRepositoryPort.existsByEmail(command.email())) {
-            throw new IllegalArgumentException("Email Already Exists");
+            throw new ResourceAlreadyExistsException("User", "email", command.email());
         }
 
         User newUser = new User();

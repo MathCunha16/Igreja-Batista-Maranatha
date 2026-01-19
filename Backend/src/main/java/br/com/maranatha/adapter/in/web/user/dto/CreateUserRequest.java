@@ -1,8 +1,18 @@
 package br.com.maranatha.adapter.in.web.user.dto;
 
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
 public record CreateUserRequest(
+        @NotBlank
         String fullName,
+        @NotBlank
+        @Email
         String email,
+        @NotBlank
+        @Size(min = 6, message = "Password to short, min 6 characters")
+        @Size(max = 128, message = "Password to long, max 128 characters")
         String password
 ) {
 }

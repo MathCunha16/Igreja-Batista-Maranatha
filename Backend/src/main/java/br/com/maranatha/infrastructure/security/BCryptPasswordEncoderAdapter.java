@@ -1,4 +1,4 @@
-package br.com.maranatha.infrastructure.Security;
+package br.com.maranatha.infrastructure.security;
 
 import br.com.maranatha.application.port.out.PasswordEncoderPort;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;

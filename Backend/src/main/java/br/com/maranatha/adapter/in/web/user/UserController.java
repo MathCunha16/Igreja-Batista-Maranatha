@@ -2,10 +2,10 @@ package br.com.maranatha.adapter.in.web.user;
 
 import br.com.maranatha.adapter.in.web.user.dto.CreateUserRequest;
 import br.com.maranatha.adapter.in.web.user.dto.CreateUserResponse;
-import br.com.maranatha.adapter.in.web.user.mapper.UserWebMapper;
 import br.com.maranatha.application.port.in.user.CreateUserCommand;
 import br.com.maranatha.application.port.in.user.CreateUserUseCase;
 import br.com.maranatha.domain.model.User;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -28,7 +28,7 @@ public class UserController {
     }
 
     @PostMapping
-    public ResponseEntity<CreateUserResponse> create(@RequestBody CreateUserRequest request,
+    public ResponseEntity<CreateUserResponse> create(@RequestBody @Valid CreateUserRequest request,
                                                      UriComponentsBuilder uriBuilder) {
 
         CreateUserCommand command = userWebMapper.toCommand(request);
