@@ -1,8 +1,10 @@
 package br.com.maranatha.infrastructure.configuration;
 
 import br.com.maranatha.application.impl.auth.LoginImpl;
+import br.com.maranatha.application.impl.auth.LogoutImpl;
 import br.com.maranatha.application.impl.auth.RefreshTokenImpl;
 import br.com.maranatha.application.port.in.auth.LoginUseCase;
+import br.com.maranatha.application.port.in.auth.LogoutUseCase;
 import br.com.maranatha.application.port.in.auth.RefreshTokenUseCase;
 import br.com.maranatha.application.port.out.PasswordEncoderPort;
 import br.com.maranatha.application.port.out.RefreshTokenRepositoryPort;
@@ -40,5 +42,10 @@ public class AuthBeanConfig {
                 tokenManagement,
                 userRepository
         );
+    }
+
+    @Bean
+    public LogoutUseCase logoutUseCase(RefreshTokenRepositoryPort refreshTokenRepository){
+        return new LogoutImpl(refreshTokenRepository);
     }
 }

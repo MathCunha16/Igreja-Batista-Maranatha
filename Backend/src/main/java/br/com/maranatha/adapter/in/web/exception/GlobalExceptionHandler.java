@@ -32,7 +32,7 @@ public class GlobalExceptionHandler {
         return buildResponse(HttpStatus.UNAUTHORIZED, ErrorCode.TOKEN_EXPIRED, ex.getMessage());
     }
 
-    @ExceptionHandler(InvalidTokenException.class)
+    @ExceptionHandler(InvalidTokenException.class) // --> 400 Bad Request
     public ResponseEntity<ApiErrorResponse> handleInvalidToken(InvalidTokenException ex) {
         return buildResponse(HttpStatus.BAD_REQUEST, ErrorCode.INVALID_TOKEN, ex.getMessage());
     }

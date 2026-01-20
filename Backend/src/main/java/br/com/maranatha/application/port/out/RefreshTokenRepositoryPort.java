@@ -15,5 +15,8 @@ public interface RefreshTokenRepositoryPort {
 
     void deleteById(UUID id);
 
-    void deleteByUserId(UUID userId);
+    void deleteByToken(String token);
+
+    // For future logout all devices feature
+    // void deleteByUserId(UUID userId);
 }

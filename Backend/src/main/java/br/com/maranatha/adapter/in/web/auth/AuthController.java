@@ -2,11 +2,9 @@ package br.com.maranatha.adapter.in.web.auth;
 
 import br.com.maranatha.adapter.in.web.auth.dto.LoginRequest;
 import br.com.maranatha.adapter.in.web.auth.dto.LoginResponse;
+import br.com.maranatha.adapter.in.web.auth.dto.LogoutRequest;
 import br.com.maranatha.adapter.in.web.auth.dto.RefreshTokenRequest;
-import br.com.maranatha.application.port.in.auth.LoginCommand;
-import br.com.maranatha.application.port.in.auth.LoginOutput;
-import br.com.maranatha.application.port.in.auth.LoginUseCase;
-import br.com.maranatha.application.port.in.auth.RefreshTokenUseCase;
+import br.com.maranatha.application.port.in.auth.*;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -20,11 +18,13 @@ public class AuthController {
 
     private final LoginUseCase loginUseCase;
     private final RefreshTokenUseCase refreshTokenUseCase;
+    private final LogoutUseCase logoutUseCase;
     private final AuthWebMapper authWebMapper;
 
-    public AuthController(LoginUseCase loginUseCase, RefreshTokenUseCase refreshTokenUseCase, AuthWebMapper authWebMapper) {
+    public AuthController(LoginUseCase loginUseCase, RefreshTokenUseCase refreshTokenUseCase, LogoutUseCase logoutUseCase, AuthWebMapper authWebMapper) {
         this.loginUseCase = loginUseCase;
         this.refreshTokenUseCase = refreshTokenUseCase;
+        this.logoutUseCase = logoutUseCase;
         this.authWebMapper = authWebMapper;
     }
 
@@ -48,5 +48,11 @@ public class AuthController {
         LoginResponse response = authWebMapper.toResponse(output);
 
         return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout(@RequestBody @Valid LogoutRequest request) {
+        logoutUseCase.logout(request.refreshToken());
+        return ResponseEntity.noContent().build();
     }
 }

@@ -57,8 +57,8 @@ public class RefreshTokenPersistenceAdapter implements RefreshTokenRepositoryPor
     }
 
     @Override
-    public void deleteByUserId(UUID userId) {
-        refreshTokenRepository.deleteByUserId(userId);
+    public void deleteByToken(String token) {
+        refreshTokenRepository.deleteByTokenHash(hashToken(token));
     }
 
     private String hashToken(String rawToken) {
