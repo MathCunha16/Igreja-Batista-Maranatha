@@ -1,4 +1,4 @@
-package br.com.maranatha.application.port.out;
+package br.com.maranatha.application.port.out.security;
 
 public interface PasswordEncoderPort {
     String encode(String password);

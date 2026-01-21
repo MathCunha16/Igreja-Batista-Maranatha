@@ -1,7 +1,7 @@
 package br.com.maranatha.application.impl.auth;
 
 import br.com.maranatha.application.port.in.auth.LogoutUseCase;
-import br.com.maranatha.application.port.out.RefreshTokenRepositoryPort;
+import br.com.maranatha.application.port.out.persistence.RefreshTokenRepositoryPort;
 import jakarta.transaction.Transactional;
 
 public class LogoutImpl implements LogoutUseCase {

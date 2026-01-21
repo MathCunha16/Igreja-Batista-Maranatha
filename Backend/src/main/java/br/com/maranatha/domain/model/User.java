@@ -17,17 +17,17 @@ public class User extends BaseEntity {
     private String cpf;
     private String asaasCustomerId;
     private UserRole role;
-    private String avatarUrl;
+    private String profileImageKey;
 
     public User() {}
 
 
-    public User(UUID id, String fullName, String email, UserRole role, String avatarUrl, String asaasCustomerId, String phone, String hashedPassword, String cpf, LocalDateTime createdAt, LocalDateTime updatedAt) {
+    public User(UUID id, String fullName, String email, UserRole role, String profileImageKey, String asaasCustomerId, String phone, String hashedPassword, String cpf, LocalDateTime createdAt, LocalDateTime updatedAt) {
         this.id = id;
         this.fullName = fullName;
         this.email = email;
         this.role = role;
-        this.avatarUrl = avatarUrl;
+        this.profileImageKey = profileImageKey;
         this.asaasCustomerId = asaasCustomerId;
         this.phone = phone;
         this.hashedPassword = hashedPassword;
@@ -104,12 +104,12 @@ public class User extends BaseEntity {
         this.role = role;
     }
 
-    public String getAvatarUrl() {
-        return avatarUrl;
+    public String getProfileImageKey() {
+        return profileImageKey;
     }
 
-    public void setAvatarUrl(String avatarUrl) {
-        this.avatarUrl = avatarUrl;
+    public void setProfileImageKey(String profileImageKey) {
+        this.profileImageKey = profileImageKey;
     }
 
     @Override

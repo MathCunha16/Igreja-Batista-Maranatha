@@ -6,10 +6,10 @@ import br.com.maranatha.application.impl.auth.RefreshTokenImpl;
 import br.com.maranatha.application.port.in.auth.LoginUseCase;
 import br.com.maranatha.application.port.in.auth.LogoutUseCase;
 import br.com.maranatha.application.port.in.auth.RefreshTokenUseCase;
-import br.com.maranatha.application.port.out.PasswordEncoderPort;
-import br.com.maranatha.application.port.out.RefreshTokenRepositoryPort;
-import br.com.maranatha.application.port.out.TokenManagementPort;
-import br.com.maranatha.application.port.out.UserRepositoryPort;
+import br.com.maranatha.application.port.out.security.PasswordEncoderPort;
+import br.com.maranatha.application.port.out.persistence.RefreshTokenRepositoryPort;
+import br.com.maranatha.application.port.out.security.TokenManagementPort;
+import br.com.maranatha.application.port.out.persistence.UserRepositoryPort;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 

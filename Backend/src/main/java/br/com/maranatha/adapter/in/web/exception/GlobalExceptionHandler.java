@@ -5,9 +5,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authorization.AuthorizationDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -61,6 +64,33 @@ public class GlobalExceptionHandler {
                 errors
         );
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+    }
+
+    @ExceptionHandler(FileUploadException.class) // --> 502 Bad Gateway
+    public ResponseEntity<ApiErrorResponse> handleFileUpload(FileUploadException ex) {
+        logger.error("Failed to upload file to storage", ex);
+        return buildResponse(HttpStatus.BAD_GATEWAY, ErrorCode.FILE_UPLOAD_ERROR, ex.getMessage());
+    }
+
+    @ExceptionHandler({AccessDeniedException.class, AuthorizationDeniedException.class}) // --> 403 Forbidden
+    public ResponseEntity<ApiErrorResponse> handleAccessDenied(Exception ex) {
+
+        logger.warn("Access denied {}", ex.getMessage());
+
+        return buildResponse(
+                HttpStatus.FORBIDDEN, ErrorCode.ACCESS_DENIED, "Access denied: You do not have permission to perform this action.");
+    }
+
+    @ExceptionHandler(ResponseStatusException.class) // --> ? ? ?
+    public ResponseEntity<ApiErrorResponse> handleResponseStatusException(ResponseStatusException ex) {
+        HttpStatus status = HttpStatus.valueOf(ex.getStatusCode().value());
+        String message = ex.getReason();
+
+        if (message == null || message.isBlank()) {
+            message = "An error occurred processing the request";
+        }
+
+        return buildResponse(status, ErrorCode.VALIDATION_ERROR, message);
     }
 
     @ExceptionHandler(Exception.class) // --> (Fallback) 500 Internal Server Error

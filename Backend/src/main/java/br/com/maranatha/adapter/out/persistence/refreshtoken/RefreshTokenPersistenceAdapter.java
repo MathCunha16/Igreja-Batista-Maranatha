@@ -2,7 +2,7 @@ package br.com.maranatha.adapter.out.persistence.refreshtoken;
 
 import br.com.maranatha.adapter.out.persistence.user.SpringDataUserRepository;
 import br.com.maranatha.adapter.out.persistence.user.UserEntity;
-import br.com.maranatha.application.port.out.RefreshTokenRepositoryPort;
+import br.com.maranatha.application.port.out.persistence.RefreshTokenRepositoryPort;
 import br.com.maranatha.domain.model.RefreshToken;
 import org.springframework.stereotype.Component;
 

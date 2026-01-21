@@ -7,7 +7,7 @@ CREATE TABLE IF NOT EXISTS "users" (
     "cpf" VARCHAR(255) UNIQUE,
     "asaas_customer_id" VARCHAR(255) UNIQUE,
     "role" user_role NOT NULL DEFAULT 'MEMBER',
-    "avatar_url" TEXT,
+    "profile_image_key" varchar(255),
     "created_at" TIMESTAMP NOT NULL,
     "updated_at" TIMESTAMP,
     PRIMARY KEY("id")

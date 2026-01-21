@@ -1,6 +1,6 @@
-package br.com.maranatha.adapter.out.persistence.refreshtoken;
+package br.com.maranatha.adapter.out.security;
 
-import br.com.maranatha.application.port.out.TokenManagementPort;
+import br.com.maranatha.application.port.out.security.TokenManagementPort;
 import br.com.maranatha.domain.model.User;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
 import org.springframework.security.oauth2.jwt.JwtEncoder;

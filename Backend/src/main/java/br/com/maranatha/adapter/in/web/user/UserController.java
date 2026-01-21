@@ -2,19 +2,29 @@ package br.com.maranatha.adapter.in.web.user;
 
 import br.com.maranatha.adapter.in.web.user.dto.CreateUserRequest;
 import br.com.maranatha.adapter.in.web.user.dto.CreateUserResponse;
+import br.com.maranatha.adapter.in.web.user.dto.UploadPhotoResponse;
 import br.com.maranatha.adapter.in.web.user.dto.UserSummaryResponse;
 import br.com.maranatha.application.port.in.user.CreateUserCommand;
 import br.com.maranatha.application.port.in.user.CreateUserUseCase;
 import br.com.maranatha.application.port.in.user.GetUserSummaryUseCase;
+import br.com.maranatha.application.port.in.user.UploadUserPhotoUseCase;
 import br.com.maranatha.domain.model.User;
+import br.com.maranatha.infrastructure.configuration.properties.StorageProperties;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.util.UriComponentsBuilder;
 
+import java.io.IOException;
 import java.net.URI;
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -23,11 +33,18 @@ public class UserController {
 
     private final CreateUserUseCase createUserUseCase;
     private final GetUserSummaryUseCase getUserSummaryUseCase;
+    private final UploadUserPhotoUseCase uploadUserPhotoUseCase;
+    private final StorageProperties storageProperties;
     private final UserWebMapper userWebMapper;
 
-    public UserController(CreateUserUseCase createUserUseCase, GetUserSummaryUseCase getUserSummaryUseCase, UserWebMapper userWebMapper) {
+    // defining allowed types of images for user profile pictures
+    private static final List<String> ALLOWED_TYPES = List.of("image/jpeg", "image/png", "image/jpg");
+
+    public UserController(CreateUserUseCase createUserUseCase, GetUserSummaryUseCase getUserSummaryUseCase, UploadUserPhotoUseCase uploadUserPhotoUseCase, StorageProperties storageProperties, UserWebMapper userWebMapper) {
         this.createUserUseCase = createUserUseCase;
         this.getUserSummaryUseCase = getUserSummaryUseCase;
+        this.uploadUserPhotoUseCase = uploadUserPhotoUseCase;
+        this.storageProperties = storageProperties;
         this.userWebMapper = userWebMapper;
     }
 
@@ -47,11 +64,41 @@ public class UserController {
     }
 
     @GetMapping("/me")
-    public ResponseEntity<UserSummaryResponse> getMe(@AuthenticationPrincipal Jwt jwt){
+    public ResponseEntity<UserSummaryResponse> getMe(@AuthenticationPrincipal Jwt jwt) {
         UUID userId = UUID.fromString(jwt.getSubject());
 
         UserSummaryResponse response = getUserSummaryUseCase.execute(userId);
 
         return ResponseEntity.ok(response);
+    }
+
+    @PatchMapping(value = "/{userId}/photo", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("#userId.toString() == authentication.name")
+    public ResponseEntity<UploadPhotoResponse> uploadPhoto(@PathVariable UUID userId,
+                                                           @RequestParam("file") MultipartFile file
+    ) throws IOException {
+
+        if (file.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "File cannot be empty");
+        }
+
+        String contentType = file.getContentType();
+        if (contentType == null || !ALLOWED_TYPES.contains(contentType)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unsupported media type");
+        }
+
+        String objectKey = uploadUserPhotoUseCase.execute(
+                userId,
+                file.getInputStream(),
+                file.getContentType(),
+                file.getOriginalFilename()
+        );
+
+        String baseUrl = storageProperties.getPublicUrl();
+        if (baseUrl.endsWith("/")) { // Clean a possible solitary '/' at the end of the url
+            baseUrl = baseUrl.substring(0, baseUrl.length() - 1);
+        }
+
+        return ResponseEntity.ok(new UploadPhotoResponse(baseUrl + "/" + objectKey));
     }
 }

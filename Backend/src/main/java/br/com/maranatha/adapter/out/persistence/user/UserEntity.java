@@ -39,13 +39,13 @@ public class UserEntity extends BaseJpaEntity {
     @ColumnTransformer(write = "?::user_role") // Casting for postgres
     private UserRole role;
 
-    @Column(name = "avatar_url")
-    private String avatarUrl;
+    @Column(name = "profile_image_key")
+    private String profileImageKey;
 
     public UserEntity() {
     }
 
-    public UserEntity(UUID id, String fullName, String email, String hashedPassword, String phone, String cpf, String asaasCustomerId, UserRole role, String avatarUrl, LocalDateTime createdAt, LocalDateTime updatedAt) {
+    public UserEntity(UUID id, String fullName, String email, String hashedPassword, String phone, String cpf, String asaasCustomerId, UserRole role, String profileImageKey, LocalDateTime createdAt, LocalDateTime updatedAt) {
         this.id = id;
         this.fullName = fullName;
         this.email = email;
@@ -54,7 +54,7 @@ public class UserEntity extends BaseJpaEntity {
         this.cpf = cpf;
         this.asaasCustomerId = asaasCustomerId;
         this.role = role;
-        this.avatarUrl = avatarUrl;
+        this.profileImageKey = profileImageKey;
         this.setCreatedAt(createdAt);
         this.setUpdatedAt(updatedAt);
     }
@@ -123,12 +123,12 @@ public class UserEntity extends BaseJpaEntity {
         this.role = role;
     }
 
-    public String getAvatarUrl() {
-        return avatarUrl;
+    public String getProfileImageKey() {
+        return profileImageKey;
     }
 
-    public void setAvatarUrl(String avatarUrl) {
-        this.avatarUrl = avatarUrl;
+    public void setProfileImageKey(String avatarUrl) {
+        this.profileImageKey = avatarUrl;
     }
 
     @Override

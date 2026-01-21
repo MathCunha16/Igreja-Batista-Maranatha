@@ -7,6 +7,7 @@ plugins {
 }
 
 val mapstructVersion = "1.5.5.Final" // MapStruct version
+val minIOVersion = "8.6.0" // MinIO version
 
 group = "br.com.maranatha"
 version = "0.0.1-SNAPSHOT"
@@ -23,7 +24,7 @@ repositories {
 }
 
 dependencies {
-	// SPRING BOOT, SECURITY FLYWAY, HIBERNATE, MAPSTRUCT (Core)
+	// SPRING BOOT, SECURITY FLYWAY, HIBERNATE, MAPSTRUCT (Core), MinIO
 	implementation("org.springframework.boot:spring-boot-starter-data-jpa")
 	implementation("org.springframework.boot:spring-boot-starter-flyway")
 	implementation("org.springframework.boot:spring-boot-starter-validation")
@@ -32,6 +33,7 @@ dependencies {
 	implementation("org.springframework.boot:spring-boot-starter-security-oauth2-resource-server")
 	implementation("org.flywaydb:flyway-database-postgresql")
 	implementation("org.mapstruct:mapstruct:${mapstructVersion}")
+	implementation("io.minio:minio:${minIOVersion}")
 
 	// Dev Tools
 	developmentOnly("org.springframework.boot:spring-boot-devtools")

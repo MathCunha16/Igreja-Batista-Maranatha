@@ -1,4 +1,4 @@
-package br.com.maranatha.application.port.out;
+package br.com.maranatha.application.port.out.persistence;
 
 import br.com.maranatha.domain.model.RefreshToken;
 

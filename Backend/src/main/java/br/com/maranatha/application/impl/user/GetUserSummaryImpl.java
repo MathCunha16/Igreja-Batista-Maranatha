@@ -3,7 +3,7 @@ package br.com.maranatha.application.impl.user;
 import br.com.maranatha.adapter.in.web.user.dto.UserSummaryResponse;
 import br.com.maranatha.application.exception.ResourceNotFoundException;
 import br.com.maranatha.application.port.in.user.GetUserSummaryUseCase;
-import br.com.maranatha.application.port.out.UserRepositoryPort;
+import br.com.maranatha.application.port.out.persistence.UserRepositoryPort;
 import br.com.maranatha.domain.model.User;
 import org.springframework.transaction.annotation.Transactional;
 

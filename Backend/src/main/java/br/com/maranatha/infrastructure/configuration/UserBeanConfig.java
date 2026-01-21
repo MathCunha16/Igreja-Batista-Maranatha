@@ -2,10 +2,13 @@ package br.com.maranatha.infrastructure.configuration;
 
 import br.com.maranatha.application.impl.user.CreateUserImpl;
 import br.com.maranatha.application.impl.user.GetUserSummaryImpl;
+import br.com.maranatha.application.impl.user.UploadUserPhotoImpl;
 import br.com.maranatha.application.port.in.user.CreateUserUseCase;
 import br.com.maranatha.application.port.in.user.GetUserSummaryUseCase;
-import br.com.maranatha.application.port.out.PasswordEncoderPort;
-import br.com.maranatha.application.port.out.UserRepositoryPort;
+import br.com.maranatha.application.port.in.user.UploadUserPhotoUseCase;
+import br.com.maranatha.application.port.out.security.PasswordEncoderPort;
+import br.com.maranatha.application.port.out.persistence.UserRepositoryPort;
+import br.com.maranatha.application.port.out.storage.FileStoragePort;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -21,7 +24,14 @@ public class UserBeanConfig {
     }
 
     @Bean
-    public GetUserSummaryUseCase getUserSummaryUseCase(UserRepositoryPort userRepositoryPort){
+    public GetUserSummaryUseCase getUserSummaryUseCase(UserRepositoryPort userRepositoryPort) {
         return new GetUserSummaryImpl(userRepositoryPort);
+    }
+
+    @Bean
+    public UploadUserPhotoUseCase uploadUserPhotoUseCase(UserRepositoryPort userRepositoryPort,
+                                                         FileStoragePort fileStoragePort) {
+
+        return new UploadUserPhotoImpl(userRepositoryPort, fileStoragePort);
     }
 }

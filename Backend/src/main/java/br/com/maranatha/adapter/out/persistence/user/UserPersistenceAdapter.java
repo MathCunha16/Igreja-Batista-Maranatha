@@ -1,6 +1,6 @@
 package br.com.maranatha.adapter.out.persistence.user;
 
-import br.com.maranatha.application.port.out.UserRepositoryPort;
+import br.com.maranatha.application.port.out.persistence.UserRepositoryPort;
 import br.com.maranatha.domain.model.User;
 import org.springframework.stereotype.Component;
 

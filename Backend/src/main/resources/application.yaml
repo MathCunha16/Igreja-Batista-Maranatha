@@ -23,8 +23,18 @@ spring:
     enabled: true
     baseline-on-migrate: true
 
+minio:
+  url: ${MINIO_URL:http://localhost:9000}
+  access-key: ${MINIO_ACCESS_KEY:admin}
+  secret-key: ${MINIO_SECRET_KEY:password123}
+  bucket-name: ${MINIO_BUCKET_NAME:maranatha-storage}
+
+
 jwt:
   public:
     key: classpath:keys/public_key.pem
   private:
     key: classpath:keys/private_key.pem
+
+storage:
+  public-url: http://localhost:9000/maranatha-storage
