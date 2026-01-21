@@ -66,9 +66,8 @@ public class UserController {
     @GetMapping("/me")
     public ResponseEntity<UserSummaryResponse> getMe(@AuthenticationPrincipal Jwt jwt) {
         UUID userId = UUID.fromString(jwt.getSubject());
-
-        UserSummaryResponse response = getUserSummaryUseCase.execute(userId);
-
+        User user = getUserSummaryUseCase.execute(userId);
+        UserSummaryResponse response = userWebMapper.toSummaryResponse(user);
         return ResponseEntity.ok(response);
     }
 
