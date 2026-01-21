@@ -27,7 +27,7 @@ public class GetUserSummaryImpl implements GetUserSummaryUseCase {
                 user.getId(),
                 user.getFullName(),
                 user.getRole().name(),
-                null //TODO: add avatarURL on user domain in future
+                user.getProfileImageKey()
         );
     }
 }

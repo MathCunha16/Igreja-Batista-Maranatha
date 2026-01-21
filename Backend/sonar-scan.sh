@@ -36,7 +36,8 @@ echo "=============================================================="
   -Dsonar.projectName='Igreja Batista' \
   -Dsonar.host.url=http://localhost:"$SONAR_PORT" \
   -Dsonar.token="$TOKEN" \
-  -Dsonar.branch.name="$CURRENT_BRANCH"
+  -Dsonar.branch.name="$CURRENT_BRANCH" \
+  -Dsonar.cpd.exclusions="**/*Entity.java,**/domain/model/User.java,**/dto/**"
 
 echo "=============================================================="
 echo "Scan finalizado."
