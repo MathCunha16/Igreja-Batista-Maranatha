@@ -83,6 +83,7 @@ class RefreshTokenImplTest {
         assertEquals(userId, newTokenSaved.getUserId());
         assertEquals("new_refresh_uuid", newTokenSaved.getToken());
         assertTrue(newTokenSaved.getExpiresAt().isAfter(LocalDateTime.now()));
+        assertNotEquals(oldTokenString, newTokenSaved.getToken());
 
     }
 

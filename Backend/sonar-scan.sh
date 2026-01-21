@@ -4,7 +4,6 @@
 CURRENT_BRANCH=$(git rev-parse --abbrev-ref HEAD)
 
 # --- 2. LER AS VARIÁVEIS DO .env ---
-# Verifica se o arquivo .env existe antes de tentar ler
 if [ ! -f .env ]; then
     echo "ERRO: Arquivo .env não encontrado no diretório atual."
     exit 1
@@ -19,17 +18,21 @@ if [ -z "$TOKEN" ]; then
     exit 1
 fi
 
-# Se a porta estiver vazia, define um padrão (opcional, mas seguro)
+# Se a porta estiver vazia, define um padrão
 if [ -z "$SONAR_PORT" ]; then
     echo "AVISO: SONAR_PORT não definido no .env. Usando porta padrão 9000."
     SONAR_PORT=9000
 fi
 
+# --- 3. DEFINIR DIRETÓRIO BASE (CORREÇÃO DO ERRO) ---
+BASE_DIR=$(pwd)
+
 echo "=============================================================="
-echo "Iniciando scan do SonarQube para a branch: $CURRENT_BRANCH"
+echo "Iniciando scan na branch: $CURRENT_BRANCH"
+echo "Diretório base: $BASE_DIR"
 echo "=============================================================="
 
-# --- 3. EXECUTAR O COMANDO (CORRIGIDO) ---
+# --- 4. EXECUTAR O COMANDO ---
 
 ./gradlew clean test jacocoTestReport sonar \
   -Dsonar.projectKey=Igreja-Batista \
@@ -37,6 +40,11 @@ echo "=============================================================="
   -Dsonar.host.url=http://localhost:"$SONAR_PORT" \
   -Dsonar.token="$TOKEN" \
   -Dsonar.branch.name="$CURRENT_BRANCH" \
+  -Dsonar.sources="$BASE_DIR/src/main/java" \
+  -Dsonar.tests="$BASE_DIR/src/test/java" \
+  -Dsonar.java.binaries="$BASE_DIR/build/classes" \
+  -Dsonar.coverage.jacoco.xmlReportPaths="$BASE_DIR/build/reports/jacoco/test/jacocoTestReport.xml" \
+  -Dsonar.junit.reportPaths="$BASE_DIR/build/test-results/test" \
   -Dsonar.cpd.exclusions="**/*Entity.java,**/domain/model/User.java,**/dto/**"
 
 echo "=============================================================="
