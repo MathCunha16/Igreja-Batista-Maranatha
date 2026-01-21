@@ -140,4 +140,58 @@ class UploadUserPhotoImplTest {
         verify(userRepositoryPort, times(1)).save(user);
     }
 
+    @Test
+    @DisplayName("Should fallback to content-type when original name has no extension")
+    void shouldFallbackToContentTypeWhenNameHasNoExtension() {
+        // ARRANGE
+        UUID userId = UUID.randomUUID();
+        String nameWithoutExtension = "my-file"; // without a dot -> extension
+        String contentType = "image/png";
+
+        User user = new User();
+        user.setId(userId);
+        when(userRepositoryPort.findById(userId)).thenReturn(Optional.of(user));
+
+        // ACT
+        String resultKey = useCase.execute(userId, new ByteArrayInputStream(new byte[0]), contentType, nameWithoutExtension);
+
+        // ASSERT
+        assertTrue(resultKey.endsWith(".png"));
+        verify(fileStoragePort).upload(eq(resultKey), any(), eq(contentType));
+    }
+
+    @Test
+    @DisplayName("Should fallback to jpeg when content-type contains jpeg and name has no extension")
+    void shouldFallbackToJpegWhenContentTypeIsJpeg() {
+        // ARRANGE
+        UUID userId = UUID.randomUUID();
+        User user = new User();
+        user.setId(userId);
+        when(userRepositoryPort.findById(userId)).thenReturn(Optional.of(user));
+
+        // ACT - Name is null, and the content type is image/jpeg
+        String resultKey = useCase.execute(userId, new ByteArrayInputStream(new byte[0]), "image/jpeg", null);
+
+        // ASSERT
+        assertTrue(resultKey.endsWith(".jpg"));
+    }
+
+    @Test
+    @DisplayName("Should return silently when old file key is blank")
+    void shouldReturnSilentlyWhenFileKeyIsBlank() {
+        // ARRANGE
+        UUID userId = UUID.randomUUID();
+        User user = new User();
+        user.setId(userId);
+        user.setProfileImageKey("   "); // String with spaces (isBlank = true)
+
+        when(userRepositoryPort.findById(userId)).thenReturn(Optional.of(user));
+
+        // ACT
+        useCase.execute(userId, new ByteArrayInputStream(new byte[0]), "image/jpeg", "photo.jpg");
+
+        // ASSERT
+        verify(fileStoragePort, never()).delete(anyString());
+    }
+
 }
