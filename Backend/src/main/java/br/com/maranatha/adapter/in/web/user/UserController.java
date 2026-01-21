@@ -53,7 +53,7 @@ public class UserController {
                                                      UriComponentsBuilder uriBuilder) {
 
         CreateUserCommand command = userWebMapper.toCommand(request);
-        User createdUser = createUserUseCase.create(command);
+        User createdUser = createUserUseCase.execute(command);
         CreateUserResponse response = userWebMapper.toCreateResponse(createdUser);
 
         URI location = uriBuilder.path("/{id}")

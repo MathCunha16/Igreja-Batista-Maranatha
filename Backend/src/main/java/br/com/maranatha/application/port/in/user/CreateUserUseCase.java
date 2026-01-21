@@ -4,6 +4,6 @@ import br.com.maranatha.domain.model.User;
 
 public interface CreateUserUseCase {
 
-    User create(CreateUserCommand command);
+    User execute(CreateUserCommand command);
 
 }

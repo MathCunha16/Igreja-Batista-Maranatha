@@ -29,7 +29,6 @@ minio:
   secret-key: ${MINIO_SECRET_KEY:password123}
   bucket-name: ${MINIO_BUCKET_NAME:maranatha-storage}
 
-
 jwt:
   public:
     key: classpath:keys/public_key.pem

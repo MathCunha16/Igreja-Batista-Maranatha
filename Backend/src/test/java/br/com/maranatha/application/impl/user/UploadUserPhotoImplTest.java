@@ -1,0 +1,143 @@
+package br.com.maranatha.application.impl.user;
+
+import br.com.maranatha.application.exception.ResourceNotFoundException;
+import br.com.maranatha.application.port.out.persistence.UserRepositoryPort;
+import br.com.maranatha.application.port.out.storage.FileStoragePort;
+import br.com.maranatha.domain.model.User;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.io.ByteArrayInputStream;
+import java.io.InputStream;
+import java.util.Optional;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
+class UploadUserPhotoImplTest {
+
+    @Mock
+    private UserRepositoryPort userRepositoryPort;
+
+    @Mock
+    private FileStoragePort fileStoragePort;
+
+    @InjectMocks
+    private UploadUserPhotoImpl useCase;
+
+    @Test
+    @DisplayName("Should upload a photo successfully when user has no previous photo")
+    void shouldUploadPhotoSuccessfully_FirstTime(){
+        // ARRANGE
+
+        UUID userID = UUID.randomUUID();
+        String contentType = "image/jpeg";
+        String originalName = "photo.jpg";
+
+        InputStream photoStream = new ByteArrayInputStream("image_content".getBytes());
+
+        User user = new User();
+        user.setId(userID);
+        user.setProfileImageKey(null); // no previous photo
+
+        when(userRepositoryPort.findById(userID)).thenReturn(Optional.of(user));
+
+        // ACT
+        String resultKey = useCase.execute(userID, photoStream, contentType, originalName);
+
+        // ASSERT
+        assertNotNull(resultKey);
+        assertTrue(resultKey.startsWith("users/" + userID + "/"));
+        assertTrue(resultKey.endsWith(".jpg"));
+        assertEquals(resultKey, user.getProfileImageKey());
+
+        verify(userRepositoryPort, times(1)).save(user);
+        verify(fileStoragePort, times(1)).upload(eq(resultKey), eq(photoStream), eq(contentType));
+        verify(fileStoragePort, never()).delete(any());
+    }
+
+    @Test
+    @DisplayName("Should delete old photo and upload new one when user already has a photo")
+    void shouldDeleteOldAndUploadNewPhoto(){
+        // ARRANGE
+        UUID userID = UUID.randomUUID();
+        String oldKey = "users/" + userID + "/old_photo.jpg";
+        InputStream photoStream = new ByteArrayInputStream("image_content".getBytes());
+
+        User user = new User();
+        user.setId(userID);
+        user.setProfileImageKey(oldKey); // the previous photo exists
+
+        when(userRepositoryPort.findById(userID)).thenReturn(Optional.of(user));
+
+        // ACT
+        String resultKey = useCase.execute(userID, photoStream, "image/jpeg", "new_photo.jpg");
+
+        // ASSERT
+        assertNotNull(resultKey);
+        assertNotEquals(oldKey, resultKey);
+        assertTrue(resultKey.startsWith("users/" + userID + "/"));
+        assertTrue(resultKey.endsWith(".jpg"));
+        assertEquals(resultKey, user.getProfileImageKey());
+
+        verify(fileStoragePort, times(1)).delete(oldKey);
+
+        verify(fileStoragePort, times(1)).upload(eq(resultKey), any(), any());
+        verify(userRepositoryPort, times(1)).save(user);
+    }
+
+    @Test
+    @DisplayName("Should throw exception when user is not found")
+    void shouldThrowExceptionWhenUserNotFound() {
+        // ARRANGE
+        UUID userId = UUID.randomUUID();
+        InputStream stream = new ByteArrayInputStream("photo".getBytes());
+
+        when(userRepositoryPort.findById(userId)).thenReturn(Optional.empty());
+
+        // ACT & ASSERT
+        assertThrows(ResourceNotFoundException.class, () ->
+                useCase.execute(userId, stream, "image/jpeg", "photo.jpg")
+        );
+
+        verifyNoInteractions(fileStoragePort);
+        verify(userRepositoryPort, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("Should continue execution even if delete old photo fails (Silent Delete)")
+    void shouldContinueLogicWhenDeleteFails() {
+        // ARRANGE
+        UUID userId = UUID.randomUUID();
+        String oldKey = "users/old_photo.jpg";
+        InputStream stream = new ByteArrayInputStream("photo".getBytes());
+
+        User user = new User();
+        user.setId(userId);
+        user.setProfileImageKey(oldKey);
+
+        when(userRepositoryPort.findById(userId)).thenReturn(Optional.of(user));
+
+        doThrow(new RuntimeException("S3 error")).when(fileStoragePort).delete(oldKey);
+
+        // ACT
+        String resultKey = useCase.execute(userId, stream, "image/jpeg", "new_photo.jpg");
+
+        // ASSERT
+        assertNotNull(resultKey);
+        assertNotEquals(oldKey, resultKey);
+
+        verify(fileStoragePort, times(1)).delete(oldKey);
+
+        verify(fileStoragePort, times(1)).upload(eq(resultKey), any(), any());
+        verify(userRepositoryPort, times(1)).save(user);
+    }
+
+}

@@ -24,7 +24,7 @@ public class CreateUserImpl implements CreateUserUseCase {
 
     @Override
     @Transactional
-    public User create(CreateUserCommand command) {
+    public User execute(CreateUserCommand command) {
         if (userRepositoryPort.existsByEmail(command.email())) {
             throw new ResourceAlreadyExistsException("User", "email", command.email());
         }
