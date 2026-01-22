@@ -20,7 +20,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-public class CreateUserImplTest {
+class CreateUserImplTest {
 
     @Mock
     private UserRepositoryPort userRepositoryPort;

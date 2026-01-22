@@ -23,6 +23,7 @@ import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.UUID;
 
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -114,6 +115,10 @@ class AuthControllerIT extends BaseIntegrationTest {
         Optional<RefreshToken> persistedNewToken = refreshTokenRepositoryPort.findByToken(newRefreshToken);
         Assertions.assertTrue(persistedNewToken.isPresent(),
                 "New refresh token should be persisted after refresh");
+
+        assertNotEquals(tokens.refreshToken(), newRefreshToken,
+                "New refresh token must be different from the old one"
+        );
     }
 
     @Test

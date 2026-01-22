@@ -44,6 +44,20 @@ class UserWebMapperTest {
         assertNull(response.cpf());
     }
 
+    @Test
+    @DisplayName("Should handle blank CPF safely")
+    void shouldHandleBlankCpf() {
+        // ARRANGE
+        User user = new User();
+        user.setCpf("");
+
+        // ACT
+        UserDetailResponse response = mapper.toDetailResponse(user);
+
+        // ASSERT
+        assertNull(response.cpf());
+    }
+
     @ParameterizedTest
     @DisplayName("Should return 'N/A' for any CPF shorter than 11 characters")
     @ValueSource(strings = {
