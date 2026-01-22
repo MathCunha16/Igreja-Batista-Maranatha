@@ -211,6 +211,19 @@ class UserControllerIT extends BaseIntegrationTest {
     }
 
     @Test
+    @DisplayName("Should return 400 Bad Request when no file is provided in upload")
+    void shouldReturnBadRequestWhenNoFileProvided() throws Exception {
+        // ARRANGE
+        User savedUser = createAndSaveUser("No Filer Guy", "nofile@gmail.com");
+
+        // ACT & ASSERT (Sem .file())
+        mockMvc.perform(multipart("/api/v1/users/{userId}/photo", savedUser.getId())
+                        .with(request -> { request.setMethod("PATCH"); return request; })
+                        .with(jwt().jwt(builder -> builder.subject(savedUser.getId().toString()))))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     @DisplayName("Should return 400 Bad Request when file type is not allowed")
     void shouldReturnBadRequestWhenFileTypeInvalid() throws Exception {
         // ARRANGE

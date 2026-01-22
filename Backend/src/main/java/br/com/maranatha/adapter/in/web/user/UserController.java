@@ -77,7 +77,7 @@ public class UserController {
                                                            @RequestParam("file") MultipartFile file
     ) throws IOException {
 
-        if (file.isEmpty()) {
+        if (file == null || file.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "File cannot be empty");
         }
 

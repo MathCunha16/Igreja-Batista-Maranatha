@@ -10,6 +10,7 @@ import org.springframework.security.authorization.AuthorizationDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
@@ -80,6 +81,12 @@ public class GlobalExceptionHandler {
         return buildResponse(
                 HttpStatus.FORBIDDEN, ErrorCode.ACCESS_DENIED, "Access denied: You do not have permission to perform this action.");
     }
+
+    @ExceptionHandler(MissingServletRequestPartException.class)
+    public ResponseEntity<ApiErrorResponse> handleMissingFile(MissingServletRequestPartException ex) {
+        return buildResponse(HttpStatus.BAD_REQUEST, ErrorCode.FILE_UPLOAD_ERROR, ex.getMessage());
+    }
+
 
     @ExceptionHandler(ResponseStatusException.class) // --> ? ? ?
     public ResponseEntity<ApiErrorResponse> handleResponseStatusException(ResponseStatusException ex) {
