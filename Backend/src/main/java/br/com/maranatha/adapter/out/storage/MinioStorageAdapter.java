@@ -40,7 +40,7 @@ public class MinioStorageAdapter implements FileStoragePort {
             logger.info("File {} uploaded successfully", fileName);
 
         } catch (Exception e) {
-            logger.error("Error uploading file {}", fileName, e);
+            logger.error("Error uploading file {}", fileName);
             throw new FileUploadException("An error occurred trying to upload the file", e);
         }
     }

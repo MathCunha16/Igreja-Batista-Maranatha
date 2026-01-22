@@ -8,6 +8,7 @@ plugins {
 
 val mapstructVersion = "1.5.5.Final" // MapStruct version
 val minIOVersion = "8.6.0" // MinIO version
+val testContainersVersion = "1.21.3" // TestContainers version
 
 group = "br.com.maranatha"
 version = "0.0.1-SNAPSHOT"
@@ -24,7 +25,7 @@ repositories {
 }
 
 dependencies {
-	// SPRING BOOT, SECURITY FLYWAY, HIBERNATE, MAPSTRUCT (Core), MinIO
+	// SPRING BOOT, SECURITY FLYWAY, HIBERNATE, MAPSTRUCT (Core), MinIO, TestContainers
 	implementation("org.springframework.boot:spring-boot-starter-data-jpa")
 	implementation("org.springframework.boot:spring-boot-starter-flyway")
 	implementation("org.springframework.boot:spring-boot-starter-validation")
@@ -50,6 +51,12 @@ dependencies {
 	testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
 	testImplementation("org.springframework.boot:spring-boot-starter-security-oauth2-resource-server-test")
 	testImplementation("org.springframework.boot:spring-boot-starter-security-test")
+	testImplementation(platform("org.testcontainers:testcontainers-bom:${testContainersVersion}"))
+	testImplementation("org.testcontainers:testcontainers")
+	testImplementation("org.testcontainers:junit-jupiter")
+	testImplementation("org.testcontainers:postgresql")
+	testImplementation("org.testcontainers:minio")
+	testImplementation("org.testcontainers:jdbc")
 	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 

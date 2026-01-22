@@ -59,7 +59,8 @@ class UploadUserPhotoImplTest {
         assertEquals(resultKey, user.getProfileImageKey());
 
         verify(userRepositoryPort, times(1)).save(user);
-        verify(fileStoragePort, times(1)).upload(eq(resultKey), eq(photoStream), eq(contentType));
+        verify(fileStoragePort, times(1))
+                .upload(resultKey, photoStream, contentType);
         verify(fileStoragePort, never()).delete(any());
     }
 
