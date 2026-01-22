@@ -88,7 +88,7 @@ public class GlobalExceptionHandler {
     }
 
 
-    @ExceptionHandler(ResponseStatusException.class) // --> ? ? ?
+    @ExceptionHandler(ResponseStatusException.class) // ? ? ?
     public ResponseEntity<ApiErrorResponse> handleResponseStatusException(ResponseStatusException ex) {
         HttpStatus status = HttpStatus.valueOf(ex.getStatusCode().value());
         String message = ex.getReason();
@@ -97,7 +97,17 @@ public class GlobalExceptionHandler {
             message = "An error occurred processing the request";
         }
 
-        return buildResponse(status, ErrorCode.VALIDATION_ERROR, message);
+        ErrorCode code = switch (status) {
+            case NOT_FOUND -> ErrorCode.RESOURCE_NOT_FOUND;
+            case BAD_REQUEST -> ErrorCode.VALIDATION_ERROR;
+            case FORBIDDEN, UNAUTHORIZED -> ErrorCode.ACCESS_DENIED;
+            case CONFLICT -> ErrorCode.RESOURCE_ALREADY_EXISTS;
+            case INTERNAL_SERVER_ERROR -> ErrorCode.INTERNAL_SERVER_ERROR;
+
+            default -> ErrorCode.UNKNOWN_ERROR;
+        };
+
+        return buildResponse(status, code, message);
     }
 
     @ExceptionHandler(Exception.class) // --> (Fallback) 500 Internal Server Error

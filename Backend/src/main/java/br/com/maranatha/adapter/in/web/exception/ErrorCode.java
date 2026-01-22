@@ -9,6 +9,7 @@ public enum ErrorCode {
     RESOURCE_ALREADY_EXISTS,
     BUSINESS_RULE_VIOLATION,
     FILE_UPLOAD_ERROR,
+    UNKNOWN_ERROR,
 
     // --- Auth / Security ---
     INVALID_CREDENTIALS,

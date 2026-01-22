@@ -4,6 +4,7 @@ import br.com.maranatha.adapter.out.persistence.user.SpringDataUserRepository;
 import br.com.maranatha.adapter.out.persistence.user.UserEntity;
 import br.com.maranatha.application.port.out.persistence.RefreshTokenRepositoryPort;
 import br.com.maranatha.domain.model.RefreshToken;
+import br.com.maranatha.infrastructure.exception.CryptoInfrastructureException;
 import org.springframework.stereotype.Component;
 
 import java.nio.charset.StandardCharsets;
@@ -67,7 +68,7 @@ public class RefreshTokenPersistenceAdapter implements RefreshTokenRepositoryPor
             byte[] hash = digest.digest(rawToken.getBytes(StandardCharsets.UTF_8));
             return Base64.getEncoder().encodeToString(hash);
         } catch (NoSuchAlgorithmException e) {
-            throw new RuntimeException("SHA-256 algorithm not found", e);
+            throw new CryptoInfrastructureException("Fatal Error: SHA-256 algorithm not available in the environment", e);
         }
     }
 }
