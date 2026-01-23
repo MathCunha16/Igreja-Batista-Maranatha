@@ -9,6 +9,7 @@ plugins {
 val mapstructVersion = "1.5.5.Final" // MapStruct version
 val minIOVersion = "8.6.0" // MinIO version
 val testContainersVersion = "1.21.3" // TestContainers version
+val swaggerOpenAPIVersion = "2.8.5" // Swagger OpenAPI version
 
 group = "br.com.maranatha"
 version = "0.0.1-SNAPSHOT"
@@ -33,6 +34,7 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-security")
     implementation("org.springframework.boot:spring-boot-starter-security-oauth2-resource-server")
     implementation("org.flywaydb:flyway-database-postgresql")
+    implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:${swaggerOpenAPIVersion}")
     implementation("org.mapstruct:mapstruct:${mapstructVersion}")
     implementation("io.minio:minio:${minIOVersion}")
 

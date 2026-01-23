@@ -29,7 +29,7 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/users")
-public class UserController {
+public class UserController implements UserApi{
 
     private final CreateUserUseCase createUserUseCase;
     private final GetUserSummaryUseCase getUserSummaryUseCase;
@@ -49,6 +49,7 @@ public class UserController {
     }
 
     @PostMapping
+    @Override
     public ResponseEntity<CreateUserResponse> create(@RequestBody @Valid CreateUserRequest request,
                                                      UriComponentsBuilder uriBuilder) {
 
@@ -64,6 +65,7 @@ public class UserController {
     }
 
     @GetMapping("/me")
+    @Override
     public ResponseEntity<UserSummaryResponse> getMe(@AuthenticationPrincipal Jwt jwt) {
         UUID userId = UUID.fromString(jwt.getSubject());
         User user = getUserSummaryUseCase.execute(userId);
@@ -73,6 +75,7 @@ public class UserController {
 
     @PatchMapping(value = "/{userId}/photo", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("#userId.toString() == authentication.name")
+    @Override
     public ResponseEntity<UploadPhotoResponse> uploadPhoto(@PathVariable UUID userId,
                                                            @RequestParam("file") MultipartFile file
     ) throws IOException {

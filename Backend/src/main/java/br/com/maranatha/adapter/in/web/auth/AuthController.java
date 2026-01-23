@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/v1/auth")
-public class AuthController {
+public class AuthController  implements AuthApi{
 
     private final LoginUseCase loginUseCase;
     private final RefreshTokenUseCase refreshTokenUseCase;
@@ -29,6 +29,7 @@ public class AuthController {
     }
 
     @PostMapping("/login")
+    @Override
     public ResponseEntity<LoginResponse> login(@RequestBody @Valid LoginRequest request) {
 
         LoginCommand command = authWebMapper.toCommand(request);
@@ -41,6 +42,7 @@ public class AuthController {
     }
 
     @PostMapping("/refresh-token")
+    @Override
     public ResponseEntity<LoginResponse> refreshToken(@RequestBody @Valid RefreshTokenRequest request) {
 
         LoginOutput output = refreshTokenUseCase.refreshToken(request.refreshToken());
@@ -51,6 +53,7 @@ public class AuthController {
     }
 
     @PostMapping("/logout")
+    @Override
     public ResponseEntity<Void> logout(@RequestBody @Valid LogoutRequest request) {
         logoutUseCase.logout(request.refreshToken());
         return ResponseEntity.noContent().build();

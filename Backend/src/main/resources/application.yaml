@@ -1,27 +1,16 @@
-server:
-  port: 8080
-
 spring:
   application:
     name: api-igreja-batista-maranatha
-
-  datasource:
-    url: jdbc:postgresql://${DB_HOST:localhost}:5432/${DB_NAME:maranatha_db}
-    username: ${DB_USERNAME:postgres}
-    password: ${DB_PASSWORD:postgres}
-
-  jpa:
-    hibernate:
-      ddl-auto: validate
-    show-sql: true
-    properties:
-      hibernate:
-        format_sql: true
-        dialect: org.hibernate.dialect.PostgreSQLDialect
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
 
   flyway:
     enabled: true
     baseline-on-migrate: true
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
 
 minio:
   url: ${MINIO_URL:http://localhost:9000}
@@ -31,9 +20,9 @@ minio:
 
 jwt:
   public:
-    key: classpath:keys/public_key.pem
+    key: ${JWT_PUBLIC_KEY_PATH:classpath:keys/public_key.pem}
   private:
-    key: classpath:keys/private_key.pem
+    key: ${JWT_PRIVATE_KEY_PATH:classpath:keys/private_key.pem}
 
 storage:
-  public-url: http://localhost:9000/maranatha-storage
+  public-url: ${STORAGE_PUBLIC_URL:http://localhost:9000/maranatha-storage}

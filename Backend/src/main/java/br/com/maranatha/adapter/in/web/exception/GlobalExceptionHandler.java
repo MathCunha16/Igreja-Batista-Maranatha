@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -75,11 +76,9 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler({AccessDeniedException.class, AuthorizationDeniedException.class}) // --> 403 Forbidden
     public ResponseEntity<ApiErrorResponse> handleAccessDenied(Exception ex) {
-
         logger.warn("Access denied {}", ex.getMessage());
-
-        return buildResponse(
-                HttpStatus.FORBIDDEN, ErrorCode.ACCESS_DENIED, "Access denied: You do not have permission to perform this action.");
+        return buildResponse(HttpStatus.FORBIDDEN, ErrorCode.ACCESS_DENIED,
+                "Access denied: You do not have permission to perform this action.");
     }
 
     @ExceptionHandler(MissingServletRequestPartException.class)
@@ -87,6 +86,12 @@ public class GlobalExceptionHandler {
         return buildResponse(HttpStatus.BAD_REQUEST, ErrorCode.FILE_UPLOAD_ERROR, ex.getMessage());
     }
 
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleNoResourceFoundException(NoResourceFoundException ex) {
+        logger.debug("Not Found Resource: {}", ex.getResourcePath());
+        return buildResponse(HttpStatus.NOT_FOUND, ErrorCode.RESOURCE_NOT_FOUND,
+                "The resource requested was not found: /" + ex.getResourcePath());
+    }
 
     @ExceptionHandler(ResponseStatusException.class) // ? ? ?
     public ResponseEntity<ApiErrorResponse> handleResponseStatusException(ResponseStatusException ex) {
