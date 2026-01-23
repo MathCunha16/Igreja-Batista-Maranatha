@@ -17,6 +17,8 @@ import java.util.UUID;
 
 public class RefreshTokenImpl implements RefreshTokenUseCase {
 
+    private static final long REFRESH_TOKEN_EXPIRATION_DAYS = 7;
+
     private final RefreshTokenRepositoryPort refreshTokenRepository;
     private final TokenManagementPort tokenManagement;
     private final UserRepositoryPort userRepository;
@@ -34,9 +36,9 @@ public class RefreshTokenImpl implements RefreshTokenUseCase {
         RefreshToken refreshTokenDomain = refreshTokenRepository.findByToken(oldRefreshToken)
                 .orElseThrow(() -> new InvalidTokenException("Invalid Refresh Token"));
 
-       if(refreshTokenDomain.getExpiresAt().isBefore(LocalDateTime.now())){
-           throw new TokenExpiredException("Refresh Token Expired");
-       }
+        if(refreshTokenDomain.isExpired()){
+            throw new TokenExpiredException("Refresh Token Expired");
+        }
 
        User user = userRepository.findById(refreshTokenDomain.getUserId())
                .orElseThrow(() -> new ResourceNotFoundException("User", refreshTokenDomain.getUserId()));
@@ -50,7 +52,7 @@ public class RefreshTokenImpl implements RefreshTokenUseCase {
        newRefreshTokenDomain.setId(UUID.randomUUID());
        newRefreshTokenDomain.setUserId(user.getId());
        newRefreshTokenDomain.setToken(newRefreshTokenString);
-       newRefreshTokenDomain.setExpiresAt(LocalDateTime.now().plusDays(7));
+       newRefreshTokenDomain.setExpiresAt(LocalDateTime.now().plusDays(REFRESH_TOKEN_EXPIRATION_DAYS));
        newRefreshTokenDomain.setCreatedAt(LocalDateTime.now());
 
         refreshTokenRepository.save(newRefreshTokenDomain);

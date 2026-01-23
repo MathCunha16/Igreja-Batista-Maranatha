@@ -24,7 +24,7 @@ public class UploadUserPhotoImpl implements UploadUserPhotoUseCase {
     @Override
     public String execute(UUID userId, InputStream photoInputStream, String contentType, String originalFileName) {
         User user = userRepositoryPort.findById(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("User not found with id:", userId));
+                .orElseThrow(() -> new ResourceNotFoundException("User", userId));
 
         String oldFileKey = user.getProfileImageKey();
 

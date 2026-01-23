@@ -216,7 +216,7 @@ class UserControllerIT extends BaseIntegrationTest {
         // ARRANGE
         User savedUser = createAndSaveUser("No Filer Guy", "nofile@gmail.com");
 
-        // ACT & ASSERT (Sem .file())
+        // ACT & ASSERT (Without .file())
         mockMvc.perform(multipart("/api/v1/users/{userId}/photo", savedUser.getId())
                         .with(request -> { request.setMethod("PATCH"); return request; })
                         .with(jwt().jwt(builder -> builder.subject(savedUser.getId().toString()))))

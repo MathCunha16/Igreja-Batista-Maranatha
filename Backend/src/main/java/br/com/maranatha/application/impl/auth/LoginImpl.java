@@ -17,6 +17,8 @@ import java.util.UUID;
 
 public class LoginImpl implements LoginUseCase {
 
+    private static final long REFRESH_TOKEN_EXPIRATION_DAYS = 7;
+
     private final UserRepositoryPort userRepository;
     private final PasswordEncoderPort passwordEncoder;
     private final TokenManagementPort tokenManagement;
@@ -47,7 +49,7 @@ public class LoginImpl implements LoginUseCase {
         refreshTokenDomain.setId(UUID.randomUUID());
         refreshTokenDomain.setUserId(user.getId());
         refreshTokenDomain.setToken(refreshTokenString);
-        refreshTokenDomain.setExpiresAt(LocalDateTime.now().plusDays(7));
+        refreshTokenDomain.setExpiresAt(LocalDateTime.now().plusDays(REFRESH_TOKEN_EXPIRATION_DAYS));
         refreshTokenDomain.setCreatedAt(LocalDateTime.now());
 
         refreshTokenRepository.save(refreshTokenDomain);

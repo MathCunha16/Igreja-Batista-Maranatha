@@ -2,7 +2,7 @@ package br.com.maranatha.application.impl.auth;
 
 import br.com.maranatha.application.port.in.auth.LogoutUseCase;
 import br.com.maranatha.application.port.out.persistence.RefreshTokenRepositoryPort;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
 
 public class LogoutImpl implements LogoutUseCase {
 

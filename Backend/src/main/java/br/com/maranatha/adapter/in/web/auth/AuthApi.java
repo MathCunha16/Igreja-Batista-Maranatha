@@ -38,7 +38,7 @@ public interface AuthApi {
     @Operation(summary = "Realize Logout", description = "Invalidate the refresh token from database")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "204", description = "Success Logout!"),
-            @ApiResponse(responseCode = "401", description = "Invalid token or not sanded",
+            @ApiResponse(responseCode = "401", description = "Invalid token or not sent",
                     content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
     })
     ResponseEntity<Void> logout(LogoutRequest request);

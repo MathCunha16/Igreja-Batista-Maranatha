@@ -34,9 +34,9 @@ public class CreateUserImpl implements CreateUserUseCase {
         newUser.setFullName(command.fullName());
         newUser.setEmail(command.email());
         newUser.setHashedPassword(passwordEncoderPort.encode(command.password()));
-        // Standart Role
+        // Standard Role
         newUser.setRole(UserRole.MEMBER);
-        // Audition
+        // Audit
         newUser.setCreatedAt(LocalDateTime.now());
 
         return userRepositoryPort.save(newUser);

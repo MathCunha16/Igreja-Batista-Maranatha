@@ -14,7 +14,6 @@ import org.testcontainers.containers.PostgreSQLContainer;
 public abstract class BaseIntegrationTest {
 
     @SuppressWarnings("resource")
-
     protected static final PostgreSQLContainer<?> postgres =
             new PostgreSQLContainer<>("postgres:17-alpine")
                     .withDatabaseName("maranatha_test")
@@ -33,7 +32,7 @@ public abstract class BaseIntegrationTest {
         try {
             minio.execInContainer("mkdir", "-p", "/data/maranatha-storage");
         } catch (Exception e) {
-            throw new RuntimeException("Falha ao criar bucket no MinIO de teste", e);
+            throw new RuntimeException("Failed to create bucket in test MinIO", e);
         }
     }
 

@@ -9,9 +9,9 @@ import org.mapstruct.Mapper;
 @Mapper(componentModel = "spring")
 public interface AuthWebMapper {
 
-    // Entrada: Request (Web DTO) -> Command (Core Input)
+    // Input: Request (Web DTO) -> Command (Core Input)
     LoginCommand toCommand(LoginRequest request);
 
-    // Saída: Output (Core Output) -> Response (Web DTO)
+    // Output: Output (Core Output) -> Response (Web DTO)
     LoginResponse toResponse(LoginOutput output);
 }
