@@ -10,8 +10,14 @@ import org.springframework.validation.annotation.Validated;
 @ConfigurationProperties(prefix = "storage")
 public class StorageProperties {
 
-    @NotBlank(message = "The public url must be provided in application.properties")
+    @NotBlank(message = "The public url must be provided in application.yml")
     private String publicUrl;
+
+    @NotBlank(message = "The bucket name must be provided in application.yml")
+    private String bucketName;
+
+    @NotBlank(message = "The default profile image key must be provided in application.yml")
+    private String defaultProfileImageKey;
 
     public String getPublicUrl() {
         return publicUrl;
@@ -19,5 +25,21 @@ public class StorageProperties {
 
     public void setPublicUrl(String publicUrl) {
         this.publicUrl = publicUrl;
+    }
+
+    public String getBucketName() {
+        return bucketName;
+    }
+
+    public void setBucketName(String bucketName) {
+        this.bucketName = bucketName;
+    }
+
+    public String getDefaultProfileImageKey() {
+        return defaultProfileImageKey;
+    }
+
+    public void setDefaultProfileImageKey(String defaultProfileImageKey) {
+        this.defaultProfileImageKey = defaultProfileImageKey;
     }
 }

@@ -16,7 +16,6 @@ minio:
   url: ${MINIO_URL:http://localhost:9000}
   access-key: ${MINIO_ACCESS_KEY:admin}
   secret-key: ${MINIO_SECRET_KEY:password123}
-  bucket-name: ${MINIO_BUCKET_NAME:maranatha-storage}
 
 jwt:
   public:
@@ -25,4 +24,6 @@ jwt:
     key: ${JWT_PRIVATE_KEY_PATH:classpath:keys/private_key.pem}
 
 storage:
+  bucket-name: ${MINIO_BUCKET_NAME:maranatha-storage}
+  default-profile-image-key: "defaults/user-avatar.png"
   public-url: ${STORAGE_PUBLIC_URL:http://localhost:9000/maranatha-storage}

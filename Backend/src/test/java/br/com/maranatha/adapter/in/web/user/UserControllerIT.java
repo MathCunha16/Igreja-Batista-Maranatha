@@ -56,7 +56,8 @@ class UserControllerIT extends BaseIntegrationTest {
                 // ASSERT HTTP (Verifies if API answers correctly)
                 .andExpect(status().isCreated())
                 .andExpect(header().exists("Location"))
-                .andExpect(jsonPath("$.id").isNotEmpty());
+                .andExpect(jsonPath("$.id").isNotEmpty())
+                .andExpect(jsonPath("$.profileImageKey", containsString("defaults/user-avatar.png")));
 
         // ASSERT DATABASE
         Optional<User> savedUserOpt = userRepositoryPort.findByEmail(request.email());
@@ -65,6 +66,7 @@ class UserControllerIT extends BaseIntegrationTest {
         User user = savedUserOpt.get();
         assertEquals(request.fullName(), user.getFullName());
         assertEquals(request.email(), user.getEmail());
+        assertEquals("defaults/user-avatar.png", user.getProfileImageKey());
         assertNotEquals(request.password(), user.getHashedPassword());
         assertTrue(passwordEncoderPort.matches(request.password(), user.getHashedPassword()));
 
@@ -123,7 +125,7 @@ class UserControllerIT extends BaseIntegrationTest {
                 .andExpect(jsonPath("$.id").value(savedUser.getId().toString()))
                 .andExpect(jsonPath("$.fullName").value("Matheus Dev"))
                 .andExpect(jsonPath("$.role").value("MEMBER"))
-                .andExpect(jsonPath("$.profileImageKey").value("users/default.png"));
+                .andExpect(jsonPath("$.profileImageKey", containsString("defaults/user-avatar.png")));
     }
 
     @Test
@@ -253,7 +255,7 @@ class UserControllerIT extends BaseIntegrationTest {
         user.setHashedPassword(passwordEncoderPort.encode("Password123"));
         user.setRole(UserRole.MEMBER);
         user.setCreatedAt(LocalDateTime.now());
-        user.setProfileImageKey("users/default.png");
+        user.setProfileImageKey("defaults/user-avatar.png");
 
         return userRepositoryPort.save(user);
     }

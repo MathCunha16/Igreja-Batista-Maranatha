@@ -6,34 +6,50 @@ import br.com.maranatha.adapter.in.web.user.dto.UserDetailResponse;
 import br.com.maranatha.adapter.in.web.user.dto.UserSummaryResponse;
 import br.com.maranatha.application.port.in.user.CreateUserCommand;
 import br.com.maranatha.domain.model.User;
+import br.com.maranatha.infrastructure.configuration.properties.StorageProperties;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Named;
+import org.springframework.beans.factory.annotation.Autowired;
 
 @Mapper(componentModel = "spring")
-public interface UserWebMapper {
+public abstract class UserWebMapper {
 
-    // Input: Request (Web) to -> Command (Application/Core)
-    CreateUserCommand toCommand(CreateUserRequest request);
+    @Autowired
+    protected StorageProperties storageProperties;
 
-    // Output: User (Domain) -> CreateResponse (just id)
-    CreateUserResponse toCreateResponse(User user);
+    public abstract CreateUserCommand toCommand(CreateUserRequest request);
+
+    @Mapping(target = "profileImageKey", expression = "java(getFullUrl(user.getProfileImageKey()))")
+    public abstract CreateUserResponse toCreateResponse(User user);
 
     @Mapping(target = "cpf", source = "cpf", qualifiedByName = "maskCpf")
-    UserDetailResponse toDetailResponse(User user);
+    public abstract UserDetailResponse toDetailResponse(User user);
 
-    UserSummaryResponse toSummaryResponse(User user);
+    public abstract UserSummaryResponse toSummaryResponse(User user);
 
-    // ---- Method to mask CPF for safety (e.g., 123.456.789-00 -> ***.***.789-**) ----
-    @Named(("maskCpf"))
-    default String maskCpf(String cpf) {
+    @Named("fullUrl")
+    protected String getFullUrl(String key) {
+        if (key == null) return null;
+        if (key.startsWith("http")) return key;
+
+        String baseUrl = storageProperties.getPublicUrl();
+
+        if (baseUrl.endsWith("/")) {
+            baseUrl = baseUrl.substring(0, baseUrl.length() - 1);
+        }
+        return baseUrl + "/" + key;
+    }
+
+    // ---- Mask CPF ----
+    @Named("maskCpf")
+    protected String maskCpf(String cpf) {
         if (cpf == null || cpf.isBlank()) {
             return null;
         }
         if (cpf.length() < 11) {
             return "N/A";
         }
-
         return "***.***." + cpf.substring(6, 9) + "-**";
     }
 }

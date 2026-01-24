@@ -9,6 +9,7 @@ import br.com.maranatha.application.port.in.user.UploadUserPhotoUseCase;
 import br.com.maranatha.application.port.out.security.PasswordEncoderPort;
 import br.com.maranatha.application.port.out.persistence.UserRepositoryPort;
 import br.com.maranatha.application.port.out.storage.FileStoragePort;
+import br.com.maranatha.infrastructure.configuration.properties.StorageProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -18,9 +19,13 @@ public class UserBeanConfig {
     @Bean
     public CreateUserUseCase createUserUseCase(
             UserRepositoryPort userRepositoryPort,
-            PasswordEncoderPort passwordEncoderPort
+            PasswordEncoderPort passwordEncoderPort,
+            StorageProperties storageProperties
     ) {
-        return new CreateUserImpl(userRepositoryPort, passwordEncoderPort);
+        return new CreateUserImpl(
+                userRepositoryPort,
+                passwordEncoderPort,
+                storageProperties.getDefaultProfileImageKey());
     }
 
     @Bean

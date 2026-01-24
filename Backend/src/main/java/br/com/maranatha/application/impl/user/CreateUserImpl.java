@@ -16,10 +16,12 @@ public class CreateUserImpl implements CreateUserUseCase {
 
     private final UserRepositoryPort userRepositoryPort;
     private final PasswordEncoderPort passwordEncoderPort;
+    private final String defaultProfileImageKey;
 
-    public CreateUserImpl(UserRepositoryPort userRepositoryPort, PasswordEncoderPort passwordEncoderPort) {
+    public CreateUserImpl(UserRepositoryPort userRepositoryPort, PasswordEncoderPort passwordEncoderPort, String defaultProfileImageKey) {
         this.userRepositoryPort = userRepositoryPort;
         this.passwordEncoderPort = passwordEncoderPort;
+        this.defaultProfileImageKey = defaultProfileImageKey;
     }
 
     @Override
@@ -34,10 +36,9 @@ public class CreateUserImpl implements CreateUserUseCase {
         newUser.setFullName(command.fullName());
         newUser.setEmail(command.email());
         newUser.setHashedPassword(passwordEncoderPort.encode(command.password()));
-        // Standard Role
-        newUser.setRole(UserRole.MEMBER);
-        // Audit
-        newUser.setCreatedAt(LocalDateTime.now());
+        newUser.setProfileImageKey(defaultProfileImageKey); // Standard Profile Image
+        newUser.setRole(UserRole.MEMBER); // Standard Role
+        newUser.setCreatedAt(LocalDateTime.now()); // Audit
 
         return userRepositoryPort.save(newUser);
     }
