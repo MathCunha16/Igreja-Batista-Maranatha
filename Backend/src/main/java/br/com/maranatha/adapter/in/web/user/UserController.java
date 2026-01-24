@@ -39,6 +39,9 @@ public class UserController implements UserApi{
 
     // defining allowed types of images for user profile pictures
     private static final List<String> ALLOWED_TYPES = List.of("image/jpeg", "image/png", "image/jpg");
+    
+    // maximum file size allowed for user profile pictures (5MB)
+    private static final long MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB in bytes
 
     public UserController(CreateUserUseCase createUserUseCase, GetUserSummaryUseCase getUserSummaryUseCase, UploadUserPhotoUseCase uploadUserPhotoUseCase, StorageProperties storageProperties, UserWebMapper userWebMapper) {
         this.createUserUseCase = createUserUseCase;
@@ -82,6 +85,11 @@ public class UserController implements UserApi{
 
         if (file == null || file.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "File cannot be empty");
+        }
+
+        if (file.getSize() > MAX_FILE_SIZE) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, 
+                String.format("File size exceeds maximum allowed size of %d MB", MAX_FILE_SIZE / (1024 * 1024)));
         }
 
         String contentType = file.getContentType();
