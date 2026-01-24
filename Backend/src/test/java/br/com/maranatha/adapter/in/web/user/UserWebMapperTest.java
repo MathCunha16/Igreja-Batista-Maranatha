@@ -181,4 +181,18 @@ class UserWebMapperTest {
         assertTrue(result.startsWith("https://storage.example.com/"));
     }
 
+    @Test
+    @DisplayName("Should handle key with leading slash")
+    void shouldHandleKeyWithLeadingSlash() {
+        // ARRANGE
+        String key = "/users/profile/image.jpg";
+
+        // ACT
+        String result = mapper.getFullUrl(key);
+
+        // ASSERT
+        assertEquals("https://storage.example.com/users/profile/image.jpg", result);
+        assertFalse(result.contains("//users")); // No double slashes
+    }
+
 }

@@ -36,9 +36,12 @@ public abstract class UserWebMapper {
 
         String baseUrl = storageProperties.getPublicUrl();
         
+        // Remove leading slash from key if present to avoid double slashes
+        String normalizedKey = key.startsWith("/") ? key.substring(1) : key;
+        
         return UriComponentsBuilder.fromUriString(baseUrl)
                 .path("/")
-                .path(key)
+                .path(normalizedKey)
                 .build()
                 .encode()
                 .toUriString();
