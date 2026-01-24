@@ -11,6 +11,7 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Named;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.util.UriComponentsBuilder;
 
 @Mapper(componentModel = "spring")
 public abstract class UserWebMapper {
@@ -34,11 +35,16 @@ public abstract class UserWebMapper {
         if (key.startsWith("http")) return key;
 
         String baseUrl = storageProperties.getPublicUrl();
-
-        if (baseUrl.endsWith("/")) {
-            baseUrl = baseUrl.substring(0, baseUrl.length() - 1);
-        }
-        return baseUrl + "/" + key;
+        
+        // Remove leading slash from key if present to avoid double slashes
+        String normalizedKey = key.startsWith("/") ? key.substring(1) : key;
+        
+        return UriComponentsBuilder.fromUriString(baseUrl)
+                .path("/")
+                .path(normalizedKey)
+                .build()
+                .encode()
+                .toUriString();
     }
 
     // ---- Mask CPF ----
