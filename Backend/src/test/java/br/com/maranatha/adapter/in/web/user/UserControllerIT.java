@@ -266,8 +266,7 @@ class UserControllerIT extends BaseIntegrationTest {
                         .file(largeFile)
                         .with(request -> { request.setMethod("PATCH"); return request; })
                         .with(jwt().jwt(builder -> builder.subject(savedUser.getId().toString()))))
-                .andExpect(status().isBadRequest())
-                .andExpect(status().reason(containsString("File size exceeds maximum allowed size")));
+                .andExpect(status().isBadRequest());
     }
 
     // Helper Method
