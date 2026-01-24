@@ -5,6 +5,8 @@ import br.com.maranatha.application.port.in.user.UploadUserPhotoUseCase;
 import br.com.maranatha.application.port.out.persistence.UserRepositoryPort;
 import br.com.maranatha.application.port.out.storage.FileStoragePort;
 import br.com.maranatha.domain.model.User;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.io.InputStream;
@@ -15,6 +17,8 @@ public class UploadUserPhotoImpl implements UploadUserPhotoUseCase {
 
     private final UserRepositoryPort userRepositoryPort;
     private final FileStoragePort fileStoragePort;
+
+    private static final Logger logger = LoggerFactory.getLogger(UploadUserPhotoImpl.class);
 
     public UploadUserPhotoImpl(UserRepositoryPort userRepositoryPort, FileStoragePort fileStoragePort) {
         this.userRepositoryPort = userRepositoryPort;
@@ -64,7 +68,7 @@ public class UploadUserPhotoImpl implements UploadUserPhotoUseCase {
             // Simple delete because now we store the key directly
             fileStoragePort.delete(fileKey);
         } catch (Exception e) {
-            // Silent catch to avoid rollback
+            logger.error("Error deleting old photo {}", fileKey, e);
         }
     }
 }
