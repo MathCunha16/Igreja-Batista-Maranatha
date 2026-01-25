@@ -8,6 +8,7 @@ class ApiIgrejaBatistaMaranathaApplicationTests {
 
 	@Test
 	void contextLoads() {
+		// Load Context
 	}
 
 }

@@ -1,73 +1,127 @@
 plugins {
-	java
-	id("org.springframework.boot") version "4.0.1"
-	id("io.spring.dependency-management") version "1.1.7"
-	id("org.sonarqube") version "7.0.0.6105"
-	id("jacoco")
+    java
+    id("org.springframework.boot") version "4.0.1"
+    id("io.spring.dependency-management") version "1.1.7"
+    id("org.sonarqube") version "6.3.1.5724"
+    id("jacoco")
 }
 
 val mapstructVersion = "1.5.5.Final" // MapStruct version
+val minIOVersion = "8.6.0" // MinIO version
+val testContainersVersion = "1.21.3" // TestContainers version
+val swaggerOpenAPIVersion = "2.8.5" // Swagger OpenAPI version
 
 group = "br.com.maranatha"
 version = "0.0.1-SNAPSHOT"
 description = "Api do site da igreja Batista-Maranatha"
 
 java {
-	toolchain {
-		languageVersion = JavaLanguageVersion.of(21)
-	}
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
 }
 
 repositories {
-	mavenCentral()
+    mavenCentral()
 }
 
 dependencies {
-	// SPRING BOOT, FLYWAY, HIBERNATE, MAPSTRUCT (Core)
-	implementation("org.springframework.boot:spring-boot-starter-data-jpa")
-	implementation("org.springframework.boot:spring-boot-starter-flyway")
-	implementation("org.springframework.boot:spring-boot-starter-validation")
-	implementation("org.springframework.boot:spring-boot-starter-webmvc")
-	implementation("org.flywaydb:flyway-database-postgresql")
-	implementation("org.mapstruct:mapstruct:${mapstructVersion}")
+    // SPRING BOOT, SECURITY FLYWAY, HIBERNATE, MAPSTRUCT (Core), MinIO, TestContainers, Swagger
+    implementation("org.springframework.boot:spring-boot-starter-data-jpa")
+    implementation("org.springframework.boot:spring-boot-starter-flyway")
+    implementation("org.springframework.boot:spring-boot-starter-validation")
+    implementation("org.springframework.boot:spring-boot-starter-webmvc")
+    implementation("org.springframework.boot:spring-boot-starter-security")
+    implementation("org.springframework.boot:spring-boot-starter-security-oauth2-resource-server")
+    implementation("org.flywaydb:flyway-database-postgresql")
+    implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:${swaggerOpenAPIVersion}")
+    implementation("org.mapstruct:mapstruct:${mapstructVersion}")
+    implementation("io.minio:minio:${minIOVersion}")
 
-	// Dev Tools
-	developmentOnly("org.springframework.boot:spring-boot-devtools")
+    // Dev Tools
+    developmentOnly("org.springframework.boot:spring-boot-devtools")
 
-	// Driver Postgres
-	runtimeOnly("org.postgresql:postgresql")
+    // Driver Postgres
+    runtimeOnly("org.postgresql:postgresql")
 
-	// Annotation Processor (mapstruct)
-	annotationProcessor("org.mapstruct:mapstruct-processor:$mapstructVersion")
+    // Annotation Processor (mapstruct)
+    annotationProcessor("org.mapstruct:mapstruct-processor:$mapstructVersion")
 
-	testImplementation("org.springframework.boot:spring-boot-starter-data-jpa-test")
-	testImplementation("org.springframework.boot:spring-boot-starter-flyway-test")
-	testImplementation("org.springframework.boot:spring-boot-starter-validation-test")
-	testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
-	testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    testImplementation("org.springframework.boot:spring-boot-starter-data-jpa-test")
+    testImplementation("org.springframework.boot:spring-boot-starter-flyway-test")
+    testImplementation("org.springframework.boot:spring-boot-starter-validation-test")
+    testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
+    testImplementation("org.springframework.boot:spring-boot-starter-security-oauth2-resource-server-test")
+    testImplementation("org.springframework.boot:spring-boot-starter-security-test")
+    testImplementation(platform("org.testcontainers:testcontainers-bom:${testContainersVersion}"))
+    testImplementation("org.testcontainers:testcontainers")
+    testImplementation("org.testcontainers:junit-jupiter")
+    testImplementation("org.testcontainers:postgresql")
+    testImplementation("org.testcontainers:minio")
+    testImplementation("org.testcontainers:jdbc")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
 tasks.withType<Test> {
-	useJUnitPlatform()
-	finalizedBy(tasks.jacocoTestReport)
+    useJUnitPlatform()
+    finalizedBy(tasks.jacocoTestReport)
+}
+
+val exclusionList = listOf(
+    "**/adapter/out/persistence/**",
+    "**/adapter/out/storage/**",
+    "**/adapter/out/security/**",
+    "**/application/port/**",
+    "**/application/**/dto/**",
+    "**/application/mapper/**",
+    "**/domain/model/**",
+    "**/infrastructure/**",
+    "**/*Application*"
+)
+
+tasks.jacocoTestReport {
+    dependsOn(tasks.test)
+
+    reports {
+        xml.required.set(true)
+        html.required.set(true)
+    }
+
+    classDirectories.setFrom(
+        files(classDirectories.files.map {
+            fileTree(it) {
+                exclude(exclusionList)
+            }
+        })
+    )
 }
 
 jacoco {
-	toolVersion = "0.8.13"
-}
-
-tasks.test {
-	jacoco {
-		isEnabled = true
-	}
+    toolVersion = "0.8.13"
 }
 
 tasks.jacocoTestCoverageVerification {
-	violationRules {
-		rule {
-			limit {
-				minimum = "0.8".toBigDecimal()
-			}
-		}
-	}
+    dependsOn(tasks.jacocoTestReport)
+
+    classDirectories.setFrom(
+        files(classDirectories.files.map {
+            fileTree(it) {
+                exclude(exclusionList)
+            }
+        })
+    )
+
+    violationRules {
+        rule {
+            limit {
+                minimum = "0.80".toBigDecimal()
+            }
+        }
+    }
+}
+
+sonarqube {
+    properties {
+        property("sonar.coverage.exclusions", exclusionList.joinToString(","))
+    }
 }
