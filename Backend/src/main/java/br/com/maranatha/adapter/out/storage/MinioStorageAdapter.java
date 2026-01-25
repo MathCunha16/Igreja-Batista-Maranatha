@@ -2,7 +2,7 @@ package br.com.maranatha.adapter.out.storage;
 
 import br.com.maranatha.application.exception.FileUploadException;
 import br.com.maranatha.application.port.out.storage.FileStoragePort;
-import br.com.maranatha.infrastructure.configuration.MinioConfig;
+import br.com.maranatha.infrastructure.configuration.properties.StorageProperties;
 import io.minio.MinioClient;
 import io.minio.PutObjectArgs;
 import io.minio.RemoveObjectArgs;
@@ -18,11 +18,11 @@ public class MinioStorageAdapter implements FileStoragePort {
     private static final Logger logger = LoggerFactory.getLogger(MinioStorageAdapter.class);
 
     private final MinioClient minioClient;
-    private final MinioConfig minioConfig;
+    private final StorageProperties storageProperties;
 
-    public MinioStorageAdapter(MinioClient minioClient, MinioConfig minioConfig) {
+    public MinioStorageAdapter(MinioClient minioClient, StorageProperties storageProperties) {
         this.minioClient = minioClient;
-        this.minioConfig = minioConfig;
+        this.storageProperties = storageProperties;
     }
 
     @Override
@@ -30,7 +30,7 @@ public class MinioStorageAdapter implements FileStoragePort {
         try {
             minioClient.putObject(
                     PutObjectArgs.builder()
-                            .bucket(minioConfig.getBucketName())
+                            .bucket(storageProperties.getBucketName())
                             .object(fileName)
                             .stream(content, -1, 10485760)
                             .contentType(contentType)
@@ -50,7 +50,7 @@ public class MinioStorageAdapter implements FileStoragePort {
         try{
             minioClient.removeObject(
                     RemoveObjectArgs.builder()
-                            .bucket(minioConfig.getBucketName())
+                            .bucket(storageProperties.getBucketName())
                             .object(fileName)
                             .build()
             );

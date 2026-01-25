@@ -74,6 +74,11 @@ public class GlobalExceptionHandler {
         return buildResponse(HttpStatus.BAD_GATEWAY, ErrorCode.FILE_UPLOAD_ERROR, ex.getMessage());
     }
 
+    @ExceptionHandler(InvalidImageException.class)
+    public ResponseEntity<ApiErrorResponse> handleImageError(InvalidImageException ex) {
+        return buildResponse(HttpStatus.BAD_REQUEST, ErrorCode.VALIDATION_ERROR, ex.getMessage());
+    }
+
     @ExceptionHandler({AccessDeniedException.class, AuthorizationDeniedException.class}) // --> 403 Forbidden
     public ResponseEntity<ApiErrorResponse> handleAccessDenied(Exception ex) {
         logger.warn("Access denied {}", ex.getMessage());

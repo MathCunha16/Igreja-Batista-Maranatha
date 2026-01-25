@@ -266,7 +266,10 @@ class UserControllerIT extends BaseIntegrationTest {
                         .file(largeFile)
                         .with(request -> { request.setMethod("PATCH"); return request; })
                         .with(jwt().jwt(builder -> builder.subject(savedUser.getId().toString()))))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("File size exceeds")));
+
     }
 
     // Helper Method
