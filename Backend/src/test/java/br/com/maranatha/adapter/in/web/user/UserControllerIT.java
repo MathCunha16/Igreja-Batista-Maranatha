@@ -246,6 +246,32 @@ class UserControllerIT extends BaseIntegrationTest {
                 .andExpect(status().isBadRequest());
     }
 
+    @Test
+    @DisplayName("Should return 400 Bad Request when file size exceeds maximum allowed size")
+    void shouldReturnBadRequestWhenFileSizeExceedsLimit() throws Exception {
+        // ARRANGE
+        User savedUser = createAndSaveUser("User With Large File", "largefile@email.com");
+
+        // Create a file larger than 5MB (5MB = 5 * 1024 * 1024 bytes)
+        byte[] largeContent = new byte[6 * 1024 * 1024]; // 6MB
+        MockMultipartFile largeFile = new MockMultipartFile(
+                "file",
+                "large-image.jpg",
+                "image/jpeg",
+                largeContent
+        );
+
+        // ACT & ASSERT
+        mockMvc.perform(multipart("/api/v1/users/{userId}/photo", savedUser.getId())
+                        .file(largeFile)
+                        .with(request -> { request.setMethod("PATCH"); return request; })
+                        .with(jwt().jwt(builder -> builder.subject(savedUser.getId().toString()))))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
+                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("File size exceeds")));
+
+    }
+
     // Helper Method
     private User createAndSaveUser(String name, String email) {
         User user = new User();
