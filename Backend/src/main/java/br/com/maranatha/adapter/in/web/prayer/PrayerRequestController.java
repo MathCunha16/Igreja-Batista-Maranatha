@@ -1,17 +1,18 @@
 package br.com.maranatha.adapter.in.web.prayer;
 
 import br.com.maranatha.adapter.in.web.prayer.dto.CreatePrayerRequestWebDTO;
+import br.com.maranatha.adapter.in.web.prayer.dto.PrayerFeedResponse;
 import br.com.maranatha.application.port.in.prayer.CreatePrayerCommand;
 import br.com.maranatha.application.port.in.prayer.CreatePrayerRequestUseCase;
+import br.com.maranatha.application.port.in.prayer.ListPublicRequestsUseCase;
+import br.com.maranatha.domain.model.PrayerRequest;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
 
@@ -20,9 +21,11 @@ import java.util.UUID;
 public class PrayerRequestController implements PrayerRequestAPI {
 
     private final CreatePrayerRequestUseCase createPrayerRequestUseCase;
+    private final ListPublicRequestsUseCase listPublicRequestsUseCase;
 
-    public PrayerRequestController(CreatePrayerRequestUseCase createPrayerRequestUseCase) {
+    public PrayerRequestController(CreatePrayerRequestUseCase createPrayerRequestUseCase, ListPublicRequestsUseCase listPublicRequestsUseCase) {
         this.createPrayerRequestUseCase = createPrayerRequestUseCase;
+        this.listPublicRequestsUseCase = listPublicRequestsUseCase;
     }
 
     @PostMapping
@@ -45,6 +48,25 @@ public class PrayerRequestController implements PrayerRequestAPI {
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 
+    @GetMapping()
+    @Override
+    public ResponseEntity<Page<PrayerFeedResponse>> listPublic(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+    ){
+        Page<PrayerRequest> domainPage = listPublicRequestsUseCase.execute(page, size);
+
+        Page<PrayerFeedResponse> dtoPage = domainPage.map(req -> new PrayerFeedResponse(
+                req.getId(),
+                req.getRequestText(),
+                req.isAnonymous() ? "Anônimo" : req.getAuthorName(),
+                req.getCreatedAt()
+        ));
+
+        return ResponseEntity.ok(dtoPage);
+    }
+
+    // --- Helper method ---
     private UUID extractUserId(Authentication authentication) {
         if (authentication != null && authentication.isAuthenticated() &&
                 authentication.getPrincipal() instanceof Jwt jwt) {

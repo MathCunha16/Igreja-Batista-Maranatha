@@ -1,5 +1,6 @@
 package br.com.maranatha.adapter.out.persistence.prayer;
 
+import br.com.maranatha.adapter.out.persistence.user.UserEntity;
 import br.com.maranatha.domain.model.enums.PrayerStatus;
 import jakarta.persistence.*;
 
@@ -14,8 +15,9 @@ public class PrayerRequestEntity {
     @Id
     private UUID id;
 
-    @Column(name = "user_id")
-    private UUID userId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id")
+    private UserEntity user;
 
     @Column(name = "author_name")
     private String authorName;
@@ -40,13 +42,13 @@ public class PrayerRequestEntity {
         // Empty constructor
     }
 
-    public PrayerRequestEntity(UUID id, UUID userId, String requestText, String authorName, boolean isAnonymous, boolean isPrivate, PrayerStatus status, LocalDateTime createdAt) {
+    public PrayerRequestEntity(UUID id, UserEntity user, String authorName, String requestText, boolean isPrivate, boolean isAnonymous, PrayerStatus status, LocalDateTime createdAt) {
         this.id = id;
-        this.userId = userId;
-        this.requestText = requestText;
+        this.user = user;
         this.authorName = authorName;
-        this.isAnonymous = isAnonymous;
+        this.requestText = requestText;
         this.isPrivate = isPrivate;
+        this.isAnonymous = isAnonymous;
         this.status = status;
         this.createdAt = createdAt;
     }
@@ -59,12 +61,12 @@ public class PrayerRequestEntity {
         this.id = id;
     }
 
-    public UUID getUserId() {
-        return userId;
+    public UserEntity getUser() {
+        return user;
     }
 
-    public void setUserId(UUID userId) {
-        this.userId = userId;
+    public void setUser(UserEntity user) {
+        this.user = user;
     }
 
     public String getAuthorName() {

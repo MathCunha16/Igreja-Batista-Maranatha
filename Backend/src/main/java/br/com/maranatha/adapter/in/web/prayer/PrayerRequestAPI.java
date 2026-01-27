@@ -1,6 +1,7 @@
 package br.com.maranatha.adapter.in.web.prayer;
 
 import br.com.maranatha.adapter.in.web.prayer.dto.CreatePrayerRequestWebDTO;
+import br.com.maranatha.adapter.in.web.prayer.dto.PrayerFeedResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -8,11 +9,14 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @Tag(name = "Prayer Requests", description = "Endpoints for managing prayer requests")
+@SuppressWarnings("unused")
 public interface PrayerRequestAPI {
 
     @Operation(
@@ -32,5 +36,20 @@ public interface PrayerRequestAPI {
 
             @Parameter(hidden = true) // Hides authentication object from Swagger UI
             Authentication authentication
+    );
+
+    @Operation(
+            summary = "List public prayer feed",
+            description = "Returns a paginated list of public prayer requests. " +
+                    "Private requests are excluded. " +
+                    "Anonymous requests hide the author's name."
+    )
+    @ApiResponse(responseCode = "200", description = "Feed retrieved successfully")
+    ResponseEntity<Page<PrayerFeedResponse>> listPublic(
+            @Parameter(description = "Page number (0..N)", example = "0")
+            @RequestParam(defaultValue = "0") int page,
+
+            @Parameter(description = "Items per page", example = "10")
+            @RequestParam(defaultValue = "10") int size
     );
 }

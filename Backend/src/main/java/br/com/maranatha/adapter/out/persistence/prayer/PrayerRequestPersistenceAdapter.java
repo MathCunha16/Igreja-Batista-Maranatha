@@ -2,6 +2,9 @@ package br.com.maranatha.adapter.out.persistence.prayer;
 
 import br.com.maranatha.application.port.out.persistence.PrayerRequestRepositoryPort;
 import br.com.maranatha.domain.model.PrayerRequest;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -19,6 +22,16 @@ public class PrayerRequestPersistenceAdapter implements PrayerRequestRepositoryP
     public void save(PrayerRequest prayerRequest) {
         PrayerRequestEntity entity = mapper.toEntity(prayerRequest);
         springDataPrayerRequestRepository.save(entity);
+    }
+
+    @Override
+    public Page<PrayerRequest> findAllPublic(int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+
+        Page<PrayerRequestEntity> entities = springDataPrayerRequestRepository
+                .findByIsPrivateFalseOrderByCreatedAtDesc(pageable);
+
+        return entities.map(mapper::toDomain);
     }
 
 }
