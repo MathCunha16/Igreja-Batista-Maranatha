@@ -7,6 +7,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 
+import java.util.Optional;
 import java.util.UUID;
 
 @Component
@@ -51,5 +52,16 @@ public class PrayerRequestPersistenceAdapter implements PrayerRequestRepositoryP
         Pageable pageable = PageRequest.of(page, size);
         return springDataPrayerRequestRepository.findByUser_IdOrderByCreatedAtDesc(userId, pageable)
                 .map(mapper::toDomain);
+    }
+
+    @Override
+    public Optional<PrayerRequest> findById(UUID id) {
+        return springDataPrayerRequestRepository.findById(id)
+                .map(mapper::toDomain);
+    }
+
+    @Override
+    public void deleteById(UUID id) {
+        springDataPrayerRequestRepository.deleteById(id);
     }
 }

@@ -12,8 +12,11 @@ import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
+
+import java.util.UUID;
 
 @Tag(name = "Prayer Requests", description = "Endpoints for managing prayer requests")
 @SuppressWarnings("unused")
@@ -44,7 +47,10 @@ public interface PrayerRequestAPI {
                     "Private requests are excluded. " +
                     "Anonymous requests hide the author's name."
     )
-    @ApiResponse(responseCode = "200", description = "Feed retrieved successfully")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Feed retrieved successfully"),
+            @ApiResponse(responseCode = "500", description = "Internal server error", content = @Content)
+    })
     ResponseEntity<Page<PrayerFeedResponse>> listPublic(
             @Parameter(description = "Page number (0..N)", example = "0")
             @RequestParam(defaultValue = "0") int page,
@@ -61,6 +67,7 @@ public interface PrayerRequestAPI {
     )
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Full list retrieved successfully"),
+            @ApiResponse(responseCode = "401", description = "Unauthorized (Invalid or missing token)", content = @Content),
             @ApiResponse(responseCode = "403", description = "Access denied (Requires ADMIN role)", content = @Content)
     })
     ResponseEntity<Page<PrayerFeedResponse>> listAll(
@@ -76,10 +83,26 @@ public interface PrayerRequestAPI {
             description = "Returns a paginated list of prayer requests created by the logged-in user. " +
                     "Includes PRIVATE and ANONYMOUS requests."
     )
-    @ApiResponse(responseCode = "200", description = "List retrieved successfully")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "List retrieved successfully"),
+            @ApiResponse(responseCode = "401", description = "Unauthorized (User must be logged in)", content = @Content),
+            @ApiResponse(responseCode = "500", description = "Internal server error", content = @Content)
+    })
     ResponseEntity<Page<PrayerFeedResponse>> listMine(
             @Parameter(hidden = true) Authentication authentication,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
+    );
+
+    @Operation(summary = "Delete a prayer request", description = "Deletes a request. Only the author or an ADMIN can delete it.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "204", description = "Deleted successfully"),
+            @ApiResponse(responseCode = "401", description = "Unauthorized (User must be logged in)", content = @Content),
+            @ApiResponse(responseCode = "403", description = "Forbidden (You are not the author nor an Admin)", content = @Content),
+            @ApiResponse(responseCode = "404", description = "Prayer request not found", content = @Content)
+    })
+    ResponseEntity<Void> delete(
+            @Parameter(description = "ID of the request") @PathVariable UUID id,
+            @Parameter(hidden = true) Authentication authentication
     );
 }

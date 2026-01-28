@@ -13,6 +13,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Objects;
 import java.util.UUID;
 
 @RestController
@@ -23,14 +24,16 @@ public class PrayerRequestController implements PrayerRequestAPI {
     private final ListPublicRequestsUseCase listPublicRequestsUseCase;
     private final ListAllRequestsUseCase listAllRequestsUseCase;
     private final ListUserRequestsUseCase listUserRequestsUseCase;
+    private final DeletePrayerUseCase deletePrayerUseCase;
 
     private static final String ANONYMOUS = "Anônimo";
 
-    public PrayerRequestController(CreatePrayerRequestUseCase createPrayerRequestUseCase, ListPublicRequestsUseCase listPublicRequestsUseCase, ListAllRequestsUseCase listAllRequestsUseCase, ListUserRequestsUseCase listUserRequestsUseCase) {
+    public PrayerRequestController(CreatePrayerRequestUseCase createPrayerRequestUseCase, ListPublicRequestsUseCase listPublicRequestsUseCase, ListAllRequestsUseCase listAllRequestsUseCase, ListUserRequestsUseCase listUserRequestsUseCase, DeletePrayerUseCase deletePrayerUseCase) {
         this.createPrayerRequestUseCase = createPrayerRequestUseCase;
         this.listPublicRequestsUseCase = listPublicRequestsUseCase;
         this.listAllRequestsUseCase = listAllRequestsUseCase;
         this.listUserRequestsUseCase = listUserRequestsUseCase;
+        this.deletePrayerUseCase = deletePrayerUseCase;
     }
 
     @PostMapping
@@ -95,7 +98,7 @@ public class PrayerRequestController implements PrayerRequestAPI {
             Authentication authentication,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
-    ){
+    ) {
         UUID loggedUserId = extractUserId(authentication);
 
         if (loggedUserId == null) {
@@ -112,6 +115,23 @@ public class PrayerRequestController implements PrayerRequestAPI {
         ));
 
         return ResponseEntity.ok(dtoPage);
+    }
+
+    @DeleteMapping("/{id}")
+    @Override
+    public ResponseEntity<Void> delete(@PathVariable UUID id, Authentication authentication) {
+
+        UUID loggedUserId = extractUserId(authentication);
+
+        boolean isAdmin = authentication != null && authentication.getAuthorities().stream()
+                .anyMatch(a -> {
+                    String auth = a.getAuthority();
+                    return Objects.equals(auth, "SCOPE_ADMIN");
+                });
+
+        deletePrayerUseCase.execute(id, loggedUserId, isAdmin);
+
+        return ResponseEntity.noContent().build();
     }
 
     // --- Helper method ---
