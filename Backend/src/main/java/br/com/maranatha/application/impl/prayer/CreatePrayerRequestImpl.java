@@ -1,5 +1,6 @@
 package br.com.maranatha.application.impl.prayer;
 
+import br.com.maranatha.application.exception.BusinessRuleException;
 import br.com.maranatha.application.port.in.prayer.CreatePrayerCommand;
 import br.com.maranatha.application.port.in.prayer.CreatePrayerRequestUseCase;
 import br.com.maranatha.application.port.out.persistence.PrayerRequestRepositoryPort;
@@ -30,24 +31,29 @@ public class CreatePrayerRequestImpl implements CreatePrayerRequestUseCase {
         prayerRequest.setRequestText(command.text());
         prayerRequest.setPrivate(command.isPrivate());
         prayerRequest.setAnonymous(command.isAnonymous());
-
-        if (command.loggedUserId() != null) {
-            // --- Logged user ---
-            prayerRequest.setUserId(command.loggedUserId());
-            prayerRequest.setAuthorName(null);
-
-        } else {
-            // --- Guest ---
-            prayerRequest.setUserId(null);
-
-            if (command.isAnonymous()) {
-                prayerRequest.setAuthorName(null);
-            } else {
-                prayerRequest.setAuthorName(command.authorName());
-            }
-        }
+        prayerRequest.setUserId(command.loggedUserId());
+        prayerRequest.setAuthorName(resolveAuthorName(command));
 
         repositoryPort.save(prayerRequest);
     }
 
+    // Helper method
+    private String resolveAuthorName(CreatePrayerCommand command) {
+        // If a user is logged, the 'manual' name is ignored or null
+        if (command.loggedUserId() != null) {
+            return null;
+        }
+
+        // If is anonymous, there is no name
+        if (command.isAnonymous()) {
+            return null;
+        }
+
+        // if arrives here: It is a guest, and it is non-anonymous -> Validation Required
+        if (command.authorName() == null || command.authorName().isBlank()) {
+            throw new BusinessRuleException("Author name is required for non-anonymous guest requests.");
+        }
+
+        return command.authorName();
+    }
 }
