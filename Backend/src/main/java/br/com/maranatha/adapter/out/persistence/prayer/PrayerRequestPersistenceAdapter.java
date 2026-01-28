@@ -7,6 +7,8 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 
+import java.util.UUID;
+
 @Component
 public class PrayerRequestPersistenceAdapter implements PrayerRequestRepositoryPort {
 
@@ -42,5 +44,12 @@ public class PrayerRequestPersistenceAdapter implements PrayerRequestRepositoryP
                 .findAll(pageable);
 
         return entities.map(mapper::toDomain);
+    }
+
+    @Override
+    public Page<PrayerRequest> findAllByUserId(UUID userId, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+        return springDataPrayerRequestRepository.findByUser_IdOrderByCreatedAtDesc(userId, pageable)
+                .map(mapper::toDomain);
     }
 }

@@ -3,6 +3,8 @@ package br.com.maranatha.application.port.out.persistence;
 import br.com.maranatha.domain.model.PrayerRequest;
 import org.springframework.data.domain.Page;
 
+import java.util.UUID;
+
 public interface PrayerRequestRepositoryPort {
 
     void save(PrayerRequest prayerRequest);
@@ -10,4 +12,6 @@ public interface PrayerRequestRepositoryPort {
     Page<PrayerRequest> findAllPublic(int page, int size);
 
     Page<PrayerRequest> findAll(int page, int size);
+
+    Page<PrayerRequest> findAllByUserId(UUID userId, int page, int size);
 }

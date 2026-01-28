@@ -17,4 +17,7 @@ public interface SpringDataPrayerRequestRepository extends JpaRepository<PrayerR
     @NonNull
     @EntityGraph(attributePaths = "user")
     Page<PrayerRequestEntity> findAll (@NonNull Pageable pageable);
+
+    @EntityGraph(attributePaths = "user")
+    Page<PrayerRequestEntity> findByUser_IdOrderByCreatedAtDesc(UUID userid, Pageable pageable);
 }

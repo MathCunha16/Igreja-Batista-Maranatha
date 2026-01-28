@@ -70,4 +70,16 @@ public interface PrayerRequestAPI {
             @Parameter(description = "Items per page", example = "10")
             @RequestParam(defaultValue = "10") int size
     );
+
+    @Operation(
+            summary = "List MY prayer requests",
+            description = "Returns a paginated list of prayer requests created by the logged-in user. " +
+                    "Includes PRIVATE and ANONYMOUS requests."
+    )
+    @ApiResponse(responseCode = "200", description = "List retrieved successfully")
+    ResponseEntity<Page<PrayerFeedResponse>> listMine(
+            @Parameter(hidden = true) Authentication authentication,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+    );
 }

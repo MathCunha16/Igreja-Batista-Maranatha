@@ -2,10 +2,7 @@ package br.com.maranatha.adapter.in.web.prayer;
 
 import br.com.maranatha.adapter.in.web.prayer.dto.CreatePrayerRequestWebDTO;
 import br.com.maranatha.adapter.in.web.prayer.dto.PrayerFeedResponse;
-import br.com.maranatha.application.port.in.prayer.CreatePrayerCommand;
-import br.com.maranatha.application.port.in.prayer.CreatePrayerRequestUseCase;
-import br.com.maranatha.application.port.in.prayer.ListAllRequestsUseCase;
-import br.com.maranatha.application.port.in.prayer.ListPublicRequestsUseCase;
+import br.com.maranatha.application.port.in.prayer.*;
 import br.com.maranatha.domain.model.PrayerRequest;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
@@ -25,11 +22,15 @@ public class PrayerRequestController implements PrayerRequestAPI {
     private final CreatePrayerRequestUseCase createPrayerRequestUseCase;
     private final ListPublicRequestsUseCase listPublicRequestsUseCase;
     private final ListAllRequestsUseCase listAllRequestsUseCase;
+    private final ListUserRequestsUseCase listUserRequestsUseCase;
 
-    public PrayerRequestController(CreatePrayerRequestUseCase createPrayerRequestUseCase, ListPublicRequestsUseCase listPublicRequestsUseCase, ListAllRequestsUseCase listAllRequestsUseCase) {
+    private static final String ANONYMOUS = "Anônimo";
+
+    public PrayerRequestController(CreatePrayerRequestUseCase createPrayerRequestUseCase, ListPublicRequestsUseCase listPublicRequestsUseCase, ListAllRequestsUseCase listAllRequestsUseCase, ListUserRequestsUseCase listUserRequestsUseCase) {
         this.createPrayerRequestUseCase = createPrayerRequestUseCase;
         this.listPublicRequestsUseCase = listPublicRequestsUseCase;
         this.listAllRequestsUseCase = listAllRequestsUseCase;
+        this.listUserRequestsUseCase = listUserRequestsUseCase;
     }
 
     @PostMapping
@@ -63,7 +64,7 @@ public class PrayerRequestController implements PrayerRequestAPI {
         Page<PrayerFeedResponse> dtoPage = domainPage.map(req -> new PrayerFeedResponse(
                 req.getId(),
                 req.getRequestText(),
-                req.isAnonymous() ? "Anônimo" : req.getAuthorName(),
+                req.isAnonymous() ? ANONYMOUS : req.getAuthorName(),
                 req.getCreatedAt()
         ));
 
@@ -81,7 +82,32 @@ public class PrayerRequestController implements PrayerRequestAPI {
         Page<PrayerFeedResponse> dtoPage = domainPage.map(req -> new PrayerFeedResponse(
                 req.getId(),
                 req.getRequestText(),
-                req.isAnonymous() ? "Anônimo" : req.getAuthorName(),
+                req.isAnonymous() ? ANONYMOUS : req.getAuthorName(),
+                req.getCreatedAt()
+        ));
+
+        return ResponseEntity.ok(dtoPage);
+    }
+
+    @GetMapping("/mine")
+    @Override
+    public ResponseEntity<Page<PrayerFeedResponse>> listMine(
+            Authentication authentication,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+    ){
+        UUID loggedUserId = extractUserId(authentication);
+
+        if (loggedUserId == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+
+        Page<PrayerRequest> domainPage = listUserRequestsUseCase.execute(loggedUserId, page, size);
+
+        Page<PrayerFeedResponse> dtoPage = domainPage.map(req -> new PrayerFeedResponse(
+                req.getId(),
+                req.getRequestText(),
+                req.isAnonymous() ? ANONYMOUS : req.getAuthorName(),
                 req.getCreatedAt()
         ));
 
