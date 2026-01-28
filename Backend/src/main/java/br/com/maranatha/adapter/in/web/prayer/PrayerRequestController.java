@@ -2,6 +2,7 @@ package br.com.maranatha.adapter.in.web.prayer;
 
 import br.com.maranatha.adapter.in.web.prayer.dto.CreatePrayerRequestWebDTO;
 import br.com.maranatha.adapter.in.web.prayer.dto.PrayerFeedResponse;
+import br.com.maranatha.adapter.in.web.prayer.dto.UpdatePrayerRequestStatusWebDTO;
 import br.com.maranatha.application.port.in.prayer.*;
 import br.com.maranatha.domain.model.PrayerRequest;
 import jakarta.validation.Valid;
@@ -25,15 +26,17 @@ public class PrayerRequestController implements PrayerRequestAPI {
     private final ListAllRequestsUseCase listAllRequestsUseCase;
     private final ListUserRequestsUseCase listUserRequestsUseCase;
     private final DeletePrayerUseCase deletePrayerUseCase;
+    private final UpdatePrayerStatusUseCase updatePrayerStatusUseCase;
 
     private static final String ANONYMOUS = "Anônimo";
 
-    public PrayerRequestController(CreatePrayerRequestUseCase createPrayerRequestUseCase, ListPublicRequestsUseCase listPublicRequestsUseCase, ListAllRequestsUseCase listAllRequestsUseCase, ListUserRequestsUseCase listUserRequestsUseCase, DeletePrayerUseCase deletePrayerUseCase) {
+    public PrayerRequestController(CreatePrayerRequestUseCase createPrayerRequestUseCase, ListPublicRequestsUseCase listPublicRequestsUseCase, ListAllRequestsUseCase listAllRequestsUseCase, ListUserRequestsUseCase listUserRequestsUseCase, DeletePrayerUseCase deletePrayerUseCase, UpdatePrayerStatusUseCase updatePrayerStatusUseCase) {
         this.createPrayerRequestUseCase = createPrayerRequestUseCase;
         this.listPublicRequestsUseCase = listPublicRequestsUseCase;
         this.listAllRequestsUseCase = listAllRequestsUseCase;
         this.listUserRequestsUseCase = listUserRequestsUseCase;
         this.deletePrayerUseCase = deletePrayerUseCase;
+        this.updatePrayerStatusUseCase = updatePrayerStatusUseCase;
     }
 
     @PostMapping
@@ -68,7 +71,8 @@ public class PrayerRequestController implements PrayerRequestAPI {
                 req.getId(),
                 req.getRequestText(),
                 req.isAnonymous() ? ANONYMOUS : req.getAuthorName(),
-                req.getCreatedAt()
+                req.getCreatedAt(),
+                req.getStatus()
         ));
 
         return ResponseEntity.ok(dtoPage);
@@ -86,7 +90,8 @@ public class PrayerRequestController implements PrayerRequestAPI {
                 req.getId(),
                 req.getRequestText(),
                 req.isAnonymous() ? ANONYMOUS : req.getAuthorName(),
-                req.getCreatedAt()
+                req.getCreatedAt(),
+                req.getStatus()
         ));
 
         return ResponseEntity.ok(dtoPage);
@@ -111,7 +116,8 @@ public class PrayerRequestController implements PrayerRequestAPI {
                 req.getId(),
                 req.getRequestText(),
                 req.isAnonymous() ? ANONYMOUS : req.getAuthorName(),
-                req.getCreatedAt()
+                req.getCreatedAt(),
+                req.getStatus()
         ));
 
         return ResponseEntity.ok(dtoPage);
@@ -132,6 +138,37 @@ public class PrayerRequestController implements PrayerRequestAPI {
         deletePrayerUseCase.execute(id, loggedUserId, isAdmin);
 
         return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/{id}/status")
+    @Override
+    public ResponseEntity<PrayerFeedResponse> updateStatus(
+            @PathVariable UUID id,
+            @RequestBody @Valid UpdatePrayerRequestStatusWebDTO requestDTO,
+            Authentication authentication
+    ) {
+
+        boolean isAdmin = authentication != null && authentication.getAuthorities().stream()
+                .anyMatch(a -> {
+                    String auth = a.getAuthority();
+                    return Objects.equals(auth, "SCOPE_ADMIN");
+                });
+
+        UpdatePrayerStatusCommand command = new UpdatePrayerStatusCommand(
+                id,
+                requestDTO.status(),
+                isAdmin
+        );
+
+        PrayerRequest updated = updatePrayerStatusUseCase.execute(command);
+
+        return ResponseEntity.ok(new PrayerFeedResponse(
+                updated.getId(),
+                updated.getRequestText(),
+                updated.isAnonymous() ? ANONYMOUS : updated.getAuthorName(),
+                updated.getCreatedAt(),
+                updated.getStatus()
+        ));
     }
 
     // --- Helper method ---

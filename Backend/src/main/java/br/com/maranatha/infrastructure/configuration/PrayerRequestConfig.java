@@ -37,4 +37,9 @@ public class PrayerRequestConfig {
     public DeletePrayerUseCase deletePrayerUseCase(PrayerRequestRepositoryPort prayerRequestRepositoryPort) {
         return new DeletePrayerRequestImpl(prayerRequestRepositoryPort);
     }
+
+    @Bean
+    public UpdatePrayerStatusUseCase updatePrayerRequestUseCase(PrayerRequestRepositoryPort prayerRequestRepositoryPort) {
+        return new UpdatePrayerStatusImpl(prayerRequestRepositoryPort);
+    }
 }

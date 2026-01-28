@@ -1,5 +1,6 @@
 package br.com.maranatha.adapter.in.web.prayer.dto;
 
+import br.com.maranatha.domain.model.enums.PrayerStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.time.LocalDateTime;
@@ -13,6 +14,8 @@ public record PrayerFeedResponse(
         @Schema(description = "Name of author (or 'Anônimo' if anonymous/hidden)")
         String authorName,
         @Schema(description = "The date and time when the prayer request was created")
-        LocalDateTime createdAt
+        LocalDateTime createdAt,
+        @Schema(description = "Current status of the request (RECEIVED, PRAYED)")
+        PrayerStatus status
 ) {
 }

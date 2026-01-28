@@ -2,6 +2,7 @@ package br.com.maranatha.adapter.in.web.prayer;
 
 import br.com.maranatha.adapter.in.web.prayer.dto.CreatePrayerRequestWebDTO;
 import br.com.maranatha.adapter.in.web.prayer.dto.PrayerFeedResponse;
+import br.com.maranatha.adapter.in.web.prayer.dto.UpdatePrayerRequestStatusWebDTO;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -103,6 +104,24 @@ public interface PrayerRequestAPI {
     })
     ResponseEntity<Void> delete(
             @Parameter(description = "ID of the request") @PathVariable UUID id,
+            @Parameter(hidden = true) Authentication authentication
+    );
+
+    @Operation(
+            summary = "Admin: Update prayer request status",
+            description = "Updates the status of a prayer request (e.g. from RECEIVED to PRAYED). " +
+                    "Restricted to Administrators."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Status updated successfully"),
+            @ApiResponse(responseCode = "400", description = "Invalid input (e.g. missing status)", content = @Content),
+            @ApiResponse(responseCode = "401", description = "Unauthorized", content = @Content),
+            @ApiResponse(responseCode = "403", description = "Forbidden (Requires ADMIN role)", content = @Content),
+            @ApiResponse(responseCode = "404", description = "Prayer request not found", content = @Content)
+    })
+    ResponseEntity<PrayerFeedResponse> updateStatus(
+            @Parameter(description = "ID of the request") @PathVariable UUID id,
+            @Parameter(description = "Status update payload") @RequestBody @Valid UpdatePrayerRequestStatusWebDTO requestDTO,
             @Parameter(hidden = true) Authentication authentication
     );
 }
