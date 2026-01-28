@@ -25,3 +25,9 @@ minio:
   url: http://localhost:9000
   access-key: minio_user
   secret-key: minio_password
+
+jwt:
+  public:
+    key: classpath:keys/test_public_key.pem
+  private:
+    key: classpath:keys/test_private_key.pem
