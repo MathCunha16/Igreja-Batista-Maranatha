@@ -10,7 +10,7 @@ public record PrayerFeedResponse(
         UUID id,
         @Schema(description = "The text of the prayer request")
         String text,
-        @Schema(description = "Name of author (or 'Anonymous' if it is occult)")
+        @Schema(description = "Name of author (or 'Anônimo' if anonymous/hidden)")
         String authorName,
         @Schema(description = "The date and time when the prayer request was created")
         LocalDateTime createdAt

@@ -6,9 +6,9 @@ import br.com.maranatha.application.port.in.prayer.CreatePrayerRequestUseCase;
 import br.com.maranatha.application.port.in.prayer.ListPublicRequestsUseCase;
 import br.com.maranatha.application.port.out.persistence.PrayerRequestRepositoryPort;
 import org.springframework.context.annotation.Bean;
-import org.springframework.stereotype.Component;
+import org.springframework.context.annotation.Configuration;
 
-@Component
+@Configuration
 public class PrayerRequestConfig {
 
     @Bean
