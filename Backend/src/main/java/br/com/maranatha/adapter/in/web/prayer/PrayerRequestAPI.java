@@ -52,4 +52,22 @@ public interface PrayerRequestAPI {
             @Parameter(description = "Items per page", example = "10")
             @RequestParam(defaultValue = "10") int size
     );
+
+    @Operation(
+            summary = "Admin: List ALL prayer requests",
+            description = "Returns a paginated list of ALL prayer requests, including private ones. " +
+                    "Requires ADMIN role. " +
+                    "Privacy is respected: Anonymous requests remain anonymous, even for administrators."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Full list retrieved successfully"),
+            @ApiResponse(responseCode = "403", description = "Access denied (Requires ADMIN role)", content = @Content)
+    })
+    ResponseEntity<Page<PrayerFeedResponse>> listAll(
+            @Parameter(description = "Page number (0..N)", example = "0")
+            @RequestParam(defaultValue = "0") int page,
+
+            @Parameter(description = "Items per page", example = "10")
+            @RequestParam(defaultValue = "10") int size
+    );
 }

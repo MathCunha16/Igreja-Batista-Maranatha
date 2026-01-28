@@ -34,4 +34,13 @@ public class PrayerRequestPersistenceAdapter implements PrayerRequestRepositoryP
         return entities.map(mapper::toDomain);
     }
 
+    @Override
+    public Page<PrayerRequest> findAll(int page, int size) {
+        Pageable pageable = PageRequest.of(page, size);
+
+        Page<PrayerRequestEntity> entities = springDataPrayerRequestRepository
+                .findAll(pageable);
+
+        return entities.map(mapper::toDomain);
+    }
 }

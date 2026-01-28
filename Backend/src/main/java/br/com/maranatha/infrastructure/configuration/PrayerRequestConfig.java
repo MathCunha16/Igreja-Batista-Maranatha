@@ -1,8 +1,10 @@
 package br.com.maranatha.infrastructure.configuration;
 
 import br.com.maranatha.application.impl.prayer.CreatePrayerRequestImpl;
+import br.com.maranatha.application.impl.prayer.ListAllRequestsImpl;
 import br.com.maranatha.application.impl.prayer.ListPublicRequestsImpl;
 import br.com.maranatha.application.port.in.prayer.CreatePrayerRequestUseCase;
+import br.com.maranatha.application.port.in.prayer.ListAllRequestsUseCase;
 import br.com.maranatha.application.port.in.prayer.ListPublicRequestsUseCase;
 import br.com.maranatha.application.port.out.persistence.PrayerRequestRepositoryPort;
 import org.springframework.context.annotation.Bean;
@@ -21,5 +23,11 @@ public class PrayerRequestConfig {
     public ListPublicRequestsUseCase listPublicRequestsUseCase
             (PrayerRequestRepositoryPort prayerRequestRepositoryPort) {
         return new ListPublicRequestsImpl(prayerRequestRepositoryPort);
+    }
+
+    @Bean
+    public ListAllRequestsUseCase listAllRequestsUseCase(
+            PrayerRequestRepositoryPort prayerRequestRepositoryPort) {
+        return new ListAllRequestsImpl(prayerRequestRepositoryPort);
     }
 }

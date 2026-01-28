@@ -8,4 +8,6 @@ public interface PrayerRequestRepositoryPort {
     void save(PrayerRequest prayerRequest);
 
     Page<PrayerRequest> findAllPublic(int page, int size);
+
+    Page<PrayerRequest> findAll(int page, int size);
 }
