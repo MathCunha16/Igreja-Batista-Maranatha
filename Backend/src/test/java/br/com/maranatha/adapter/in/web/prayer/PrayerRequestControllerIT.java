@@ -12,7 +12,6 @@ import br.com.maranatha.infrastructure.BaseIntegrationTest;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Page;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,12 +20,19 @@ import tools.jackson.databind.json.JsonMapper;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+/**
+ * Integration tests for PrayerRequestController.
+ * 
+ * Note: This test class uses @Transactional to ensure proper test isolation.
+ * Each test method runs in its own transaction that is rolled back after completion,
+ * preventing test data from polluting subsequent tests. This is particularly important
+ * for tests that verify exact counts and pagination behavior.
+ */
 @Transactional
 class PrayerRequestControllerIT extends BaseIntegrationTest {
 
