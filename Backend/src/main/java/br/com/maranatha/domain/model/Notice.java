@@ -1,0 +1,87 @@
+package br.com.maranatha.domain.model;
+
+import java.time.LocalDateTime;
+import java.util.UUID;
+
+import br.com.maranatha.domain.model.base.BaseEntity;
+
+public class Notice extends BaseEntity {
+    private UUID id;
+    private String title;
+    private String content;
+    private String imageUrl;
+    private Boolean isHighlighted;
+    private LocalDateTime publishedAt;
+    private User createdBy;
+
+    public Notice() {
+    }
+
+    public Notice(UUID id, String title, String content, String imageUrl, Boolean isHighlighted,
+            LocalDateTime publishedAt, User createdBy) {
+        this.id = id;
+        this.title = title;
+        this.content = content;
+        this.imageUrl = imageUrl;
+        this.isHighlighted = isHighlighted;
+        this.publishedAt = publishedAt;
+        this.createdBy = createdBy;
+    }
+
+    public UUID getId() {
+        return id;
+    }
+
+    public void setId(UUID id) {
+        this.id = id;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public String getContent() {
+        return content;
+    }
+
+    public void setContent(String content) {
+        this.content = content;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
+    }
+
+    public Boolean getIsHighlighted() {
+        return isHighlighted;
+    }
+
+    public void setIsHighlighted(Boolean isHighlighted) {
+        this.isHighlighted = isHighlighted;
+    }
+
+    public LocalDateTime getPublishedAt() {
+        return publishedAt;
+    }
+
+    public void setPublishedAt(LocalDateTime publishedAt) {
+        this.publishedAt = publishedAt;
+    }
+
+    public User getCreatedBy() {
+        return createdBy;
+    }
+
+    public void setCreatedBy(User createdBy) {
+        this.createdBy = createdBy;
+    }
+
+}
