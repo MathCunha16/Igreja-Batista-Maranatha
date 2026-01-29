@@ -50,7 +50,9 @@ public interface PrayerRequestAPI {
     )
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Feed retrieved successfully"),
-            @ApiResponse(responseCode = "500", description = "Internal server error", content = @Content)
+            @ApiResponse(responseCode = "500", description = "Internal server error", content = @Content),
+            @ApiResponse(responseCode = "401", description = "Unauthorized (Invalid or missing token)", content = @Content),
+            @ApiResponse(responseCode = "403", description = "Access denied (Insufficient permissions)", content = @Content),
     })
     ResponseEntity<Page<PrayerFeedResponse>> listPublic(
             @Parameter(description = "Page number (0..N)", example = "0")
