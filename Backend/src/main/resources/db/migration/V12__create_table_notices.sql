@@ -6,6 +6,7 @@ CREATE TABLE IF NOT EXISTS "notices" (
     "is_highlighted" BOOLEAN NOT NULL DEFAULT false,
     "published_at" TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "created_by" UUID NOT NULL,
+    "created_at" TIMESTAMP NOT NULL,
     "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY("id")
     );
