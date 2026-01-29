@@ -42,6 +42,11 @@ public class GlobalExceptionHandler {
         return buildResponse(HttpStatus.BAD_REQUEST, ErrorCode.INVALID_TOKEN, ex.getMessage());
     }
 
+    @ExceptionHandler(ForbiddenAccessException.class) // --> 403 Forbidden
+    public ResponseEntity<ApiErrorResponse> handleForbiddenAccess(ForbiddenAccessException ex) {
+        return buildResponse(HttpStatus.FORBIDDEN, ErrorCode.ACCESS_DENIED, ex.getMessage());
+    }
+
     @ExceptionHandler(BusinessRuleException.class) // --> 400 Bad Request
     public ResponseEntity<ApiErrorResponse> handleBusinessRule(BusinessRuleException ex) {
         return buildResponse(HttpStatus.BAD_REQUEST, ErrorCode.BUSINESS_RULE_VIOLATION, ex.getMessage());

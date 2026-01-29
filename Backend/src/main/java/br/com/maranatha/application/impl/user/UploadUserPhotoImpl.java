@@ -48,8 +48,6 @@ public class UploadUserPhotoImpl implements UploadUserPhotoUseCase {
         return newFileKey;
     }
 
-    
-
     private void deleteOldPhotoSilently(String fileKey) {
         if (fileKey == null || fileKey.isBlank()) return;
 

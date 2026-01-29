@@ -29,7 +29,7 @@ public class JwtAdapter implements TokenManagementPort {
                 .issuedAt(now)
                 .expiresAt(now.plusSeconds(expiresIn))
                 .subject(user.getId().toString())
-                .claim("role", "ROLE_" + user.getRole().toString())
+                .claim("scope", user.getRole().toString())
                 .build();
 
         return jwtEncoder.encode(JwtEncoderParameters.from(claims)).getTokenValue();
