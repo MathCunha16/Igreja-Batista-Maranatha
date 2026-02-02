@@ -35,4 +35,25 @@ public class FileStorageUtil {
         // Example result: "notices/550e8400-e29b-41d4-a716-446655440000.jpg"
         return String.format("%s/%s%s", folder, UUID.randomUUID(), extension);
     }
+
+    public boolean isAllowedImage(String originalName, String contentType) {
+
+        boolean extensionValid = false;
+        boolean contentTypeValid = false;
+
+        // 1. Validate extension
+        if (originalName != null && originalName.contains(".")) {
+            String candidate = originalName.substring(originalName.lastIndexOf(".")).toLowerCase();
+            extensionValid = ALLOWED_IMAGE_EXTENSIONS.contains(candidate);
+        }
+
+        // 2. Validate content-type
+        if (contentType != null) {
+            String ct = contentType.toLowerCase();
+            contentTypeValid = ct.equals("image/png") || ct.contains("jpeg") || ct.contains("jpg");
+        }
+
+        return extensionValid && contentTypeValid;
+    }
+
 }

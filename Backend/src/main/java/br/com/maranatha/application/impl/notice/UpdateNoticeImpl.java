@@ -1,7 +1,6 @@
 package br.com.maranatha.application.impl.notice;
 
-import java.time.LocalDateTime;
-
+import br.com.maranatha.application.exception.InvalidImageException;
 import br.com.maranatha.application.exception.ResourceNotFoundException;
 import br.com.maranatha.application.port.in.notice.UpdateNoticeCommand;
 import br.com.maranatha.application.port.in.notice.UpdateNoticeUseCase;
@@ -12,6 +11,8 @@ import br.com.maranatha.domain.model.Notice;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
 
 public class UpdateNoticeImpl implements UpdateNoticeUseCase {
     private final NoticeRepositoryPort noticeRepositoryPort;
@@ -51,6 +52,9 @@ public class UpdateNoticeImpl implements UpdateNoticeUseCase {
 
         // Prepare new image key if uploading
         if (command.photoInputStream() != null) {
+            if (!fileStorageUtil.isAllowedImage(command.fileName(), command.contentType())) {
+                throw new InvalidImageException("Invalid file type. Only images are allowed.");
+            }
             newFileKey = fileStorageUtil.generateUniqueFileKey(
                     "notices",
                     command.fileName(),

@@ -8,6 +8,7 @@ public record NoticeViewResponse(
         String title,
         String content,
         String imageKey,
-        Boolean isHighlighted,
+        Boolean highlighted,
         LocalDateTime createdAt
-) {}
+) {
+}

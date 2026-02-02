@@ -1,8 +1,6 @@
 package br.com.maranatha.application.impl.notice;
 
-import java.time.LocalDateTime;
-import java.util.UUID;
-
+import br.com.maranatha.application.exception.InvalidImageException;
 import br.com.maranatha.application.exception.ResourceNotFoundException;
 import br.com.maranatha.application.port.in.notice.CreateNoticeCommand;
 import br.com.maranatha.application.port.in.notice.CreateNoticeUseCase;
@@ -12,9 +10,10 @@ import br.com.maranatha.application.port.out.storage.FileStoragePort;
 import br.com.maranatha.application.utils.FileStorageUtil;
 import br.com.maranatha.domain.model.Notice;
 import br.com.maranatha.domain.model.User;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
+import java.util.UUID;
 
 public class CreateNoticeImpl implements CreateNoticeUseCase {
 
@@ -23,7 +22,6 @@ public class CreateNoticeImpl implements CreateNoticeUseCase {
     private final UserRepositoryPort userRepositoryPort;
     private final FileStorageUtil fileStorageUtil;
 
-    private static final Logger logger = LoggerFactory.getLogger(CreateNoticeImpl.class);
 
     public CreateNoticeImpl(NoticeRepositoryPort noticeRepositoryPort, FileStoragePort fileStoragePort,
             UserRepositoryPort userRepositoryPort, FileStorageUtil fileStorageUtil) {
@@ -39,6 +37,10 @@ public class CreateNoticeImpl implements CreateNoticeUseCase {
 
         User user = userRepositoryPort.findById(command.userId())
                 .orElseThrow(() -> new ResourceNotFoundException("User", command.userId()));
+
+        if (!fileStorageUtil.isAllowedImage(command.fileName(), command.contentType())) {
+            throw new InvalidImageException("Invalid file type. Only images are allowed.");
+        }
 
         String fileKey = fileStorageUtil.generateUniqueFileKey(
                 "notices",
