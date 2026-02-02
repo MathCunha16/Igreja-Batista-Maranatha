@@ -1,6 +1,7 @@
 package br.com.maranatha.adapter.out.persistence.notice;
 
 import java.time.LocalDateTime;
+import java.util.Objects;
 import java.util.UUID;
 
 import br.com.maranatha.adapter.out.persistence.base.BaseJpaEntity;
@@ -26,7 +27,7 @@ public class NoticeEntity extends BaseJpaEntity {
     @Column(name = "content", nullable = false)
     private String content;
 
-    @Column(name = "image_url", nullable = true)
+    @Column(name = "image_url")
     private String imageUrl;
 
     @Column(name = "is_highlighted", nullable = false)
@@ -38,4 +39,85 @@ public class NoticeEntity extends BaseJpaEntity {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "created_by", nullable = false)
     private UserEntity createdBy;
+
+    public NoticeEntity() {
+    }
+
+    public NoticeEntity(UUID id, String title, String content, String imageUrl, Boolean isHighlighted, LocalDateTime publishedAt, UserEntity createdBy) {
+        this.id = id;
+        this.title = title;
+        this.content = content;
+        this.imageUrl = imageUrl;
+        this.isHighlighted = isHighlighted;
+        this.publishedAt = publishedAt;
+        this.createdBy = createdBy;
+    }
+
+    public UUID getId() {
+        return id;
+    }
+
+    public void setId(UUID id) {
+        this.id = id;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    public String getContent() {
+        return content;
+    }
+
+    public void setContent(String content) {
+        this.content = content;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
+    }
+
+    public Boolean getIsHighlighted() {
+        return isHighlighted;
+    }
+
+    public void setIsHighlighted(Boolean highlighted) {
+        isHighlighted = highlighted;
+    }
+
+    public LocalDateTime getPublishedAt() {
+        return publishedAt;
+    }
+
+    public void setPublishedAt(LocalDateTime publishedAt) {
+        this.publishedAt = publishedAt;
+    }
+
+    public UserEntity getCreatedBy() {
+        return createdBy;
+    }
+
+    public void setCreatedBy(UserEntity createdBy) {
+        this.createdBy = createdBy;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (o == null || getClass() != o.getClass()) return false;
+        NoticeEntity that = (NoticeEntity) o;
+        return Objects.equals(id, that.id);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hashCode(id);
+    }
 }

@@ -1,10 +1,10 @@
 package br.com.maranatha.application.impl.notice;
 
-import java.util.List;
-
 import br.com.maranatha.application.port.in.notice.GetAllNoticeUseCase;
 import br.com.maranatha.application.port.out.persistence.NoticeRepositoryPort;
 import br.com.maranatha.domain.model.Notice;
+import org.springframework.data.domain.Page;
+import org.springframework.transaction.annotation.Transactional;
 
 public class GetAllNoticeImpl implements GetAllNoticeUseCase {
 
@@ -15,7 +15,8 @@ public class GetAllNoticeImpl implements GetAllNoticeUseCase {
     }
 
     @Override
-    public List<Notice> execute() {
-        return noticeRepositoryPort.findAll();
+    @Transactional(readOnly = true)
+    public Page<Notice> execute(int page, int size) {
+        return noticeRepositoryPort.findAll(page, size);
     }
 }

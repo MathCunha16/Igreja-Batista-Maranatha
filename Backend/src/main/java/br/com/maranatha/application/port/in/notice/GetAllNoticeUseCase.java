@@ -1,9 +1,8 @@
 package br.com.maranatha.application.port.in.notice;
 
-import java.util.List;
-
 import br.com.maranatha.domain.model.Notice;
+import org.springframework.data.domain.Page;
 
 public interface GetAllNoticeUseCase {
-    List<Notice> execute();
+    Page<Notice> execute(int page, int size);
 }

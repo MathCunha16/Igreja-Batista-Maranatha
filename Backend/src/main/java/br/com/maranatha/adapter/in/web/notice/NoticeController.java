@@ -1,32 +1,24 @@
 package br.com.maranatha.adapter.in.web.notice;
 
-import java.util.List;
-import java.util.UUID;
-import java.util.stream.Collectors;
-
+import br.com.maranatha.adapter.in.web.notice.dto.CreateNoticeRequest;
+import br.com.maranatha.adapter.in.web.notice.dto.NoticeViewResponse;
+import br.com.maranatha.adapter.in.web.notice.dto.UpdateNoticeRequest;
+import br.com.maranatha.application.port.in.notice.*;
+import br.com.maranatha.domain.model.Notice;
+import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PatchMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import br.com.maranatha.adapter.in.web.notice.dto.CreateNoticeRequest;
-import br.com.maranatha.adapter.in.web.notice.dto.NoticeView;
-import br.com.maranatha.adapter.in.web.notice.dto.UpdateNoticeRequest;
-import br.com.maranatha.application.port.in.notice.CreateNoticeCommand;
-import br.com.maranatha.application.port.in.notice.CreateNoticeUseCase;
-import br.com.maranatha.application.port.in.notice.DeleteNoticeCommand;
-import br.com.maranatha.application.port.in.notice.DeleteNoticeUseCase;
-import br.com.maranatha.application.port.in.notice.GetAllNoticeUseCase;
-import br.com.maranatha.application.port.in.notice.UpdateNoticeCommand;
-import br.com.maranatha.application.port.in.notice.UpdateNoticeUseCase;
-import br.com.maranatha.domain.model.Notice;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/notices")
@@ -39,8 +31,8 @@ public class NoticeController implements NoticeApi {
     private final NoticeWebMapper noticeWebMapper;
 
     public NoticeController(CreateNoticeUseCase createNoticeUseCase, DeleteNoticeUseCase deleteNoticeUseCase,
-            GetAllNoticeUseCase getAllNoticeUseCase, UpdateNoticeUseCase updateNoticeUseCase,
-            NoticeWebMapper noticeWebMapper) {
+                            GetAllNoticeUseCase getAllNoticeUseCase, UpdateNoticeUseCase updateNoticeUseCase,
+                            NoticeWebMapper noticeWebMapper) {
         this.createNoticeUseCase = createNoticeUseCase;
         this.deleteNoticeUseCase = deleteNoticeUseCase;
         this.getAllNoticeUseCase = getAllNoticeUseCase;
@@ -48,17 +40,35 @@ public class NoticeController implements NoticeApi {
         this.noticeWebMapper = noticeWebMapper;
     }
 
-    @PostMapping
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasAuthority('SCOPE_ADMIN')")
     @Override
-    public ResponseEntity<NoticeView> create(@RequestBody CreateNoticeRequest request,
-            @RequestParam("file") MultipartFile file) {
-        CreateNoticeCommand command = noticeWebMapper.toCreateCommand(request);
+    public ResponseEntity<Void> create(
+            @RequestPart("request") @Valid CreateNoticeRequest request,
+            @RequestPart("file") MultipartFile file,
+            @AuthenticationPrincipal Jwt jwt
+    ) throws IOException {
+
+        UUID userId = UUID.fromString(jwt.getClaimAsString("sub"));
+
+        CreateNoticeCommand command = new CreateNoticeCommand(
+                request.title(),
+                request.content(),
+                request.isHighlighted(),
+                userId,
+                file.getInputStream(),
+                file.getContentType(),
+                file.getOriginalFilename()
+        );
+
         Notice notice = createNoticeUseCase.execute(command);
-        NoticeView response = noticeWebMapper.toResponse(notice);
-        return ResponseEntity.ok(response);
+        noticeWebMapper.toResponse(notice);
+
+        return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 
     @DeleteMapping("/{noticeId}")
+    @PreAuthorize("hasAuthority('SCOPE_ADMIN')")
     @Override
     public ResponseEntity<Void> delete(@PathVariable UUID noticeId) {
         deleteNoticeUseCase.execute(new DeleteNoticeCommand(noticeId));
@@ -67,20 +77,47 @@ public class NoticeController implements NoticeApi {
 
     @GetMapping
     @Override
-    public ResponseEntity<List<NoticeView>> getAll() {
-        List<Notice> notices = getAllNoticeUseCase.execute();
-        List<NoticeView> responses = notices.stream().map(noticeWebMapper::toResponse).collect(Collectors.toList());
+    public ResponseEntity<Page<NoticeViewResponse>> getAll(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        Page<Notice> domainNotices = getAllNoticeUseCase.execute(page, size);
+
+        Page<NoticeViewResponse> responses = domainNotices.map(noticeWebMapper::toResponse);
+
         return ResponseEntity.ok(responses);
     }
 
-    @PatchMapping("/{noticeId}")
+    @PatchMapping(value = "/{noticeId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasAuthority('SCOPE_ADMIN')")
     @Override
-    public ResponseEntity<NoticeView> update(@RequestBody UpdateNoticeRequest request,
+    public ResponseEntity<NoticeViewResponse> update(
             @PathVariable UUID noticeId,
-            @RequestParam("file") MultipartFile file) {
-        UpdateNoticeCommand command = noticeWebMapper.toUpdateCommand(request);
+            @RequestPart("request") @Valid UpdateNoticeRequest request,
+            @RequestPart(value = "file", required = false) MultipartFile file
+    ) throws IOException {
+
+        InputStream photoStream = null;
+        String contentType = null;
+        String fileName = null;
+
+        if (file != null && !file.isEmpty()) {
+            photoStream = file.getInputStream();
+            contentType = file.getContentType();
+            fileName = file.getOriginalFilename();
+        }
+
+        UpdateNoticeCommand command = new UpdateNoticeCommand(
+                noticeId,
+                request.title(),
+                request.content(),
+                request.isHighlighted(),
+                photoStream,
+                contentType,
+                fileName
+        );
+
         Notice notice = updateNoticeUseCase.execute(command);
-        NoticeView response = noticeWebMapper.toResponse(notice);
+        NoticeViewResponse response = noticeWebMapper.toResponse(notice);
         return ResponseEntity.ok(response);
     }
 }

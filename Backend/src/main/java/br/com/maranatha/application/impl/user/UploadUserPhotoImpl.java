@@ -18,9 +18,9 @@ public class UploadUserPhotoImpl implements UploadUserPhotoUseCase {
 
     private final UserRepositoryPort userRepositoryPort;
     private final FileStoragePort fileStoragePort;
+    private final FileStorageUtil fileStorageUtil;
 
     private static final Logger logger = LoggerFactory.getLogger(UploadUserPhotoImpl.class);
-    private final FileStorageUtil fileStorageUtil;
 
     public UploadUserPhotoImpl(UserRepositoryPort userRepositoryPort, FileStoragePort fileStoragePort, FileStorageUtil fileStorageUtil) {
         this.userRepositoryPort = userRepositoryPort;
@@ -35,8 +35,8 @@ public class UploadUserPhotoImpl implements UploadUserPhotoUseCase {
 
         String oldFileKey = user.getProfileImageKey();
 
-        // Generates new key (e.g. users/uuid/random.jpg)
-        String newFileKey = fileStorageUtil.generateUniqueFileKey(userId, originalFileName, contentType);
+        String folderPath = "users/" + userId.toString();
+        String newFileKey = fileStorageUtil.generateUniqueFileKey(folderPath, originalFileName, contentType);
 
         fileStoragePort.upload(newFileKey, photoInputStream, contentType);
 

@@ -1,6 +1,7 @@
 package br.com.maranatha.adapter.in.web.notice.dto;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 public record CreateNoticeRequest(
@@ -11,7 +12,7 @@ public record CreateNoticeRequest(
         @NotBlank
         String content,
 
-        @NotBlank
+        @NotNull(message = "Highlighted info is required")
         Boolean isHighlighted
 ) {
     

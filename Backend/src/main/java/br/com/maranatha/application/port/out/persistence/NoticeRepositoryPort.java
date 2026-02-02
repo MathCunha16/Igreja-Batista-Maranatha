@@ -1,17 +1,17 @@
 package br.com.maranatha.application.port.out.persistence;
 
-import java.util.List;
+import br.com.maranatha.domain.model.Notice;
+import org.springframework.data.domain.Page;
+
 import java.util.Optional;
 import java.util.UUID;
-
-import br.com.maranatha.domain.model.Notice;
 
 public interface NoticeRepositoryPort {
     Notice save(Notice notice);
 
     Optional<Notice> findById(UUID id);
 
-    List<Notice> findAll();
+    Page<Notice> findAll(int page, int size);
 
     void deleteById(UUID id);
 }

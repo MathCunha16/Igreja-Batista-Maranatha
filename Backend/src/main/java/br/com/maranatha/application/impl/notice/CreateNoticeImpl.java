@@ -12,6 +12,7 @@ import br.com.maranatha.application.port.out.storage.FileStoragePort;
 import br.com.maranatha.application.utils.FileStorageUtil;
 import br.com.maranatha.domain.model.Notice;
 import br.com.maranatha.domain.model.User;
+import org.springframework.transaction.annotation.Transactional;
 
 public class CreateNoticeImpl implements CreateNoticeUseCase {
 
@@ -29,18 +30,25 @@ public class CreateNoticeImpl implements CreateNoticeUseCase {
     }
 
     @Override
+    @Transactional
     public Notice execute(CreateNoticeCommand command) {
+
         User user = userRepositoryPort.findById(command.userId())
                 .orElseThrow(() -> new ResourceNotFoundException("User", command.userId()));
 
-        String fileKey = fileStorageUtil.generateUniqueFileKey(command.userId(), command.fileName(), command.contentType());
+        String fileKey = fileStorageUtil.generateUniqueFileKey(
+                "notices",
+                command.fileName(),
+                command.contentType()
+        );
+
         fileStoragePort.upload(fileKey, command.photoInputStream(), command.contentType());
 
         Notice notice = new Notice();
         notice.setId(UUID.randomUUID());
         notice.setTitle(command.title());
         notice.setContent(command.content());
-        notice.setImageUrl(fileKey);
+        notice.setImageUrl(fileKey); // Store the generated key
         notice.setIsHighlighted(command.isHighlighted());
         notice.setPublishedAt(LocalDateTime.now());
         notice.setCreatedBy(user);
