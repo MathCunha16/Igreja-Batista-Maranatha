@@ -12,6 +12,8 @@ import br.com.maranatha.application.port.out.storage.FileStoragePort;
 import br.com.maranatha.application.utils.FileStorageUtil;
 import br.com.maranatha.domain.model.Notice;
 import br.com.maranatha.domain.model.User;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.transaction.annotation.Transactional;
 
 public class CreateNoticeImpl implements CreateNoticeUseCase {
@@ -20,6 +22,8 @@ public class CreateNoticeImpl implements CreateNoticeUseCase {
     private final FileStoragePort fileStoragePort;
     private final UserRepositoryPort userRepositoryPort;
     private final FileStorageUtil fileStorageUtil;
+
+    private static final Logger logger = LoggerFactory.getLogger(CreateNoticeImpl.class);
 
     public CreateNoticeImpl(NoticeRepositoryPort noticeRepositoryPort, FileStoragePort fileStoragePort,
             UserRepositoryPort userRepositoryPort, FileStorageUtil fileStorageUtil) {
@@ -42,8 +46,6 @@ public class CreateNoticeImpl implements CreateNoticeUseCase {
                 command.contentType()
         );
 
-        fileStoragePort.upload(fileKey, command.photoInputStream(), command.contentType());
-
         Notice notice = new Notice();
         notice.setId(UUID.randomUUID());
         notice.setTitle(command.title());
@@ -55,6 +57,11 @@ public class CreateNoticeImpl implements CreateNoticeUseCase {
         notice.setCreatedAt(LocalDateTime.now());
         notice.setUpdatedAt(LocalDateTime.now());
 
-        return noticeRepositoryPort.save(notice);
+        // Save to database first
+        Notice savedNotice = noticeRepositoryPort.save(notice);
+
+        fileStoragePort.upload(fileKey, command.photoInputStream(), command.contentType());
+
+        return savedNotice;
     }
 }
