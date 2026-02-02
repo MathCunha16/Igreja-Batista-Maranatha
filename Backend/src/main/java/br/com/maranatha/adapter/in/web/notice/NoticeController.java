@@ -61,9 +61,7 @@ public class NoticeController implements NoticeApi {
                 file.getOriginalFilename()
         );
 
-        Notice notice = createNoticeUseCase.execute(command);
-        noticeWebMapper.toResponse(notice);
-
+        createNoticeUseCase.execute(command);
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 

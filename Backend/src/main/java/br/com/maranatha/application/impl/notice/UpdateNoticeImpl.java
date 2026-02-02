@@ -23,7 +23,7 @@ public class UpdateNoticeImpl implements UpdateNoticeUseCase {
     private final Logger logger = org.slf4j.LoggerFactory.getLogger(UpdateNoticeImpl.class);
 
     public UpdateNoticeImpl(NoticeRepositoryPort noticeRepositoryPort, FileStoragePort fileStoragePort,
-            FileStorageUtil fileStorageUtil) {
+                            FileStorageUtil fileStorageUtil) {
         this.noticeRepositoryPort = noticeRepositoryPort;
         this.fileStoragePort = fileStoragePort;
         this.fileStorageUtil = fileStorageUtil;
@@ -60,17 +60,17 @@ public class UpdateNoticeImpl implements UpdateNoticeUseCase {
             notice.setImageUrl(fileKey);
         }
 
-       if (command.title() != null) {
-        notice.setTitle(command.title());
-    }
+        if (command.title() != null) {
+            notice.setTitle(command.title());
+        }
 
         if (command.content() != null) {
-        notice.setContent(command.content());
-    }
+            notice.setContent(command.content());
+        }
 
         if (command.isHighlighted() != null) {
-        notice.setIsHighlighted(command.isHighlighted());
-    }
+            notice.setIsHighlighted(command.isHighlighted());
+        }
 
         notice.setUpdatedAt(LocalDateTime.now());
 

@@ -49,7 +49,7 @@ public interface NoticeApi {
 
             @Parameter(
                     description = "Image file (JPEG/PNG)",
-                    required = true,
+                    required = false,
                     content = @Content(mediaType = MediaType.APPLICATION_OCTET_STREAM_VALUE)
             )
             @RequestPart("file") MultipartFile file,

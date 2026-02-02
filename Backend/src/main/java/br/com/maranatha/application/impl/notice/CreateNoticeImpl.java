@@ -1,8 +1,11 @@
 package br.com.maranatha.application.impl.notice;
 
+import java.io.IOException;
+import java.io.InputStream;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
+import br.com.maranatha.application.exception.FileUploadException;
 import br.com.maranatha.application.exception.ResourceNotFoundException;
 import br.com.maranatha.application.port.in.notice.CreateNoticeCommand;
 import br.com.maranatha.application.port.in.notice.CreateNoticeUseCase;
@@ -42,7 +45,6 @@ public class CreateNoticeImpl implements CreateNoticeUseCase {
                 command.contentType()
         );
 
-        fileStoragePort.upload(fileKey, command.photoInputStream(), command.contentType());
 
         Notice notice = new Notice();
         notice.setId(UUID.randomUUID());
@@ -54,7 +56,14 @@ public class CreateNoticeImpl implements CreateNoticeUseCase {
         notice.setCreatedBy(user);
         notice.setCreatedAt(LocalDateTime.now());
         notice.setUpdatedAt(LocalDateTime.now());
+        Notice savedNotice = noticeRepositoryPort.save(notice);
 
-        return noticeRepositoryPort.save(notice);
+        try (InputStream inputStream = command.photoInputStream()) {
+            fileStoragePort.upload(fileKey, inputStream, command.contentType());
+        } catch (IOException e) {
+            throw new FileUploadException("Error uploading new photo: " + e.getMessage());
+        }
+
+        return savedNotice;
     }
 }
