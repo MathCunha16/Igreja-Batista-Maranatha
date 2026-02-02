@@ -66,7 +66,10 @@ public class UpdateNoticeImpl implements UpdateNoticeUseCase {
 
         // After successful database save, handle file operations
         // Note: If file upload fails, the adapter throws FileUploadException (RuntimeException),
-        // causing Spring's @Transactional to automatically roll back the database changes
+        // causing Spring's @Transactional to automatically roll back the database changes.
+        // Known limitation: If upload succeeds but transaction fails to commit afterwards,
+        // the file will be orphaned in storage. For production, consider implementing
+        // TransactionSynchronization to clean up uploaded files on rollback.
         if (command.photoInputStream() != null && newFileKey != null) {
             fileStoragePort.upload(newFileKey, command.photoInputStream(), command.contentType());
 

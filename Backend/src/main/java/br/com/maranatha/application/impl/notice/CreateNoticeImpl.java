@@ -62,7 +62,10 @@ public class CreateNoticeImpl implements CreateNoticeUseCase {
 
         // Upload file after successful database save
         // Note: If upload fails, the adapter throws FileUploadException (RuntimeException),
-        // causing Spring's @Transactional to automatically roll back the database changes
+        // causing Spring's @Transactional to automatically roll back the database changes.
+        // Known limitation: If upload succeeds but transaction fails to commit afterwards,
+        // the file will be orphaned in storage. For production, consider implementing
+        // TransactionSynchronization to clean up uploaded files on rollback.
         fileStoragePort.upload(fileKey, command.photoInputStream(), command.contentType());
 
         return savedNotice;
