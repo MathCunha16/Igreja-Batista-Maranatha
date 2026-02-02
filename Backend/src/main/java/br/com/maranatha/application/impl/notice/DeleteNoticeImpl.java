@@ -23,7 +23,12 @@ public class DeleteNoticeImpl implements DeleteNoticeUseCase {
     public void execute(DeleteNoticeCommand command) {
         Notice notice = noticeRepositoryPort.findById(command.noticeId())
                 .orElseThrow(() -> new ResourceNotFoundException("Notice", command.noticeId()));
-        fileStoragePort.delete(notice.getImageKey());
+
+         String imageKey = notice.imageKey();
+        if (imageKey != null && !imageKey.isBlank()) {
+            fileStoragePort.delete(imageKey);
+        }
+        
         noticeRepositoryPort.deleteById(command.noticeId());
     }
 
