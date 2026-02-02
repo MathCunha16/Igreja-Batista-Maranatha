@@ -2,7 +2,7 @@ CREATE TABLE IF NOT EXISTS "notices" (
     "id" UUID NOT NULL,
     "title" VARCHAR(200) NOT NULL,
     "content" TEXT NOT NULL,
-    "image_url" TEXT,
+    "image_key" TEXT,
     "is_highlighted" BOOLEAN NOT NULL DEFAULT false,
     "published_at" TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "created_by" UUID NOT NULL,
