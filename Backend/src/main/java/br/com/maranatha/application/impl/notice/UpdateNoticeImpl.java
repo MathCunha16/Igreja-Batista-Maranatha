@@ -1,10 +1,7 @@
 package br.com.maranatha.application.impl.notice;
 
-import java.io.IOException;
-import java.io.InputStream;
 import java.time.LocalDateTime;
 
-import br.com.maranatha.application.exception.FileUploadException;
 import br.com.maranatha.application.exception.ResourceNotFoundException;
 import br.com.maranatha.application.port.in.notice.UpdateNoticeCommand;
 import br.com.maranatha.application.port.in.notice.UpdateNoticeUseCase;
@@ -13,6 +10,7 @@ import br.com.maranatha.application.port.out.storage.FileStoragePort;
 import br.com.maranatha.application.utils.FileStorageUtil;
 import br.com.maranatha.domain.model.Notice;
 import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.transaction.annotation.Transactional;
 
 public class UpdateNoticeImpl implements UpdateNoticeUseCase {
@@ -20,7 +18,7 @@ public class UpdateNoticeImpl implements UpdateNoticeUseCase {
     private final FileStoragePort fileStoragePort;
     private final FileStorageUtil fileStorageUtil;
 
-    private final Logger logger = org.slf4j.LoggerFactory.getLogger(UpdateNoticeImpl.class);
+    private static final Logger logger = LoggerFactory.getLogger(UpdateNoticeImpl.class);
 
     public UpdateNoticeImpl(NoticeRepositoryPort noticeRepositoryPort, FileStoragePort fileStoragePort,
             FileStorageUtil fileStorageUtil) {
@@ -70,12 +68,7 @@ public class UpdateNoticeImpl implements UpdateNoticeUseCase {
         // Note: If file upload fails, the adapter throws FileUploadException (RuntimeException),
         // causing Spring's @Transactional to automatically roll back the database changes
         if (command.photoInputStream() != null && newFileKey != null) {
-            try (InputStream inputStream = command.photoInputStream()) {
-                fileStoragePort.upload(newFileKey, inputStream, command.contentType());
-            } catch (IOException e) {
-                logger.error("Error uploading new photo", e);
-                throw new FileUploadException("Error uploading new photo: " + e.getMessage());
-            }
+            fileStoragePort.upload(newFileKey, command.photoInputStream(), command.contentType());
 
             // Only delete old image after new one is successfully uploaded
             if (oldImageUrl != null && !oldImageUrl.isBlank()) {
