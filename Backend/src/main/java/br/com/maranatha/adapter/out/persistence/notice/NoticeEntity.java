@@ -27,8 +27,8 @@ public class NoticeEntity extends BaseJpaEntity {
     @Column(name = "content", nullable = false)
     private String content;
 
-    @Column(name = "image_url")
-    private String imageUrl;
+    @Column(name = "image_key")
+    private String imageKey;
 
     @Column(name = "is_highlighted", nullable = false)
     private Boolean isHighlighted;
@@ -43,11 +43,11 @@ public class NoticeEntity extends BaseJpaEntity {
     public NoticeEntity() {
     }
 
-    public NoticeEntity(UUID id, String title, String content, String imageUrl, Boolean isHighlighted, LocalDateTime publishedAt, UserEntity createdBy) {
+    public NoticeEntity(UUID id, String title, String content, String imageKey, Boolean isHighlighted, LocalDateTime publishedAt, UserEntity createdBy) {
         this.id = id;
         this.title = title;
         this.content = content;
-        this.imageUrl = imageUrl;
+        this.imageKey = imageKey;
         this.isHighlighted = isHighlighted;
         this.publishedAt = publishedAt;
         this.createdBy = createdBy;
@@ -77,12 +77,12 @@ public class NoticeEntity extends BaseJpaEntity {
         this.content = content;
     }
 
-    public String getImageUrl() {
-        return imageUrl;
+    public String getImageKey() {
+        return imageKey;
     }
 
-    public void setImageUrl(String imageUrl) {
-        this.imageUrl = imageUrl;
+    public void setImageKey(String imageKey) {
+        this.imageKey = imageKey;
     }
 
     public Boolean getIsHighlighted() {

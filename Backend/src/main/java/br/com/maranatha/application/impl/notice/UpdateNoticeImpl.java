@@ -33,7 +33,7 @@ public class UpdateNoticeImpl implements UpdateNoticeUseCase {
         Notice notice = noticeRepositoryPort.findById(command.noticeId())
                 .orElseThrow(() -> new ResourceNotFoundException("Notice", command.noticeId()));
 
-        String oldImageUrl = notice.getImageUrl();
+        String oldImageKey = notice.getImageKey();
         String newFileKey = null;
 
         // Update notice fields
@@ -56,7 +56,7 @@ public class UpdateNoticeImpl implements UpdateNoticeUseCase {
                     command.fileName(),
                     command.contentType()
             );
-            notice.setImageUrl(newFileKey);
+            notice.setImageKey(newFileKey);
         }
 
         notice.setUpdatedAt(LocalDateTime.now());
@@ -68,11 +68,11 @@ public class UpdateNoticeImpl implements UpdateNoticeUseCase {
             fileStoragePort.upload(newFileKey, command.photoInputStream(), command.contentType());
 
             // Only delete old image after new one is successfully uploaded
-            if (oldImageUrl != null && !oldImageUrl.isBlank()) {
+            if (oldImageKey != null && !oldImageKey.isBlank()) {
                 try {
-                    fileStoragePort.delete(oldImageUrl);
+                    fileStoragePort.delete(oldImageKey);
                 } catch (Exception e) {
-                    logger.error("Error deleting old photo {}", oldImageUrl, e);
+                    logger.error("Error deleting old photo {}", oldImageKey, e);
                 }
             }
         }

@@ -10,7 +10,7 @@ public class Notice extends BaseEntity {
     private UUID id;
     private String title;
     private String content;
-    private String imageUrl;
+    private String imageKey;
     private Boolean isHighlighted;
     private LocalDateTime publishedAt;
     private User createdBy;
@@ -18,12 +18,12 @@ public class Notice extends BaseEntity {
     public Notice() {
     }
 
-    public Notice(UUID id, String title, String content, String imageUrl, Boolean isHighlighted,
+    public Notice(UUID id, String title, String content, String imageKey, Boolean isHighlighted,
             LocalDateTime publishedAt, User createdBy) {
         this.id = id;
         this.title = title;
         this.content = content;
-        this.imageUrl = imageUrl;
+        this.imageKey = imageKey;
         this.isHighlighted = isHighlighted;
         this.publishedAt = publishedAt;
         this.createdBy = createdBy;
@@ -53,12 +53,12 @@ public class Notice extends BaseEntity {
         this.content = content;
     }
 
-    public String getImageUrl() {
-        return imageUrl;
+    public String getImageKey() {
+        return imageKey;
     }
 
-    public void setImageUrl(String imageUrl) {
-        this.imageUrl = imageUrl;
+    public void setImageKey(String imageKey) {
+        this.imageKey = imageKey;
     }
 
     public Boolean getIsHighlighted() {
