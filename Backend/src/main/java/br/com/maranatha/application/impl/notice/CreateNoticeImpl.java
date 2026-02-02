@@ -61,14 +61,9 @@ public class CreateNoticeImpl implements CreateNoticeUseCase {
         Notice savedNotice = noticeRepositoryPort.save(notice);
 
         // Upload file after successful database save
-        // Note: If upload fails, FileUploadException (RuntimeException) will be thrown,
+        // Note: If upload fails, the adapter throws FileUploadException (RuntimeException),
         // causing Spring's @Transactional to automatically roll back the database changes
-        try {
-            fileStoragePort.upload(fileKey, command.photoInputStream(), command.contentType());
-        } catch (Exception e) {
-            logger.error("Error uploading photo for notice {}", savedNotice.getId(), e);
-            throw new FileUploadException("Error uploading photo: " + e.getMessage());
-        }
+        fileStoragePort.upload(fileKey, command.photoInputStream(), command.contentType());
 
         return savedNotice;
     }
