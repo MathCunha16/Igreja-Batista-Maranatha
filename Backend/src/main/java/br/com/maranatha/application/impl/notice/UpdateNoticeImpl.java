@@ -1,10 +1,7 @@
 package br.com.maranatha.application.impl.notice;
 
-import java.io.IOException;
-import java.io.InputStream;
 import java.time.LocalDateTime;
 
-import br.com.maranatha.application.exception.FileUploadException;
 import br.com.maranatha.application.exception.ResourceNotFoundException;
 import br.com.maranatha.application.port.in.notice.UpdateNoticeCommand;
 import br.com.maranatha.application.port.in.notice.UpdateNoticeUseCase;
@@ -13,6 +10,7 @@ import br.com.maranatha.application.port.out.storage.FileStoragePort;
 import br.com.maranatha.application.utils.FileStorageUtil;
 import br.com.maranatha.domain.model.Notice;
 import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.transaction.annotation.Transactional;
 
 public class UpdateNoticeImpl implements UpdateNoticeUseCase {
@@ -20,10 +18,10 @@ public class UpdateNoticeImpl implements UpdateNoticeUseCase {
     private final FileStoragePort fileStoragePort;
     private final FileStorageUtil fileStorageUtil;
 
-    private final Logger logger = org.slf4j.LoggerFactory.getLogger(UpdateNoticeImpl.class);
+    private static final Logger logger = LoggerFactory.getLogger(UpdateNoticeImpl.class);
 
     public UpdateNoticeImpl(NoticeRepositoryPort noticeRepositoryPort, FileStoragePort fileStoragePort,
-                            FileStorageUtil fileStorageUtil) {
+            FileStorageUtil fileStorageUtil) {
         this.noticeRepositoryPort = noticeRepositoryPort;
         this.fileStoragePort = fileStoragePort;
         this.fileStorageUtil = fileStorageUtil;
@@ -35,31 +33,10 @@ public class UpdateNoticeImpl implements UpdateNoticeUseCase {
         Notice notice = noticeRepositoryPort.findById(command.noticeId())
                 .orElseThrow(() -> new ResourceNotFoundException("Notice", command.noticeId()));
 
-        if (command.photoInputStream() != null) {
-            if (notice.getImageUrl() != null && !notice.getImageUrl().isBlank()) {
-                try {
-                    fileStoragePort.delete(notice.getImageUrl());
-                } catch (Exception e) {
-                    logger.error("Error deleting old photo {}", notice.getImageUrl(), e);
-                    throw new FileUploadException("Error deleting old photo");
-                }
-            }
+        String oldImageUrl = notice.getImageUrl();
+        String newFileKey = null;
 
-            String fileKey = fileStorageUtil.generateUniqueFileKey(
-                    "notices",
-                    command.fileName(),
-                    command.contentType()
-            );
-
-            try (InputStream inputStream = command.photoInputStream()) {
-                fileStoragePort.upload(fileKey, inputStream, command.contentType());
-            } catch (IOException e) {
-                throw new FileUploadException("Error uploading new photo: " + e.getMessage());
-            }
-
-            notice.setImageUrl(fileKey);
-        }
-
+        // Update notice fields
         if (command.title() != null) {
             notice.setTitle(command.title());
         }
@@ -72,8 +49,34 @@ public class UpdateNoticeImpl implements UpdateNoticeUseCase {
             notice.setIsHighlighted(command.isHighlighted());
         }
 
+        // Prepare new image key if uploading
+        if (command.photoInputStream() != null) {
+            newFileKey = fileStorageUtil.generateUniqueFileKey(
+                    "notices",
+                    command.fileName(),
+                    command.contentType()
+            );
+            notice.setImageUrl(newFileKey);
+        }
+
         notice.setUpdatedAt(LocalDateTime.now());
 
-        return noticeRepositoryPort.save(notice);
+        // Save to database first
+        Notice savedNotice = noticeRepositoryPort.save(notice);
+
+        if (command.photoInputStream() != null && newFileKey != null) {
+            fileStoragePort.upload(newFileKey, command.photoInputStream(), command.contentType());
+
+            // Only delete old image after new one is successfully uploaded
+            if (oldImageUrl != null && !oldImageUrl.isBlank()) {
+                try {
+                    fileStoragePort.delete(oldImageUrl);
+                } catch (Exception e) {
+                    logger.error("Error deleting old photo {}", oldImageUrl, e);
+                }
+            }
+        }
+
+        return savedNotice;
     }
 }
