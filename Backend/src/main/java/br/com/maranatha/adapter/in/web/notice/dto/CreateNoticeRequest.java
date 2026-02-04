@@ -10,6 +10,7 @@ public record CreateNoticeRequest(
         String title,
 
         @NotBlank
+        @Size(min = 5, message = "Content must be at least 5 characters")
         String content,
 
         @NotNull(message = "Highlighted info is required")

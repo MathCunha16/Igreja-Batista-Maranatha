@@ -10,7 +10,6 @@ import br.com.maranatha.application.utils.FileStorageUtil;
 import br.com.maranatha.domain.model.Notice;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 
@@ -29,58 +28,51 @@ public class UpdateNoticeImpl implements UpdateNoticeUseCase {
     }
 
     @Override
-    @Transactional
     public Notice execute(UpdateNoticeCommand command) {
+
         Notice notice = noticeRepositoryPort.findById(command.noticeId())
                 .orElseThrow(() -> new ResourceNotFoundException("Notice", command.noticeId()));
 
         String oldImageKey = notice.getImageKey();
         String newFileKey = null;
 
-        // Update notice fields
-        if (command.title() != null) {
-            notice.setTitle(command.title());
-        }
-
-        if (command.content() != null) {
-            notice.setContent(command.content());
-        }
-
-        if (command.isHighlighted() != null) {
-            notice.setIsHighlighted(command.isHighlighted());
-        }
-
-        // Prepare new image key if uploading
         if (command.photoInputStream() != null) {
             if (!fileStorageUtil.isAllowedImage(command.fileName(), command.contentType())) {
                 throw new InvalidImageException("Invalid file type. Only images are allowed.");
             }
+
             newFileKey = fileStorageUtil.generateUniqueFileKey(
                     "notices",
                     command.fileName(),
                     command.contentType()
             );
+
+            fileStoragePort.upload(newFileKey, command.photoInputStream(), command.contentType());
+
             notice.setImageKey(newFileKey);
         }
 
+        if (command.title() != null) notice.setTitle(command.title());
+        if (command.content() != null) notice.setContent(command.content());
+        if (command.isHighlighted() != null) notice.setIsHighlighted(command.isHighlighted());
+
         notice.setUpdatedAt(LocalDateTime.now());
 
-        // Save to database first
-        Notice savedNotice = noticeRepositoryPort.save(notice);
+        try {
+            Notice savedNotice = noticeRepositoryPort.save(notice);
 
-        if (command.photoInputStream() != null && newFileKey != null) {
-            fileStoragePort.upload(newFileKey, command.photoInputStream(), command.contentType());
-
-            // Only delete old image after new one is successfully uploaded
-            if (oldImageKey != null && !oldImageKey.isBlank()) {
-                try {
-                    fileStoragePort.delete(oldImageKey);
-                } catch (Exception e) {
-                    logger.error("Error deleting old photo {}", oldImageKey, e);
-                }
+            if (newFileKey != null && oldImageKey != null && !oldImageKey.equals(newFileKey)) {
+                fileStorageUtil.deleteSilently(fileStoragePort, oldImageKey);
             }
-        }
 
-        return savedNotice;
+            return savedNotice;
+
+        } catch (Exception dbException) {
+            if (newFileKey != null) {
+                logger.error("Error updating notice in DB. Compensating: deleting NEW file {}", newFileKey);
+                fileStorageUtil.deleteSilently(fileStoragePort, newFileKey);
+            }
+            throw dbException;
+        }
     }
 }

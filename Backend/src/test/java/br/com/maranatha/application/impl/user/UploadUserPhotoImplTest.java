@@ -52,7 +52,6 @@ class UploadUserPhotoImplTest {
         user.setProfileImageKey(null);
 
         when(userRepositoryPort.findById(userID)).thenReturn(Optional.of(user));
-        // Mocking FileStorageUtil behavior
         when(fileStorageUtil.generateUniqueFileKey(anyString(), eq(originalName), eq(contentType)))
                 .thenReturn(expectedKey);
 
@@ -64,10 +63,9 @@ class UploadUserPhotoImplTest {
         assertEquals(expectedKey, resultKey);
         assertEquals(resultKey, user.getProfileImageKey());
 
-        verify(userRepositoryPort, times(1)).save(user);
-        verify(fileStoragePort, times(1))
-                .upload(resultKey, photoStream, contentType);
-        verify(fileStoragePort, never()).delete(any());
+        verify(fileStoragePort).upload(expectedKey, photoStream, contentType);
+        verify(userRepositoryPort).save(user);
+        verify(fileStorageUtil, never()).deleteSilently(any(), anyString());
     }
 
     @Test
@@ -96,9 +94,35 @@ class UploadUserPhotoImplTest {
         assertEquals(newKey, resultKey);
         assertEquals(resultKey, user.getProfileImageKey());
 
-        verify(fileStoragePort, times(1)).delete(oldKey);
+        verify(fileStorageUtil, times(1)).deleteSilently(fileStoragePort, oldKey);
         verify(fileStoragePort, times(1)).upload(eq(resultKey), any(), any());
         verify(userRepositoryPort, times(1)).save(user);
+    }
+
+    @Test
+    @DisplayName("Should COMPENSATE (delete new file) when database save fails")
+    void shouldCompensateDeleteNewFileWhenDbFails() {
+        // ARRANGE
+        UUID userID = UUID.randomUUID();
+        String newKey = "users/new.jpg";
+        InputStream photoStream = new ByteArrayInputStream("content".getBytes());
+
+        User user = new User();
+        user.setId(userID);
+
+        when(userRepositoryPort.findById(userID)).thenReturn(Optional.of(user));
+        when(fileStorageUtil.generateUniqueFileKey(anyString(), anyString(), anyString()))
+                .thenReturn(newKey);
+
+        doThrow(new RuntimeException("DB Connection Error")).when(userRepositoryPort).save(user);
+
+        // ACT & ASSERT
+        assertThrows(RuntimeException.class, () ->
+                useCase.execute(userID, photoStream, "image/jpeg", "photo.jpg")
+        );
+
+        verify(fileStoragePort).upload(eq(newKey), any(), any());
+        verify(fileStorageUtil).deleteSilently(fileStoragePort, newKey);
     }
 
     @Test
@@ -121,7 +145,7 @@ class UploadUserPhotoImplTest {
     }
 
     @Test
-    @DisplayName("Should continue execution even if delete old photo fails (Silent Delete)")
+    @DisplayName("Should continue execution via safe delegation to Util")
     void shouldContinueLogicWhenDeleteFails() {
         // ARRANGE
         UUID userId = UUID.randomUUID();
@@ -137,8 +161,6 @@ class UploadUserPhotoImplTest {
         when(fileStorageUtil.generateUniqueFileKey(anyString(), eq("new_photo.jpg"), eq("image/jpeg")))
                 .thenReturn(newKey);
 
-        doThrow(new RuntimeException("S3 error")).when(fileStoragePort).delete(oldKey);
-
         // ACT
         String resultKey = useCase.execute(userId, stream, "image/jpeg", "new_photo.jpg");
 
@@ -146,7 +168,7 @@ class UploadUserPhotoImplTest {
         assertNotNull(resultKey);
         assertEquals(newKey, resultKey);
 
-        verify(fileStoragePort, times(1)).delete(oldKey);
+        verify(fileStorageUtil, times(1)).deleteSilently(fileStoragePort ,oldKey);
         verify(fileStoragePort, times(1)).upload(eq(resultKey), any(), any());
         verify(userRepositoryPort, times(1)).save(user);
     }

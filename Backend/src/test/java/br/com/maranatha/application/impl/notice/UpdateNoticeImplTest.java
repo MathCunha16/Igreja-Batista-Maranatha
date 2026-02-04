@@ -83,7 +83,7 @@ class UpdateNoticeImplTest {
     }
 
     @Test
-    @DisplayName("Should update notice and replace image successfully")
+    @DisplayName("Should update notice and replace image successfully (Upload First -> Save -> Clean Old)")
     void shouldUpdateNoticeAndReplaceImage() {
         // ARRANGE
         UUID noticeId = UUID.randomUUID();
@@ -120,9 +120,40 @@ class UpdateNoticeImplTest {
         assertNotNull(result);
         assertEquals(newImageKey, result.getImageKey());
 
-        verify(noticeRepositoryPort, times(1)).save(existingNotice);
-        verify(fileStoragePort, times(1)).upload(newImageKey, inputStream, contentType);
-        verify(fileStoragePort, times(1)).delete(oldImageKey);
+        verify(fileStoragePort).upload(newImageKey, inputStream, contentType);
+        verify(noticeRepositoryPort).save(existingNotice);
+        verify(fileStorageUtil).deleteSilently(fileStoragePort, oldImageKey);
+    }
+
+    @Test
+    @DisplayName("Should COMPENSATE by deleting new uploaded file when DB save fails")
+    void shouldCompensateByDeletingNewFileWhenDbSaveFails() {
+        // ARRANGE
+        UUID noticeId = UUID.randomUUID();
+        String newImageKey = "notices/new.jpg";
+        InputStream inputStream = new ByteArrayInputStream("content".getBytes());
+
+        UpdateNoticeCommand command = new UpdateNoticeCommand(
+                noticeId, "T", "C", true, inputStream, "image/jpeg", "img.jpg"
+        );
+
+        Notice existingNotice = new Notice();
+        existingNotice.setId(noticeId);
+        existingNotice.setImageKey("notices/old.jpg");
+
+        when(noticeRepositoryPort.findById(noticeId)).thenReturn(Optional.of(existingNotice));
+        when(fileStorageUtil.isAllowedImage(any(), any())).thenReturn(true);
+        when(fileStorageUtil.generateUniqueFileKey(any(), any(), any())).thenReturn(newImageKey);
+
+        // Simulate DB Failure
+        doThrow(new RuntimeException("DB Error")).when(noticeRepositoryPort).save(any(Notice.class));
+
+        // ACT & ASSERT
+        assertThrows(RuntimeException.class, () -> useCase.execute(command));
+
+        verify(fileStoragePort).upload(newImageKey, inputStream, "image/jpeg");
+        verify(fileStorageUtil).deleteSilently(fileStoragePort, newImageKey);
+        verify(fileStorageUtil, never()).deleteSilently(fileStoragePort, "notices/old.jpg");
     }
 
     @Test
@@ -175,8 +206,8 @@ class UpdateNoticeImplTest {
     }
 
     @Test
-    @DisplayName("Should continue execution (log error) when deleting old image fails")
-    void shouldContinueWhenDeleteOldImageFails() {
+    @DisplayName("Should delegate cleanup to Util (handling silent delete logic)")
+    void shouldDelegateCleanupToUtil() {
         // ARRANGE
         UUID noticeId = UUID.randomUUID();
         String oldImageKey = "notices/old.jpg";
@@ -200,17 +231,13 @@ class UpdateNoticeImplTest {
                 .thenReturn(newImageKey);
         when(noticeRepositoryPort.save(any(Notice.class))).thenReturn(existingNotice);
 
-        // Simulate S3 error on delete
-        doThrow(new RuntimeException("S3 Error")).when(fileStoragePort).delete(oldImageKey);
-
         // ACT
         Notice result = useCase.execute(command);
 
         // ASSERT
         assertNotNull(result);
-        assertEquals(newImageKey, result.getImageKey()); // Should still update the key
-
-        verify(fileStoragePort, times(1)).upload(newImageKey, inputStream, contentType);
-        verify(fileStoragePort, times(1)).delete(oldImageKey); // Called but failed silently
+        assertEquals(newImageKey, result.getImageKey());
+        verify(fileStoragePort).upload(newImageKey, inputStream, contentType);
+        verify(fileStorageUtil).deleteSilently(fileStoragePort, oldImageKey);
     }
 }

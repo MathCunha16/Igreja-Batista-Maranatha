@@ -155,4 +155,50 @@ class CreateNoticeImplTest {
         verify(noticeRepositoryPort, never()).save(any());
         verify(fileStoragePort, never()).upload(any(), any(), any());
     }
+
+    @Test
+    @DisplayName("Should COMPENSATE by deleting file when DB save fails")
+    void shouldCompensateWhenDbFails() {
+        // ARRANGE
+        UUID userId = UUID.randomUUID();
+        CreateNoticeCommand command = createValidCommand(userId);
+        String expectedFileKey = "notices/key.jpg";
+
+        when(userRepositoryPort.findById(userId)).thenReturn(Optional.of(new User()));
+        when(fileStorageUtil.isAllowedImage(any(), any())).thenReturn(true);
+        when(fileStorageUtil.generateUniqueFileKey(any(), any(), any())).thenReturn(expectedFileKey);
+
+        // Simulate DB Failure
+        doThrow(new RuntimeException("DB Constraint Violation"))
+                .when(noticeRepositoryPort).save(any(Notice.class));
+
+        // ACT & ASSERT
+        assertThrows(RuntimeException.class, () -> useCase.execute(command));
+
+        // Verify Compensation
+        verify(fileStoragePort).upload(eq(expectedFileKey), any(), any()); // Uploaded...
+        verify(fileStorageUtil).deleteSilently(fileStoragePort, expectedFileKey); // ...then Deleted!
+    }
+
+    @Test
+    @DisplayName("Should validate image before upload")
+    void shouldThrowInvalidImageException() {
+        UUID userId = UUID.randomUUID();
+        CreateNoticeCommand command = createValidCommand(userId);
+
+        when(userRepositoryPort.findById(userId)).thenReturn(Optional.of(new User()));
+        when(fileStorageUtil.isAllowedImage(any(), any())).thenReturn(false);
+
+        assertThrows(InvalidImageException.class, () -> useCase.execute(command));
+
+        verify(fileStoragePort, never()).upload(any(), any(), any());
+    }
+
+    // Helper
+    private CreateNoticeCommand createValidCommand(UUID userId) {
+        return new CreateNoticeCommand(
+                "Title", "Content", true, userId,
+                new ByteArrayInputStream(new byte[0]), "image/jpeg", "img.jpg"
+        );
+    }
 }

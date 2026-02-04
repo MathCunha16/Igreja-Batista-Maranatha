@@ -52,7 +52,7 @@ public interface NoticeApi {
                     required = false,
                     content = @Content(mediaType = MediaType.APPLICATION_OCTET_STREAM_VALUE)
             )
-            @RequestPart("file") MultipartFile file,
+            @RequestPart(value = "file", required = false) MultipartFile file,
 
             @Parameter(hidden = true)
             Jwt jwt

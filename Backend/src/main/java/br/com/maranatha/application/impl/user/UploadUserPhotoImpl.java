@@ -8,12 +8,10 @@ import br.com.maranatha.application.utils.FileStorageUtil;
 import br.com.maranatha.domain.model.User;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.io.InputStream;
 import java.util.UUID;
 
-@Transactional
 public class UploadUserPhotoImpl implements UploadUserPhotoUseCase {
 
     private final UserRepositoryPort userRepositoryPort;
@@ -30,6 +28,7 @@ public class UploadUserPhotoImpl implements UploadUserPhotoUseCase {
 
     @Override
     public String execute(UUID userId, InputStream photoInputStream, String contentType, String originalFileName) {
+
         User user = userRepositoryPort.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User", userId));
 
@@ -41,21 +40,19 @@ public class UploadUserPhotoImpl implements UploadUserPhotoUseCase {
         fileStoragePort.upload(newFileKey, photoInputStream, contentType);
 
         user.setProfileImageKey(newFileKey);
-        userRepositoryPort.save(user);
-
-        deleteOldPhotoSilently(oldFileKey);
-
-        return newFileKey;
-    }
-
-    private void deleteOldPhotoSilently(String fileKey) {
-        if (fileKey == null || fileKey.isBlank()) return;
 
         try {
-            // Simple delete because now we store the key directly
-            fileStoragePort.delete(fileKey);
-        } catch (Exception e) {
-            logger.error("Error deleting old photo {}", fileKey, e);
+            userRepositoryPort.save(user);
+        } catch (Exception dbException) {
+            logger.error("Error updating user photo in DB. Compensating: deleting NEW file {}", newFileKey);
+            fileStorageUtil.deleteSilently(fileStoragePort, newFileKey);
+            throw dbException;
         }
+
+        if (oldFileKey != null && !oldFileKey.equals(newFileKey)) {
+            fileStorageUtil.deleteSilently(fileStoragePort, oldFileKey);
+        }
+
+        return newFileKey;
     }
 }

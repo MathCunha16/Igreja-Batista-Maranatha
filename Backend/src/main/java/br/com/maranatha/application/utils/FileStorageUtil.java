@@ -1,5 +1,9 @@
 package br.com.maranatha.application.utils;
 
+import br.com.maranatha.application.port.out.storage.FileStoragePort;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
@@ -10,6 +14,8 @@ public class FileStorageUtil {
     private static final Set<String> ALLOWED_IMAGE_EXTENSIONS = new HashSet<>(
             Arrays.asList(".png", ".jpg", ".jpeg")
     );
+
+    private final Logger logger = LoggerFactory.getLogger(FileStorageUtil.class);
 
     public String generateUniqueFileKey(String folder, String originalName, String contentType) {
         String extension = "";
@@ -53,7 +59,18 @@ public class FileStorageUtil {
             contentTypeValid = ct.equals("image/png") || ct.contains("jpeg") || ct.contains("jpg");
         }
 
-        return extensionValid && contentTypeValid;
+        // Allow files with no extension as long as they have a valid image content-type
+        return (extensionValid || contentType != null) && contentTypeValid;
+    }
+
+    public void deleteSilently(FileStoragePort storagePort, String fileKey) {
+        if (fileKey == null || fileKey.isBlank()) return;
+
+        try {
+            storagePort.delete(fileKey);
+        } catch (Exception e) {
+            logger.warn("Could not delete file '{}'. Manual cleanup may be required.", fileKey, e);
+        }
     }
 
 }

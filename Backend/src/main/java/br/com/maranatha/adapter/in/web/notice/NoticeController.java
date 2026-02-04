@@ -45,20 +45,23 @@ public class NoticeController implements NoticeApi {
     @Override
     public ResponseEntity<Void> create(
             @RequestPart("request") @Valid CreateNoticeRequest request,
-            @RequestPart("file") MultipartFile file,
+            @RequestPart(value = "file", required = false) MultipartFile file,
             @AuthenticationPrincipal Jwt jwt
     ) throws IOException {
 
         UUID userId = UUID.fromString(jwt.getClaimAsString("sub"));
+        InputStream photoStream = (file != null) ? file.getInputStream() : null;
+        String contentType = (file != null) ? file.getContentType() : null;
+        String fileName = (file != null) ? file.getOriginalFilename() : null;
 
         CreateNoticeCommand command = new CreateNoticeCommand(
                 request.title(),
                 request.content(),
                 request.isHighlighted(),
                 userId,
-                file.getInputStream(),
-                file.getContentType(),
-                file.getOriginalFilename()
+                photoStream,
+                contentType,
+                fileName
         );
 
         createNoticeUseCase.execute(command);

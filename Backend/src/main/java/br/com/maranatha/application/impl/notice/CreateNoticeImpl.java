@@ -10,7 +10,8 @@ import br.com.maranatha.application.port.out.storage.FileStoragePort;
 import br.com.maranatha.application.utils.FileStorageUtil;
 import br.com.maranatha.domain.model.Notice;
 import br.com.maranatha.domain.model.User;
-import org.springframework.transaction.annotation.Transactional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -22,6 +23,8 @@ public class CreateNoticeImpl implements CreateNoticeUseCase {
     private final UserRepositoryPort userRepositoryPort;
     private final FileStorageUtil fileStorageUtil;
 
+    private final Logger logger = LoggerFactory.getLogger(CreateNoticeImpl.class);
+
 
     public CreateNoticeImpl(NoticeRepositoryPort noticeRepositoryPort, FileStoragePort fileStoragePort,
             UserRepositoryPort userRepositoryPort, FileStorageUtil fileStorageUtil) {
@@ -32,7 +35,6 @@ public class CreateNoticeImpl implements CreateNoticeUseCase {
     }
 
     @Override
-    @Transactional
     public Notice execute(CreateNoticeCommand command) {
 
         User user = userRepositoryPort.findById(command.userId())
@@ -48,22 +50,25 @@ public class CreateNoticeImpl implements CreateNoticeUseCase {
                 command.contentType()
         );
 
+        fileStoragePort.upload(fileKey, command.photoInputStream(), command.contentType());
+
         Notice notice = new Notice();
         notice.setId(UUID.randomUUID());
         notice.setTitle(command.title());
         notice.setContent(command.content());
-        notice.setImageKey(fileKey); // Store the generated key
+        notice.setImageKey(fileKey);
         notice.setIsHighlighted(command.isHighlighted());
         notice.setPublishedAt(LocalDateTime.now());
         notice.setCreatedBy(user);
         notice.setCreatedAt(LocalDateTime.now());
         notice.setUpdatedAt(LocalDateTime.now());
 
-        // Save to database first
-        Notice savedNotice = noticeRepositoryPort.save(notice);
-
-        fileStoragePort.upload(fileKey, command.photoInputStream(), command.contentType());
-
-        return savedNotice;
+        try {
+            return noticeRepositoryPort.save(notice);
+        } catch (Exception dbException) {
+            logger.error("Error saving notice to DB. Initiating compensation: deleting uploaded file '{}'.", fileKey);
+            fileStorageUtil.deleteSilently(fileStoragePort ,fileKey);
+            throw dbException;
+        }
     }
 }
