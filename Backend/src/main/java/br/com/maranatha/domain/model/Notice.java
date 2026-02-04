@@ -1,6 +1,5 @@
 package br.com.maranatha.domain.model;
 
-import java.time.LocalDateTime;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -12,20 +11,18 @@ public class Notice extends BaseEntity {
     private String content;
     private String imageKey;
     private Boolean isHighlighted;
-    private LocalDateTime publishedAt;
     private User createdBy;
 
     public Notice() {
     }
 
     public Notice(UUID id, String title, String content, String imageKey, Boolean isHighlighted,
-            LocalDateTime publishedAt, User createdBy) {
+            User createdBy) {
         this.id = id;
         this.title = title;
         this.content = content;
         this.imageKey = imageKey;
         this.isHighlighted = isHighlighted;
-        this.publishedAt = publishedAt;
         this.createdBy = createdBy;
     }
 
@@ -67,14 +64,6 @@ public class Notice extends BaseEntity {
 
     public void setIsHighlighted(Boolean isHighlighted) {
         this.isHighlighted = isHighlighted;
-    }
-
-    public LocalDateTime getPublishedAt() {
-        return publishedAt;
-    }
-
-    public void setPublishedAt(LocalDateTime publishedAt) {
-        this.publishedAt = publishedAt;
     }
 
     public User getCreatedBy() {
