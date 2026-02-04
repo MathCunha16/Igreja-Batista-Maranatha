@@ -21,7 +21,7 @@ import java.util.UUID;
 
 @Tag(name = "Prayer Requests", description = "Endpoints for managing prayer requests")
 @SuppressWarnings("unused")
-public interface PrayerRequestAPI {
+public interface PrayerRequestApi {
 
     @Operation(
             summary = "Create a new prayer request",

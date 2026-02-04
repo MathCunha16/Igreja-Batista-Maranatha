@@ -19,7 +19,7 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/prayer-requests")
-public class PrayerRequestController implements PrayerRequestAPI {
+public class PrayerRequestController implements PrayerRequestApi {
 
     private final CreatePrayerRequestUseCase createPrayerRequestUseCase;
     private final ListPublicRequestsUseCase listPublicRequestsUseCase;
