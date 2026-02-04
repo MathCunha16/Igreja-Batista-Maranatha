@@ -1,6 +1,5 @@
 package br.com.maranatha.adapter.out.persistence.notice;
 
-import java.time.LocalDateTime;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -33,9 +32,6 @@ public class NoticeEntity extends BaseJpaEntity {
     @Column(name = "is_highlighted", nullable = false)
     private Boolean isHighlighted;
 
-    @Column(name = "published_at", nullable = false)
-    private LocalDateTime publishedAt;
-
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "created_by", nullable = false)
     private UserEntity createdBy;
@@ -43,13 +39,12 @@ public class NoticeEntity extends BaseJpaEntity {
     public NoticeEntity() {
     }
 
-    public NoticeEntity(UUID id, String title, String content, String imageKey, Boolean isHighlighted, LocalDateTime publishedAt, UserEntity createdBy) {
+    public NoticeEntity(UUID id, String title, String content, String imageKey, Boolean isHighlighted, UserEntity createdBy) {
         this.id = id;
         this.title = title;
         this.content = content;
         this.imageKey = imageKey;
         this.isHighlighted = isHighlighted;
-        this.publishedAt = publishedAt;
         this.createdBy = createdBy;
     }
 
@@ -91,14 +86,6 @@ public class NoticeEntity extends BaseJpaEntity {
 
     public void setIsHighlighted(Boolean highlighted) {
         isHighlighted = highlighted;
-    }
-
-    public LocalDateTime getPublishedAt() {
-        return publishedAt;
-    }
-
-    public void setPublishedAt(LocalDateTime publishedAt) {
-        this.publishedAt = publishedAt;
     }
 
     public UserEntity getCreatedBy() {

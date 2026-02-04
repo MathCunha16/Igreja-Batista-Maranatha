@@ -58,7 +58,6 @@ public class CreateNoticeImpl implements CreateNoticeUseCase {
         notice.setContent(command.content());
         notice.setImageKey(fileKey);
         notice.setIsHighlighted(command.isHighlighted());
-        notice.setPublishedAt(LocalDateTime.now());
         notice.setCreatedBy(user);
         notice.setCreatedAt(LocalDateTime.now());
         notice.setUpdatedAt(LocalDateTime.now());

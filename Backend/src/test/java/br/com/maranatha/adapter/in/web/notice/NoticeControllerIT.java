@@ -103,7 +103,6 @@ class NoticeControllerIT extends BaseIntegrationTest {
         assertEquals(request.content(), saved.getContent());
         assertTrue(saved.getIsHighlighted());
         assertNotNull(saved.getImageKey());
-        assertNotNull(saved.getPublishedAt());
     }
 
     @Test
@@ -555,7 +554,6 @@ class NoticeControllerIT extends BaseIntegrationTest {
         notice.setImageKey(imageKey);
         notice.setIsHighlighted(highlighted);
         notice.setCreatedBy(creatorEntity); // Set the Entity, not the ID or Domain object
-        notice.setPublishedAt(LocalDateTime.now()); // Explicitly set published_at to avoid Not Null violations
         notice.setCreatedAt(LocalDateTime.now());
         notice.setUpdatedAt(LocalDateTime.now());
 
