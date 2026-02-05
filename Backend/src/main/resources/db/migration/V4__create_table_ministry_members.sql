@@ -1,7 +1,7 @@
 CREATE TABLE IF NOT EXISTS "ministry_members" (
     "ministry_id" UUID NOT NULL,
     "user_id" UUID NOT NULL,
-    "role" VARCHAR(50) NOT NULL DEFAULT 'MEMBER',
+    "role" VARCHAR(50) NOT NULL DEFAULT 'MINISTRY_MEMBER',
     "joined_at" TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP,
     PRIMARY KEY("ministry_id", "user_id")
