@@ -21,4 +21,6 @@ public interface SpringDataMinistryRepository extends JpaRepository <MinistryEnt
     @Override
     Page<MinistryEntity> findAll(@NonNull Pageable pageable);
 
+    boolean existsByName(String name);
+
 }

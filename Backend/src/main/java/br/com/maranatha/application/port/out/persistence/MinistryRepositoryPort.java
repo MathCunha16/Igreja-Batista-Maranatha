@@ -17,4 +17,6 @@ public interface MinistryRepositoryPort {
     Page<Ministry> findByMemberUserId(UUID userId, int page, int size);
 
     void deleteById(UUID id);
+
+    boolean existsByName(String name);
 }

@@ -2,6 +2,7 @@ package br.com.maranatha.domain.model;
 
 import br.com.maranatha.domain.model.base.BaseEntity;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
@@ -74,6 +75,13 @@ public class Ministry extends BaseEntity {
 
     public void setImageKey(String imageKey) {
         this.imageKey = imageKey;
+    }
+
+    public void addMember(MinistryMember member) {
+        if (this.members == null) {
+            this.members = new ArrayList<>();
+        }
+        this.members.add(member);
     }
 
     @Override

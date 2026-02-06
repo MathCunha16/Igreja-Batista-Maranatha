@@ -51,4 +51,9 @@ public class MinistryPersistenceAdapter implements MinistryRepositoryPort {
     public void deleteById(UUID id) {
         springDataMinistryRepository.deleteById(id);
     }
+
+    @Override
+    public boolean existsByName(String name) {
+        return springDataMinistryRepository.existsByName(name);
+    }
 }

@@ -1,0 +1,53 @@
+package br.com.maranatha.adapter.in.web.ministry;
+
+import br.com.maranatha.adapter.in.web.ministry.dto.CreateMinistryRequest;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.RequestPart;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
+
+@Tag(name = "Ministry Management", description = "Endpoints for Ministry management.")
+@SuppressWarnings("unused")
+public interface MinistryApi {
+
+    @Operation(
+            summary = "Create a new ministry (Admin only)",
+            description = "Creates a new ministry with an image. " +
+                    "Requires MULTIPART_FORM_DATA. The 'request' part must be a JSON string. " +
+                    "**Restricted to Administrators.**"
+    )
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "201", description = "Ministry created successfully"),
+            @ApiResponse(responseCode = "400", description = "Invalid input (e.g. invalid JSON, missing file, name already exists or invalid Leader ID)", content = @Content),
+            @ApiResponse(responseCode = "401", description = "Unauthorized (Invalid token)", content = @Content),
+            @ApiResponse(responseCode = "403", description = "Forbidden (User is not an Admin)", content = @Content),
+            @ApiResponse(responseCode = "404", description = "Leader user not found", content = @Content),
+            @ApiResponse(responseCode = "409", description = "Ministry name already exists", content = @Content),
+            @ApiResponse(responseCode = "500", description = "Internal server error", content = @Content)
+    })
+    ResponseEntity<Void> create(
+            @Parameter(
+                    description = "Ministry data (JSON)",
+                    required = true,
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE)
+            )
+            @RequestPart("request") @Valid CreateMinistryRequest request,
+
+            @Parameter(
+                    description = "Image file (JPEG/PNG)",
+                    required = true,
+                    content = @Content(mediaType = MediaType.APPLICATION_OCTET_STREAM_VALUE)
+            )
+            @RequestPart("file") MultipartFile file
+    ) throws IOException;
+
+}
