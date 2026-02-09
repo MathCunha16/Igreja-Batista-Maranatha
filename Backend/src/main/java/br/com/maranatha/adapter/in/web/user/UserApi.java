@@ -75,6 +75,7 @@ public interface UserApi {
                     "Returns a paginated list of user summaries. " +
                     "**Restricted to Administrators.**"
     )
+    @SecurityRequirement(name = "bearer-jwt")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Page retrieved successfully"),
             @ApiResponse(responseCode = "401", description = "Unauthorized (Invalid token)", content = @Content),

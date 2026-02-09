@@ -327,6 +327,30 @@ class UserControllerIT extends BaseIntegrationTest {
                 .andExpect(jsonPath("$.page.totalElements").value(0));
     }
 
+    @Test
+    @DisplayName("Should return 403 Forbidden when non-admin user tries to search")
+    void shouldReturnForbiddenWhenNonAdminSearches() throws Exception {
+        // ARRANGE
+        User member = createAndSaveUser("Member User", "member.search@email.com", UserRole.MEMBER);
+
+        // ACT & ASSERT
+        mockMvc.perform(get("/api/v1/users/search")
+                        .param("query", "Matheus")
+                        .with(jwt().jwt(builder -> builder.subject(member.getId().toString())
+                                .claim("scope", "MEMBER"))))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @DisplayName("Should return 401 Unauthorized when searching without token")
+    void shouldReturnUnauthorizedWhenSearchingWithoutToken() throws Exception {
+        // ACT & ASSERT
+        mockMvc.perform(get("/api/v1/users/search")
+                        .param("query", "Matheus")
+                        .contentType(MediaType.APPLICATION_JSON)) // No JWT provided
+                .andExpect(status().isUnauthorized());
+    }
+
     // Helper Methods
 
     private User createAndSaveUser(String name, String email, UserRole role) {

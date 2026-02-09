@@ -120,8 +120,8 @@ public class UserController implements UserApi{
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size)
     {
-        SearchUsersQuery searchCommand = new SearchUsersQuery(query, page, size);
-        Page<User> users = searchUsersUseCase.execute(searchCommand);
+        SearchUsersQuery searchQuery = new SearchUsersQuery(query, page, size);
+        Page<User> users = searchUsersUseCase.execute(searchQuery);
         return ResponseEntity.ok(users.map(userWebMapper::toSummaryResponse));
     }
 }
