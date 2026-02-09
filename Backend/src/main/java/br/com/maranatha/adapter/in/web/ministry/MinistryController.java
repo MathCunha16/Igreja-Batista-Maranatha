@@ -1,11 +1,11 @@
 package br.com.maranatha.adapter.in.web.ministry;
 
 import br.com.maranatha.adapter.in.web.ministry.dto.CreateMinistryRequest;
-import br.com.maranatha.application.port.in.ministry.CreateMinistryCommand;
-import br.com.maranatha.application.port.in.ministry.CreateMinistryUseCase;
-import br.com.maranatha.application.port.in.ministry.DeleteMinistryCommand;
-import br.com.maranatha.application.port.in.ministry.DeleteMinistryUseCase;
+import br.com.maranatha.adapter.in.web.ministry.dto.MinistryViewResponse;
+import br.com.maranatha.application.port.in.ministry.*;
+import br.com.maranatha.domain.model.Ministry;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -22,10 +22,14 @@ public class MinistryController implements MinistryApi {
 
     private final CreateMinistryUseCase createMinistryUseCase;
     private final DeleteMinistryUseCase deleteMinistryUseCase;
+    private final GetAllMinistriesUseCase getAllMinistriesUseCase;
+    private final MinistryWebMapper ministryWebMapper;
 
-    public MinistryController(CreateMinistryUseCase createMinistryUseCase, DeleteMinistryUseCase deleteMinistryUseCase) {
+    public MinistryController(CreateMinistryUseCase createMinistryUseCase, DeleteMinistryUseCase deleteMinistryUseCase, GetAllMinistriesUseCase getAllMinistriesUseCase, MinistryWebMapper ministryWebMapper) {
         this.createMinistryUseCase = createMinistryUseCase;
         this.deleteMinistryUseCase = deleteMinistryUseCase;
+        this.getAllMinistriesUseCase = getAllMinistriesUseCase;
+        this.ministryWebMapper = ministryWebMapper;
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -55,5 +59,18 @@ public class MinistryController implements MinistryApi {
     public ResponseEntity<Void> delete(@PathVariable UUID ministryId){
         deleteMinistryUseCase.execute(new DeleteMinistryCommand(ministryId));
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping
+    @Override
+    public ResponseEntity<Page<MinistryViewResponse>> listAll(
+            @RequestParam int page,
+            @RequestParam int size)
+    {
+        Page<Ministry> domainPage = getAllMinistriesUseCase.execute(page, size);
+
+        Page<MinistryViewResponse> response = domainPage.map(ministryWebMapper::toViewResponse);
+
+        return ResponseEntity.ok(response);
     }
 }
