@@ -2,9 +2,11 @@ package br.com.maranatha.infrastructure.configuration;
 
 import br.com.maranatha.application.impl.ministry.CreateMinistryImpl;
 import br.com.maranatha.application.impl.ministry.DeleteMinistryImpl;
+import br.com.maranatha.application.impl.ministry.GetAllByUserIdImpl;
 import br.com.maranatha.application.impl.ministry.GetAllMinistriesImpl;
 import br.com.maranatha.application.port.in.ministry.CreateMinistryUseCase;
 import br.com.maranatha.application.port.in.ministry.DeleteMinistryUseCase;
+import br.com.maranatha.application.port.in.ministry.GetAllByUserIdUseCase;
 import br.com.maranatha.application.port.in.ministry.GetAllMinistriesUseCase;
 import br.com.maranatha.application.port.out.persistence.MinistryRepositoryPort;
 import br.com.maranatha.application.port.out.persistence.UserRepositoryPort;
@@ -40,5 +42,14 @@ public class MinistryBeanConfig {
     @Bean
     public GetAllMinistriesUseCase getAllMinistriesUseCase(MinistryRepositoryPort ministryRepositoryPort) {
         return new GetAllMinistriesImpl(ministryRepositoryPort);
+    }
+
+    @Bean
+    public GetAllByUserIdUseCase getAllByUserIdUseCase(
+            MinistryRepositoryPort ministryRepositoryPort,
+            UserRepositoryPort userRepositoryPort) {
+        return new GetAllByUserIdImpl(
+                ministryRepositoryPort,
+                userRepositoryPort);
     }
 }

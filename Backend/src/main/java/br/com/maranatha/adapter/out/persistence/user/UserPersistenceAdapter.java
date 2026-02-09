@@ -42,6 +42,11 @@ public class UserPersistenceAdapter implements UserRepositoryPort {
     }
 
     @Override
+    public boolean existsById(UUID id) {
+        return springDataUserRepository.existsById(id);
+    }
+
+    @Override
     public boolean existsByCpf(String cpf) {
         return springDataUserRepository.existsByCpf(cpf);
     }

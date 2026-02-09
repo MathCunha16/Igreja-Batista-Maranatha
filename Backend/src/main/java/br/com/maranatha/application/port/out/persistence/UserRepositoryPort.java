@@ -16,6 +16,8 @@ public interface UserRepositoryPort {
 
     boolean existsByEmail(String email);
 
+    boolean existsById(UUID id);
+
     boolean existsByCpf(String cpf);
 
     Optional<User> findByAsaasCustomerId(String asaasCustomerId);

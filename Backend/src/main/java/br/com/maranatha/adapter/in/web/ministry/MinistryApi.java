@@ -12,6 +12,8 @@ import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
@@ -81,6 +83,28 @@ public interface MinistryApi {
             @ApiResponse(responseCode = "500", description = "Internal server error", content = @Content)
     })
     ResponseEntity<Page<MinistryViewResponse>> listAll(
+            @Parameter(description = "Page number (0..N)", example = "0")
+            @RequestParam(defaultValue = "0") int page,
+
+            @Parameter(description = "Items per page", example = "10")
+            @RequestParam(defaultValue = "10") int size
+    );
+
+    @Operation(
+            summary = "List my ministries (Paginated)",
+            description = "Returns a paginated list of ministries where the **authenticated user** is a member. " +
+                    "The user ID is extracted safely from the authentication token."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Page retrieved successfully"),
+            @ApiResponse(responseCode = "401", description = "Unauthorized (Token missing or invalid)", content = @Content),
+            @ApiResponse(responseCode = "404", description = "User not found in local database", content = @Content),
+            @ApiResponse(responseCode = "500", description = "Internal server error", content = @Content)
+    })
+    ResponseEntity<Page<MinistryViewResponse>> listByUserId(
+            @Parameter(hidden = true)
+            @AuthenticationPrincipal Jwt jwt,
+
             @Parameter(description = "Page number (0..N)", example = "0")
             @RequestParam(defaultValue = "0") int page,
 

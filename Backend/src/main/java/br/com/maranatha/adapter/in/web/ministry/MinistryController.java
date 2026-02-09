@@ -10,6 +10,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -23,12 +25,14 @@ public class MinistryController implements MinistryApi {
     private final CreateMinistryUseCase createMinistryUseCase;
     private final DeleteMinistryUseCase deleteMinistryUseCase;
     private final GetAllMinistriesUseCase getAllMinistriesUseCase;
+    private final GetAllByUserIdUseCase getAllByUserIdUseCase;
     private final MinistryWebMapper ministryWebMapper;
 
-    public MinistryController(CreateMinistryUseCase createMinistryUseCase, DeleteMinistryUseCase deleteMinistryUseCase, GetAllMinistriesUseCase getAllMinistriesUseCase, MinistryWebMapper ministryWebMapper) {
+    public MinistryController(CreateMinistryUseCase createMinistryUseCase, DeleteMinistryUseCase deleteMinistryUseCase, GetAllMinistriesUseCase getAllMinistriesUseCase, GetAllByUserIdUseCase getAllByUserIdUseCase, MinistryWebMapper ministryWebMapper) {
         this.createMinistryUseCase = createMinistryUseCase;
         this.deleteMinistryUseCase = deleteMinistryUseCase;
         this.getAllMinistriesUseCase = getAllMinistriesUseCase;
+        this.getAllByUserIdUseCase = getAllByUserIdUseCase;
         this.ministryWebMapper = ministryWebMapper;
     }
 
@@ -64,11 +68,24 @@ public class MinistryController implements MinistryApi {
     @GetMapping
     @Override
     public ResponseEntity<Page<MinistryViewResponse>> listAll(
-            @RequestParam int page,
-            @RequestParam int size)
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size)
     {
         Page<Ministry> domainPage = getAllMinistriesUseCase.execute(page, size);
 
+        Page<MinistryViewResponse> response = domainPage.map(ministryWebMapper::toViewResponse);
+
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("my-ministries")
+    public ResponseEntity<Page<MinistryViewResponse>> listByUserId(
+            @AuthenticationPrincipal Jwt jwt,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size)
+    {
+        UUID userId = UUID.fromString(jwt.getSubject());
+        Page<Ministry> domainPage = getAllByUserIdUseCase.execute(userId, page, size);
         Page<MinistryViewResponse> response = domainPage.map(ministryWebMapper::toViewResponse);
 
         return ResponseEntity.ok(response);
