@@ -5,13 +5,11 @@ import br.com.maranatha.adapter.in.web.user.dto.CreateUserResponse;
 import br.com.maranatha.adapter.in.web.user.dto.UploadPhotoResponse;
 import br.com.maranatha.adapter.in.web.user.dto.UserSummaryResponse;
 import br.com.maranatha.application.exception.InvalidImageException;
-import br.com.maranatha.application.port.in.user.CreateUserCommand;
-import br.com.maranatha.application.port.in.user.CreateUserUseCase;
-import br.com.maranatha.application.port.in.user.GetUserSummaryUseCase;
-import br.com.maranatha.application.port.in.user.UploadUserPhotoUseCase;
+import br.com.maranatha.application.port.in.user.*;
 import br.com.maranatha.domain.model.User;
 import br.com.maranatha.infrastructure.configuration.properties.StorageProperties;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -35,6 +33,7 @@ public class UserController implements UserApi{
     private final CreateUserUseCase createUserUseCase;
     private final GetUserSummaryUseCase getUserSummaryUseCase;
     private final UploadUserPhotoUseCase uploadUserPhotoUseCase;
+    private final SearchUsersUseCase searchUsersUseCase;
     private final StorageProperties storageProperties;
     private final UserWebMapper userWebMapper;
 
@@ -43,10 +42,11 @@ public class UserController implements UserApi{
     // maximum file size allowed for user profile pictures (5MB)
     private static final long MAX_FILE_SIZE = 5L * 1024L * 1024L; // 5MB in bytes
 
-    public UserController(CreateUserUseCase createUserUseCase, GetUserSummaryUseCase getUserSummaryUseCase, UploadUserPhotoUseCase uploadUserPhotoUseCase, StorageProperties storageProperties, UserWebMapper userWebMapper) {
+    public UserController(CreateUserUseCase createUserUseCase, GetUserSummaryUseCase getUserSummaryUseCase, UploadUserPhotoUseCase uploadUserPhotoUseCase, SearchUsersUseCase searchUsersUseCase, StorageProperties storageProperties, UserWebMapper userWebMapper) {
         this.createUserUseCase = createUserUseCase;
         this.getUserSummaryUseCase = getUserSummaryUseCase;
         this.uploadUserPhotoUseCase = uploadUserPhotoUseCase;
+        this.searchUsersUseCase = searchUsersUseCase;
         this.storageProperties = storageProperties;
         this.userWebMapper = userWebMapper;
     }
@@ -110,5 +110,18 @@ public class UserController implements UserApi{
         }
 
         return ResponseEntity.ok(new UploadPhotoResponse(baseUrl + "/" + objectKey));
+    }
+
+    @GetMapping("/search")
+    @PreAuthorize("hasAuthority('SCOPE_ADMIN')")
+    @Override
+    public ResponseEntity<Page<UserSummaryResponse>> searchUsers(
+            @RequestParam(required = false) String query,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size)
+    {
+        SearchUsersQuery searchQuery = new SearchUsersQuery(query, page, size);
+        Page<User> users = searchUsersUseCase.execute(searchQuery);
+        return ResponseEntity.ok(users.map(userWebMapper::toSummaryResponse));
     }
 }

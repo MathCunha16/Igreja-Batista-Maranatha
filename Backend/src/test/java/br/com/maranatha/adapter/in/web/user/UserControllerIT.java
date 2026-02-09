@@ -272,18 +272,101 @@ class UserControllerIT extends BaseIntegrationTest {
 
     }
 
-    // Helper Method
-    private User createAndSaveUser(String name, String email) {
+    @Test
+    @DisplayName("Should return a paginated list of users when searching by name (Admin Only)")
+    void shouldSearchUsersByNameSuccessfully() throws Exception {
+        // ARRANGE
+        String uniquePrefix = "SearchTarget";
+
+        createAndSaveUser(uniquePrefix + " Admin", "target.admin@maranatha.com", UserRole.ADMIN);
+        createAndSaveUser("Lucas Member", "lucas.target@email.com", UserRole.MEMBER);
+        createAndSaveUser(uniquePrefix + " User", "target.user@email.com", UserRole.MEMBER);
+
+        // ACT
+        mockMvc.perform(get("/api/v1/users/search")
+                        .param("query", uniquePrefix)
+                        .param("page", "0")
+                        .param("size", "10")
+                        .with(jwt().jwt(builder -> builder.claim("scope", "ADMIN"))))
+
+                // ASSERT
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content").isArray())
+                .andExpect(jsonPath("$.content.length()").value(2))
+                .andExpect(jsonPath("$.content[0].fullName", containsString(uniquePrefix)))
+                .andExpect(jsonPath("$.content[1].fullName", containsString(uniquePrefix)))
+                .andExpect(jsonPath("$.page.totalElements").value(2));
+    }
+
+    @Test
+    @DisplayName("Should return all users when search query is empty (Admin Only)")
+    void shouldReturnAllUsersWhenQueryIsEmpty() throws Exception {
+        // ARRANGE
+        createAndSaveUser("User One", "one@email.com", UserRole.MEMBER);
+        createAndSaveUser("User Two", "two@email.com", UserRole.MEMBER);
+
+        // ACT
+        mockMvc.perform(get("/api/v1/users/search")
+                        // Sem query param
+                        .with(jwt().jwt(builder -> builder.claim("scope", "ADMIN"))))
+
+                // ASSERT
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.page.totalElements").value(org.hamcrest.Matchers.greaterThanOrEqualTo(2)));
+    }
+
+    @Test
+    @DisplayName("Should return empty page when no user matches the search query")
+    void shouldReturnEmptyPageWhenNoMatch() throws Exception {
+        // ACT & ASSERT
+        mockMvc.perform(get("/api/v1/users/search")
+                        .param("query", "XyzNonExistentUniqueName123")
+                        .with(jwt().jwt(builder -> builder.claim("scope", "ADMIN"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content").isEmpty())
+                .andExpect(jsonPath("$.page.totalElements").value(0));
+    }
+
+    @Test
+    @DisplayName("Should return 403 Forbidden when non-admin user tries to search")
+    void shouldReturnForbiddenWhenNonAdminSearches() throws Exception {
+        // ARRANGE
+        User member = createAndSaveUser("Member User", "member.search@email.com", UserRole.MEMBER);
+
+        // ACT & ASSERT
+        mockMvc.perform(get("/api/v1/users/search")
+                        .param("query", "Matheus")
+                        .with(jwt().jwt(builder -> builder.subject(member.getId().toString())
+                                .claim("scope", "MEMBER"))))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @DisplayName("Should return 401 Unauthorized when searching without token")
+    void shouldReturnUnauthorizedWhenSearchingWithoutToken() throws Exception {
+        // ACT & ASSERT
+        mockMvc.perform(get("/api/v1/users/search")
+                        .param("query", "Matheus")
+                        .contentType(MediaType.APPLICATION_JSON)) // No JWT provided
+                .andExpect(status().isUnauthorized());
+    }
+
+    // Helper Methods
+
+    private User createAndSaveUser(String name, String email, UserRole role) {
         User user = new User();
         user.setId(UUID.randomUUID());
         user.setFullName(name);
         user.setEmail(email);
         user.setHashedPassword(passwordEncoderPort.encode("Password123"));
-        user.setRole(UserRole.MEMBER);
+        user.setRole(role);
         user.setCreatedAt(LocalDateTime.now());
         user.setProfileImageKey("defaults/user-avatar.png");
-
         return userRepositoryPort.save(user);
+    }
+
+    private User createAndSaveUser(String name, String email) {
+        return createAndSaveUser(name, email, UserRole.MEMBER);
     }
 
 }
