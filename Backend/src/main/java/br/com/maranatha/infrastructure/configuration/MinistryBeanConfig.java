@@ -1,7 +1,9 @@
 package br.com.maranatha.infrastructure.configuration;
 
 import br.com.maranatha.application.impl.ministry.CreateMinistryImpl;
+import br.com.maranatha.application.impl.ministry.DeleteMinistryImpl;
 import br.com.maranatha.application.port.in.ministry.CreateMinistryUseCase;
+import br.com.maranatha.application.port.in.ministry.DeleteMinistryUseCase;
 import br.com.maranatha.application.port.out.persistence.MinistryRepositoryPort;
 import br.com.maranatha.application.port.out.persistence.UserRepositoryPort;
 import br.com.maranatha.application.port.out.storage.FileStoragePort;
@@ -24,5 +26,12 @@ public class MinistryBeanConfig {
                 fileStoragePort,
                 fileStorageUtil
         );
+    }
+
+    @Bean
+    public DeleteMinistryUseCase deleteMinistryUseCase(
+            MinistryRepositoryPort ministryRepositoryPort,
+            FileStoragePort fileStoragePort) {
+        return new DeleteMinistryImpl(ministryRepositoryPort, fileStoragePort);
     }
 }

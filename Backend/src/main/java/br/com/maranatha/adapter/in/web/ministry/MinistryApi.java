@@ -10,10 +10,12 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.util.UUID;
 
 @Tag(name = "Ministry Management", description = "Endpoints for Ministry management.")
 @SuppressWarnings("unused")
@@ -49,5 +51,22 @@ public interface MinistryApi {
             )
             @RequestPart("file") MultipartFile file
     ) throws IOException;
+
+    @Operation(
+            summary = "Delete a ministry (Admin only)",
+            description = "Deletes an existing ministry and removes its associated image from storage. " +
+                    "**Restricted to Administrators.**"
+    )
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "204", description = "Ministry deleted successfully"),
+            @ApiResponse(responseCode = "401", description = "Unauthorized (Invalid token)", content = @Content),
+            @ApiResponse(responseCode = "403", description = "Forbidden (User is not an Admin)", content = @Content),
+            @ApiResponse(responseCode = "404", description = "Ministry not found", content = @Content),
+            @ApiResponse(responseCode = "500", description = "Internal server error", content = @Content)
+    })
+    ResponseEntity<Void> delete(
+            @Parameter(description = "Ministry ID", required = true)
+            @PathVariable UUID ministryId
+    );
 
 }
