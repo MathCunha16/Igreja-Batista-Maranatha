@@ -14,9 +14,11 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.data.domain.Page;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.util.UriComponentsBuilder;
 
@@ -66,4 +68,28 @@ public interface UserApi {
             @Parameter(description = "UUID of the user") UUID userId,
             @Parameter(description = "Image file (JPEG/PNG)", content = @Content(mediaType = MediaType.MULTIPART_FORM_DATA_VALUE)) MultipartFile file
     ) throws IOException;
+
+    @Operation(
+            summary = "Search users (Admin only)",
+            description = "Search for users by name or email using a partial match (case-insensitive). " +
+                    "Returns a paginated list of user summaries. " +
+                    "**Restricted to Administrators.**"
+    )
+    @SecurityRequirement(name = "bearer-jwt")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Page retrieved successfully"),
+            @ApiResponse(responseCode = "401", description = "Unauthorized (Invalid token)", content = @Content),
+            @ApiResponse(responseCode = "403", description = "Forbidden (User is not an Admin)", content = @Content),
+            @ApiResponse(responseCode = "500", description = "Internal server error", content = @Content)
+    })
+    ResponseEntity<Page<UserSummaryResponse>> searchUsers(
+            @Parameter(description = "Search term (Name or Email)", example = "Matheus")
+            @RequestParam(required = false) String query,
+
+            @Parameter(description = "Page number (0..N)", example = "0")
+            @RequestParam(defaultValue = "0") int page,
+
+            @Parameter(description = "Items per page", example = "10")
+            @RequestParam(defaultValue = "10") int size
+    );
 }

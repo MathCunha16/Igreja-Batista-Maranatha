@@ -2,9 +2,11 @@ package br.com.maranatha.infrastructure.configuration;
 
 import br.com.maranatha.application.impl.user.CreateUserImpl;
 import br.com.maranatha.application.impl.user.GetUserSummaryImpl;
+import br.com.maranatha.application.impl.user.SearchUsersImpl;
 import br.com.maranatha.application.impl.user.UploadUserPhotoImpl;
 import br.com.maranatha.application.port.in.user.CreateUserUseCase;
 import br.com.maranatha.application.port.in.user.GetUserSummaryUseCase;
+import br.com.maranatha.application.port.in.user.SearchUsersUseCase;
 import br.com.maranatha.application.port.in.user.UploadUserPhotoUseCase;
 import br.com.maranatha.application.port.out.security.PasswordEncoderPort;
 import br.com.maranatha.application.port.out.persistence.UserRepositoryPort;
@@ -41,5 +43,10 @@ public class UserBeanConfig {
                                                          FileStorageUtil fileStorageUtil) {
 
         return new UploadUserPhotoImpl(userRepositoryPort, fileStoragePort, fileStorageUtil);
+    }
+
+    @Bean
+    public SearchUsersUseCase searchUsersUseCase(UserRepositoryPort userRepositoryPort) {
+        return new SearchUsersImpl(userRepositoryPort);
     }
 }

@@ -1,8 +1,8 @@
 package br.com.maranatha.application.port.out.persistence;
 
 import br.com.maranatha.domain.model.User;
+import org.springframework.data.domain.Page;
 
-import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -22,6 +22,5 @@ public interface UserRepositoryPort {
 
     Optional<User> findByAsaasCustomerId(String asaasCustomerId);
 
-    // TODO: add pagination in the future
-    List<User> findAll(String fullName);
+    Page<User> search(String query, int page, int size);
 }
