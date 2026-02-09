@@ -2,6 +2,7 @@ package br.com.maranatha.adapter.in.web.ministry;
 
 import br.com.maranatha.adapter.in.web.ministry.dto.CreateMinistryRequest;
 import br.com.maranatha.adapter.in.web.ministry.dto.MinistryViewResponse;
+import br.com.maranatha.adapter.in.web.ministry.dto.UpdateMinistryRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -14,6 +15,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
@@ -111,5 +113,41 @@ public interface MinistryApi {
             @Parameter(description = "Items per page", example = "10")
             @RequestParam(defaultValue = "10") int size
     );
+
+    @Operation(
+            summary = "Update a ministry (Admin only)",
+            description = "Updates an existing ministry. This is a partial update (PATCH). " +
+                    "You can update the name, description, leader, or image. " +
+                    "All fields in the JSON 'request' are optional. The 'file' is also optional. " +
+                    "**Restricted to Administrators.**"
+    )
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Ministry updated successfully"),
+            @ApiResponse(responseCode = "400", description = "Invalid input (e.g. invalid file type)", content = @Content),
+            @ApiResponse(responseCode = "401", description = "Unauthorized (Invalid token)", content = @Content),
+            @ApiResponse(responseCode = "403", description = "Forbidden (User is not an Admin)", content = @Content),
+            @ApiResponse(responseCode = "404", description = "Ministry or Leader not found", content = @Content),
+            @ApiResponse(responseCode = "409", description = "New ministry name already exists", content = @Content),
+            @ApiResponse(responseCode = "500", description = "Internal server error", content = @Content)
+    })
+    @PatchMapping(value = "/{ministryId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    ResponseEntity<MinistryViewResponse> update(
+            @Parameter(description = "Ministry ID", required = true)
+            @PathVariable UUID ministryId,
+
+            @Parameter(
+                    description = "Update data (JSON). Send only fields you want to change.",
+                    required = true,
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE)
+            )
+            @RequestPart("request") @Valid UpdateMinistryRequest request,
+
+            @Parameter(
+                    description = "New Image file (Optional). If provided, replaces the current image.",
+                    required = false,
+                    content = @Content(mediaType = MediaType.APPLICATION_OCTET_STREAM_VALUE)
+            )
+            @RequestPart(value = "file", required = false) MultipartFile file
+    ) throws IOException;
 
 }

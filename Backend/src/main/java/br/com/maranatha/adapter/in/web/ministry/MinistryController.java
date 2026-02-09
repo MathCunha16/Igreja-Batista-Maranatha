@@ -2,6 +2,7 @@ package br.com.maranatha.adapter.in.web.ministry;
 
 import br.com.maranatha.adapter.in.web.ministry.dto.CreateMinistryRequest;
 import br.com.maranatha.adapter.in.web.ministry.dto.MinistryViewResponse;
+import br.com.maranatha.adapter.in.web.ministry.dto.UpdateMinistryRequest;
 import br.com.maranatha.application.port.in.ministry.*;
 import br.com.maranatha.domain.model.Ministry;
 import jakarta.validation.Valid;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.util.UUID;
 
 @RestController
@@ -26,13 +28,15 @@ public class MinistryController implements MinistryApi {
     private final DeleteMinistryUseCase deleteMinistryUseCase;
     private final GetAllMinistriesUseCase getAllMinistriesUseCase;
     private final GetAllByUserIdUseCase getAllByUserIdUseCase;
+    private final UpdateMinistryUseCase updateMinistryUseCase;
     private final MinistryWebMapper ministryWebMapper;
 
-    public MinistryController(CreateMinistryUseCase createMinistryUseCase, DeleteMinistryUseCase deleteMinistryUseCase, GetAllMinistriesUseCase getAllMinistriesUseCase, GetAllByUserIdUseCase getAllByUserIdUseCase, MinistryWebMapper ministryWebMapper) {
+    public MinistryController(CreateMinistryUseCase createMinistryUseCase, DeleteMinistryUseCase deleteMinistryUseCase, GetAllMinistriesUseCase getAllMinistriesUseCase, GetAllByUserIdUseCase getAllByUserIdUseCase, UpdateMinistryUseCase updateMinistryUseCase, MinistryWebMapper ministryWebMapper) {
         this.createMinistryUseCase = createMinistryUseCase;
         this.deleteMinistryUseCase = deleteMinistryUseCase;
         this.getAllMinistriesUseCase = getAllMinistriesUseCase;
         this.getAllByUserIdUseCase = getAllByUserIdUseCase;
+        this.updateMinistryUseCase = updateMinistryUseCase;
         this.ministryWebMapper = ministryWebMapper;
     }
 
@@ -90,4 +94,39 @@ public class MinistryController implements MinistryApi {
 
         return ResponseEntity.ok(response);
     }
+
+    @PatchMapping("/{ministryId}")
+    @PreAuthorize("hasAuthority('SCOPE_ADMIN')")
+    @Override
+    public ResponseEntity<MinistryViewResponse> update(
+            @PathVariable UUID ministryId,
+            @RequestPart("request") @Valid UpdateMinistryRequest request,
+            @RequestPart(value = "file", required = false) MultipartFile file
+    )   throws IOException
+    {
+        InputStream photoStream = null;
+        String contentType = null;
+        String fileName = null;
+
+        if (file != null && !file.isEmpty()) {
+            photoStream = file.getInputStream();
+            contentType = file.getContentType();
+            fileName = file.getOriginalFilename();
+        }
+
+        UpdateMinistryCommand command = new UpdateMinistryCommand(
+                ministryId,
+                request.name(),
+                request.description(),
+                request.leaderId(),
+                photoStream,
+                contentType,
+                fileName
+        );
+
+        Ministry ministry = updateMinistryUseCase.execute(command);
+        MinistryViewResponse response = ministryWebMapper.toViewResponse(ministry);
+        return ResponseEntity.ok(response);
+    }
+
 }
