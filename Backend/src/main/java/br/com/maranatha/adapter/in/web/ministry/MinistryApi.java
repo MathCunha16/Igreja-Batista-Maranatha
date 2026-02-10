@@ -1,9 +1,6 @@
 package br.com.maranatha.adapter.in.web.ministry;
 
-import br.com.maranatha.adapter.in.web.ministry.dto.AddMembersRequest;
-import br.com.maranatha.adapter.in.web.ministry.dto.CreateMinistryRequest;
-import br.com.maranatha.adapter.in.web.ministry.dto.MinistryViewResponse;
-import br.com.maranatha.adapter.in.web.ministry.dto.UpdateMinistryRequest;
+import br.com.maranatha.adapter.in.web.ministry.dto.*;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -149,7 +146,7 @@ public interface MinistryApi {
     ) throws IOException;
 
     @Operation(
-            summary = "Add members to a ministry",
+            summary = "Add members to a ministry (Admin & Ministry Leader only)",
             description = "Adds a batch of users to a ministry with specific roles. " +
                     "**Restricted to Administrators or the Ministry Leader.**"
     )
@@ -171,4 +168,26 @@ public interface MinistryApi {
             @RequestBody @Valid AddMembersRequest request
     );
 
+
+    @Operation(
+            summary = "Remove members from a ministry (Admin & Ministry Leader only)",
+            description = "Removes a batch of users from a ministry based on their IDs. " +
+                    "**Restricted to Administrators or the Ministry Leader.**"
+    )
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "204", description = "Members removed successfully"),
+            @ApiResponse(responseCode = "400", description = "Invalid input (e.g. empty list)", content = @Content),
+            @ApiResponse(responseCode = "401", description = "Unauthorized (Invalid token)", content = @Content),
+            @ApiResponse(responseCode = "403", description = "Forbidden (User is not an Admin or the Ministry Leader)", content = @Content),
+            @ApiResponse(responseCode = "404", description = "Ministry not found", content = @Content),
+            @ApiResponse(responseCode = "500", description = "Internal server error", content = @Content)
+    })
+    @DeleteMapping(value = "/{ministryId}/members", consumes = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<Void> removeMembers(
+            @Parameter(description = "Ministry ID", required = true)
+            @PathVariable UUID ministryId,
+
+            @Parameter(description = "List of member IDs to remove", required = true)
+            @RequestBody @Valid RemoveMembersRequest request
+    );
 }

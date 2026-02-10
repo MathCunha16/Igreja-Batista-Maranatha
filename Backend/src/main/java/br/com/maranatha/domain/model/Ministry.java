@@ -91,6 +91,13 @@ public class Ministry extends BaseEntity {
         this.members.add(member);
     }
 
+    public void removeMembers(List<UUID> userIdsToRemove) {
+        if (this.members == null || this.members.isEmpty()) {
+            return;
+        }
+        this.members.removeIf(member -> userIdsToRemove.contains(member.getUserId()));
+    }
+
     @Override
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;

@@ -71,4 +71,9 @@ public class MinistryBeanConfig {
                 ministryRepositoryPort,
                 userRepositoryPort);
     }
+
+    @Bean
+    public RemoveMembersUseCase removeMembersUseCase(MinistryRepositoryPort ministryRepositoryPort) {
+        return new RemoveMembersImpl(ministryRepositoryPort);
+    }
 }

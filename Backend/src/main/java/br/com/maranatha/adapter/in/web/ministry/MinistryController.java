@@ -1,9 +1,6 @@
 package br.com.maranatha.adapter.in.web.ministry;
 
-import br.com.maranatha.adapter.in.web.ministry.dto.AddMembersRequest;
-import br.com.maranatha.adapter.in.web.ministry.dto.CreateMinistryRequest;
-import br.com.maranatha.adapter.in.web.ministry.dto.MinistryViewResponse;
-import br.com.maranatha.adapter.in.web.ministry.dto.UpdateMinistryRequest;
+import br.com.maranatha.adapter.in.web.ministry.dto.*;
 import br.com.maranatha.application.port.in.ministry.*;
 import br.com.maranatha.domain.model.Ministry;
 import jakarta.validation.Valid;
@@ -32,15 +29,17 @@ public class MinistryController implements MinistryApi {
     private final GetAllByUserIdUseCase getAllByUserIdUseCase;
     private final UpdateMinistryUseCase updateMinistryUseCase;
     private final AddMemberToMinistryUseCase addMemberToMinistryUseCase;
+    private final RemoveMembersUseCase removeMembersUseCase;
     private final MinistryWebMapper ministryWebMapper;
 
-    public MinistryController(CreateMinistryUseCase createMinistryUseCase, DeleteMinistryUseCase deleteMinistryUseCase, GetAllMinistriesUseCase getAllMinistriesUseCase, GetAllByUserIdUseCase getAllByUserIdUseCase, UpdateMinistryUseCase updateMinistryUseCase, AddMemberToMinistryUseCase addMemberToMinistryUseCase, MinistryWebMapper ministryWebMapper) {
+    public MinistryController(CreateMinistryUseCase createMinistryUseCase, DeleteMinistryUseCase deleteMinistryUseCase, GetAllMinistriesUseCase getAllMinistriesUseCase, GetAllByUserIdUseCase getAllByUserIdUseCase, UpdateMinistryUseCase updateMinistryUseCase, AddMemberToMinistryUseCase addMemberToMinistryUseCase, RemoveMembersUseCase removeMembersUseCase, MinistryWebMapper ministryWebMapper) {
         this.createMinistryUseCase = createMinistryUseCase;
         this.deleteMinistryUseCase = deleteMinistryUseCase;
         this.getAllMinistriesUseCase = getAllMinistriesUseCase;
         this.getAllByUserIdUseCase = getAllByUserIdUseCase;
         this.updateMinistryUseCase = updateMinistryUseCase;
         this.addMemberToMinistryUseCase = addMemberToMinistryUseCase;
+        this.removeMembersUseCase = removeMembersUseCase;
         this.ministryWebMapper = ministryWebMapper;
     }
 
@@ -148,6 +147,22 @@ public class MinistryController implements MinistryApi {
         );
 
         addMemberToMinistryUseCase.execute(command);
+
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/{ministryId}/members")
+    @PreAuthorize("hasAuthority('SCOPE_ADMIN') or @ministrySecurity.isLeader(#ministryId, authentication)")
+    public ResponseEntity<Void> removeMembers(
+            @PathVariable UUID ministryId,
+            @RequestBody @Valid RemoveMembersRequest request
+            ){
+        RemoveMembersCommand command = new RemoveMembersCommand(
+                ministryId,
+                request.membersIds()
+        );
+
+        removeMembersUseCase.execute(command);
 
         return ResponseEntity.noContent().build();
     }
