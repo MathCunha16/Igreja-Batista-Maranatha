@@ -7,6 +7,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -34,6 +35,11 @@ public class UserPersistenceAdapter implements UserRepositoryPort {
     }
 
     @Override
+    public List<User> findAllById(List<UUID> ids) {
+        return springDataUserRepository.findAllById(ids).stream().map(userMapper::toDomain).toList();
+    }
+
+    @Override
     public Optional<User> findByEmail(String email) {
         return springDataUserRepository.findByEmail(email).map(userMapper::toDomain);
     }
@@ -41,6 +47,11 @@ public class UserPersistenceAdapter implements UserRepositoryPort {
     @Override
     public boolean existsByEmail(String email) {
         return springDataUserRepository.existsByEmail(email);
+    }
+
+    @Override
+    public boolean existsById(UUID id) {
+        return springDataUserRepository.existsById(id);
     }
 
     @Override

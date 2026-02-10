@@ -7,7 +7,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration
-public class PrayerRequestConfig {
+public class PrayerRequestBeanConfig {
 
     @Bean
     public CreatePrayerRequestUseCase createPrayerRequestUseCase

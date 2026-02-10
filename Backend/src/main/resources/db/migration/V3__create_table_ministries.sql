@@ -3,7 +3,7 @@ CREATE TABLE IF NOT EXISTS "ministries" (
     "name" VARCHAR(100) NOT NULL UNIQUE,
     "description" TEXT,
     "leader_id" UUID,
-    "image_url" TEXT,
+    "image_key" TEXT,
     "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY("id")
