@@ -136,13 +136,13 @@ class CreateMinistryImplTest {
 
         when(fileStorageUtil.isAllowedImage(any(), any())).thenReturn(true);
         when(ministryRepositoryPort.existsByName(any())).thenReturn(false);
-        when(fileStorageUtil.generateUniqueFileKey(any(), any(), any())).thenReturn("key");
-
         when(userRepositoryPort.findById(command.leaderId())).thenReturn(Optional.empty());
 
         // ACT & ASSERT
         assertThrows(ResourceNotFoundException.class, () -> useCase.execute(command));
 
+        // Verify Fail Fast
+        verify(fileStoragePort, never()).upload(any(), any(), any());
         verify(ministryRepositoryPort, never()).save(any());
     }
 

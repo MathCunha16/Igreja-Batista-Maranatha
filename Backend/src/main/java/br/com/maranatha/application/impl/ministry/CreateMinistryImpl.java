@@ -46,6 +46,9 @@ public class CreateMinistryImpl implements CreateMinistryUseCase {
             throw new ResourceAlreadyExistsException("Ministry", "name", command.name());
         }
 
+        User ministryLeader = userRepositoryPort.findById(command.leaderId())
+                .orElseThrow(() -> new ResourceNotFoundException("User", command.leaderId()));
+
         String fileKey = fileStorageUtil.generateUniqueFileKey(
                 "ministries",
                 command.fileName(),
@@ -53,9 +56,6 @@ public class CreateMinistryImpl implements CreateMinistryUseCase {
         );
 
         fileStoragePort.upload(fileKey, command.photoInputStream(), command.contentType());
-
-        User ministryLeader = userRepositoryPort.findById(command.leaderId())
-                .orElseThrow(() -> new ResourceNotFoundException("User", command.leaderId()));
 
         Ministry ministry = new Ministry();
         ministry.setId(UUID.randomUUID());
@@ -82,6 +82,5 @@ public class CreateMinistryImpl implements CreateMinistryUseCase {
             fileStorageUtil.deleteSilently(fileStoragePort, fileKey);
             throw dbException;
         }
-
     }
 }

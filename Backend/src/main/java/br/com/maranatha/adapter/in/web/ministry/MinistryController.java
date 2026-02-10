@@ -194,6 +194,7 @@ public class MinistryController implements MinistryApi {
     }
 
     @PatchMapping("/{ministryId}/members/{memberId}")
+    @PreAuthorize("hasAuthority('SCOPE_ADMIN')")
     @Override
     public ResponseEntity<Void> updateMemberRole(
             @PathVariable UUID ministryId,

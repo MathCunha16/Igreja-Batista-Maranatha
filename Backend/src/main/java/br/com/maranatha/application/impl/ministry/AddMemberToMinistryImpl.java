@@ -44,7 +44,7 @@ public class AddMemberToMinistryImpl implements AddMemberToMinistryUseCase {
                 .toList();
 
         if (!duplicates.isEmpty()) {
-            throw new IllegalArgumentException("Duplicate userIds in request: " + duplicates);
+            throw new ResourceAlreadyExistsException("User", "userIds", duplicates);
         }
 
         List<User> foundUsers = userRepositoryPort.findAllById(userIds.stream().toList());

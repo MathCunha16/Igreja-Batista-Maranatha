@@ -110,7 +110,7 @@ class AddMemberToMinistryImplTest {
     }
 
     @Test
-    @DisplayName("Should throw IllegalArgumentException when request contains duplicate User IDs")
+    @DisplayName("Should throw ResourceAlreadyExistsException when request contains duplicate User IDs")
     void shouldThrowWhenRequestHasDuplicateUserIds() {
         // Arrange
         UUID ministryId = UUID.randomUUID();
@@ -128,8 +128,7 @@ class AddMemberToMinistryImplTest {
 
         // Act & Assert
         assertThatThrownBy(() -> useCase.execute(command))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("Duplicate userIds");
+                .isInstanceOf(ResourceAlreadyExistsException.class);
 
         verify(userRepositoryPort, never()).findAllById(any());
         verify(ministryRepositoryPort, never()).save(any());
