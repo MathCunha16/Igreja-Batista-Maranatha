@@ -32,7 +32,7 @@ public class MinistryPersistenceAdapter implements MinistryRepositoryPort {
 
     @Override
     public Optional<Ministry> findById(UUID id) {
-        return springDataMinistryRepository.findById(id).map(mapper::toDomain);
+        return springDataMinistryRepository.findByIdWithMembers(id).map(mapper::toDomain);
     }
 
     @Override

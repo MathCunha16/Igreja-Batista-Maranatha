@@ -1,7 +1,10 @@
 package br.com.maranatha.infrastructure;
 
+import org.junit.jupiter.api.BeforeEach;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -50,5 +53,28 @@ public abstract class BaseIntegrationTest {
         registry.add("minio.access-key", minio::getUserName);
         registry.add("minio.secret-key", minio::getPassword);
         registry.add("minio.bucket-name", () -> "maranatha-storage");
+    }
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+
+    @SuppressWarnings("SqlWithoutWhere")
+    @BeforeEach
+    void cleanDatabase() {
+        jdbcTemplate.execute("DELETE FROM payments");
+        jdbcTemplate.execute("DELETE FROM registrations");
+        jdbcTemplate.execute("DELETE FROM photos");
+        jdbcTemplate.execute("DELETE FROM albums");
+        jdbcTemplate.execute("DELETE FROM culto_setlists");
+        jdbcTemplate.execute("DELETE FROM prayer_requests");
+        jdbcTemplate.execute("DELETE FROM refresh_tokens");
+        jdbcTemplate.execute("DELETE FROM notices");
+        jdbcTemplate.execute("DELETE FROM event_tickets");
+        jdbcTemplate.execute("DELETE FROM events");
+        jdbcTemplate.execute("DELETE FROM songs");
+        jdbcTemplate.execute("DELETE FROM cultos");
+        jdbcTemplate.execute("DELETE FROM ministry_members");
+        jdbcTemplate.execute("DELETE FROM ministries");
+        jdbcTemplate.execute("DELETE FROM users");
     }
 }

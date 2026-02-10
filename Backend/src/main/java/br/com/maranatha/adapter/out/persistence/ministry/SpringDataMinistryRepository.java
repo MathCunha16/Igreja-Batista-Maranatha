@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.Optional;
 import java.util.UUID;
 
 public interface SpringDataMinistryRepository extends JpaRepository <MinistryEntity, UUID> {
@@ -22,6 +23,11 @@ public interface SpringDataMinistryRepository extends JpaRepository <MinistryEnt
     @EntityGraph(attributePaths = "members")
     @Override
     Page<MinistryEntity> findAll(@NonNull Pageable pageable);
+
+    @NonNull
+    @EntityGraph(attributePaths = "members")
+    @Query("SELECT m FROM MinistryEntity m WHERE m.id = :id")
+    Optional<MinistryEntity> findByIdWithMembers(@Param("id") UUID id);
 
     @NonNull
     @Query("""
