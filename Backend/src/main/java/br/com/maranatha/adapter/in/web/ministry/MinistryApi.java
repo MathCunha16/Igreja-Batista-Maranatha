@@ -1,5 +1,6 @@
 package br.com.maranatha.adapter.in.web.ministry;
 
+import br.com.maranatha.adapter.in.web.ministry.dto.AddMembersRequest;
 import br.com.maranatha.adapter.in.web.ministry.dto.CreateMinistryRequest;
 import br.com.maranatha.adapter.in.web.ministry.dto.MinistryViewResponse;
 import br.com.maranatha.adapter.in.web.ministry.dto.UpdateMinistryRequest;
@@ -15,10 +16,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.web.bind.annotation.PatchMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RequestPart;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -149,5 +147,28 @@ public interface MinistryApi {
             )
             @RequestPart(value = "file", required = false) MultipartFile file
     ) throws IOException;
+
+    @Operation(
+            summary = "Add members to a ministry",
+            description = "Adds a batch of users to a ministry with specific roles. " +
+                    "**Restricted to Administrators or the Ministry Leader.**"
+    )
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "204", description = "Members added successfully"),
+            @ApiResponse(responseCode = "400", description = "Invalid input (e.g. empty list, null user, invalid role)", content = @Content),
+            @ApiResponse(responseCode = "401", description = "Unauthorized (Invalid token)", content = @Content),
+            @ApiResponse(responseCode = "403", description = "Forbidden (User is not an Admin or the Ministry Leader)", content = @Content),
+            @ApiResponse(responseCode = "404", description = "Ministry or User(s) not found", content = @Content),
+            @ApiResponse(responseCode = "409", description = "One or more users are already members of this ministry", content = @Content),
+            @ApiResponse(responseCode = "500", description = "Internal server error", content = @Content)
+    })
+    @PostMapping(value = "/{ministryId}/members", consumes = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<Void> addMembers(
+            @Parameter(description = "Ministry ID", required = true)
+            @PathVariable UUID ministryId,
+
+            @Parameter(description = "List of members to add", required = true)
+            @RequestBody @Valid AddMembersRequest request
+    );
 
 }

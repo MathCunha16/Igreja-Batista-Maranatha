@@ -77,6 +77,13 @@ public class Ministry extends BaseEntity {
         this.imageKey = imageKey;
     }
 
+    public boolean isMember(UUID userId) {
+        if (this.members == null) return false;
+
+        return this.members.stream()
+                .anyMatch(member -> member.getUserId().equals(userId));
+    }
+
     public void addMember(MinistryMember member) {
         if (this.members == null) {
             this.members = new ArrayList<>();

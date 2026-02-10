@@ -61,4 +61,14 @@ public class MinistryBeanConfig {
                         fileStorageUtil
                 );
     }
+
+    @Bean
+    public AddMemberToMinistryUseCase addMemberToMinistryUseCase(
+            MinistryRepositoryPort ministryRepositoryPort,
+            UserRepositoryPort userRepositoryPort
+    ) {
+        return new AddMemberToMinistryImpl(
+                ministryRepositoryPort,
+                userRepositoryPort);
+    }
 }

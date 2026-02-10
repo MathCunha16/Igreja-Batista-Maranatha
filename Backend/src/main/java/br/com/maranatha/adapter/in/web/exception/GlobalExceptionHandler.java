@@ -1,10 +1,12 @@
 package br.com.maranatha.adapter.in.web.exception;
 
 import br.com.maranatha.application.exception.*;
+import com.fasterxml.jackson.databind.exc.InvalidFormatException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authorization.AuthorizationDeniedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -45,6 +47,21 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(ForbiddenAccessException.class) // --> 403 Forbidden
     public ResponseEntity<ApiErrorResponse> handleForbiddenAccess(ForbiddenAccessException ex) {
         return buildResponse(HttpStatus.FORBIDDEN, ErrorCode.ACCESS_DENIED, ex.getMessage());
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ApiErrorResponse> handleJsonError(HttpMessageNotReadableException ex) {
+
+        String message = "Invalid JSON format or data type.";
+
+        if (ex.getCause() instanceof InvalidFormatException ifx) {
+            message = String.format("Invalid value '%s' for type '%s'. Allowed values are usually defined in the documentation.",
+                    ifx.getValue(),
+                    ifx.getTargetType().getSimpleName());
+        }
+
+        logger.warn("JSON Parse Error: {}", ex.getMessage());
+        return buildResponse(HttpStatus.BAD_REQUEST, ErrorCode.VALIDATION_ERROR, message);
     }
 
     @ExceptionHandler(BusinessRuleException.class) // --> 400 Bad Request

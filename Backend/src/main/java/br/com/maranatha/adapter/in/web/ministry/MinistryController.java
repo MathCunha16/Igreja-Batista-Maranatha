@@ -1,5 +1,6 @@
 package br.com.maranatha.adapter.in.web.ministry;
 
+import br.com.maranatha.adapter.in.web.ministry.dto.AddMembersRequest;
 import br.com.maranatha.adapter.in.web.ministry.dto.CreateMinistryRequest;
 import br.com.maranatha.adapter.in.web.ministry.dto.MinistryViewResponse;
 import br.com.maranatha.adapter.in.web.ministry.dto.UpdateMinistryRequest;
@@ -18,6 +19,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -29,14 +31,16 @@ public class MinistryController implements MinistryApi {
     private final GetAllMinistriesUseCase getAllMinistriesUseCase;
     private final GetAllByUserIdUseCase getAllByUserIdUseCase;
     private final UpdateMinistryUseCase updateMinistryUseCase;
+    private final AddMemberToMinistryUseCase addMemberToMinistryUseCase;
     private final MinistryWebMapper ministryWebMapper;
 
-    public MinistryController(CreateMinistryUseCase createMinistryUseCase, DeleteMinistryUseCase deleteMinistryUseCase, GetAllMinistriesUseCase getAllMinistriesUseCase, GetAllByUserIdUseCase getAllByUserIdUseCase, UpdateMinistryUseCase updateMinistryUseCase, MinistryWebMapper ministryWebMapper) {
+    public MinistryController(CreateMinistryUseCase createMinistryUseCase, DeleteMinistryUseCase deleteMinistryUseCase, GetAllMinistriesUseCase getAllMinistriesUseCase, GetAllByUserIdUseCase getAllByUserIdUseCase, UpdateMinistryUseCase updateMinistryUseCase, AddMemberToMinistryUseCase addMemberToMinistryUseCase, MinistryWebMapper ministryWebMapper) {
         this.createMinistryUseCase = createMinistryUseCase;
         this.deleteMinistryUseCase = deleteMinistryUseCase;
         this.getAllMinistriesUseCase = getAllMinistriesUseCase;
         this.getAllByUserIdUseCase = getAllByUserIdUseCase;
         this.updateMinistryUseCase = updateMinistryUseCase;
+        this.addMemberToMinistryUseCase = addMemberToMinistryUseCase;
         this.ministryWebMapper = ministryWebMapper;
     }
 
@@ -45,8 +49,7 @@ public class MinistryController implements MinistryApi {
     @Override
     public ResponseEntity<Void> create(
             @RequestPart("request") @Valid CreateMinistryRequest request,
-            @RequestPart("file") MultipartFile file) throws IOException
-    {
+            @RequestPart("file") MultipartFile file) throws IOException {
 
         CreateMinistryCommand command = new CreateMinistryCommand(
                 request.name(),
@@ -64,7 +67,7 @@ public class MinistryController implements MinistryApi {
     @DeleteMapping("{ministryId}")
     @PreAuthorize("hasAuthority('SCOPE_ADMIN')")
     @Override
-    public ResponseEntity<Void> delete(@PathVariable UUID ministryId){
+    public ResponseEntity<Void> delete(@PathVariable UUID ministryId) {
         deleteMinistryUseCase.execute(new DeleteMinistryCommand(ministryId));
         return ResponseEntity.noContent().build();
     }
@@ -73,8 +76,7 @@ public class MinistryController implements MinistryApi {
     @Override
     public ResponseEntity<Page<MinistryViewResponse>> listAll(
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size)
-    {
+            @RequestParam(defaultValue = "10") int size) {
         Page<Ministry> domainPage = getAllMinistriesUseCase.execute(page, size);
 
         Page<MinistryViewResponse> response = domainPage.map(ministryWebMapper::toViewResponse);
@@ -86,8 +88,7 @@ public class MinistryController implements MinistryApi {
     public ResponseEntity<Page<MinistryViewResponse>> listByUserId(
             @AuthenticationPrincipal Jwt jwt,
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "10") int size)
-    {
+            @RequestParam(defaultValue = "10") int size) {
         UUID userId = UUID.fromString(jwt.getSubject());
         Page<Ministry> domainPage = getAllByUserIdUseCase.execute(userId, page, size);
         Page<MinistryViewResponse> response = domainPage.map(ministryWebMapper::toViewResponse);
@@ -102,8 +103,7 @@ public class MinistryController implements MinistryApi {
             @PathVariable UUID ministryId,
             @RequestPart("request") @Valid UpdateMinistryRequest request,
             @RequestPart(value = "file", required = false) MultipartFile file
-    )   throws IOException
-    {
+    ) throws IOException {
         InputStream photoStream = null;
         String contentType = null;
         String fileName = null;
@@ -127,6 +127,29 @@ public class MinistryController implements MinistryApi {
         Ministry ministry = updateMinistryUseCase.execute(command);
         MinistryViewResponse response = ministryWebMapper.toViewResponse(ministry);
         return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/{ministryId}/members")
+    @PreAuthorize("hasAuthority('SCOPE_ADMIN') or @ministrySecurity.isLeader(#ministryId, authentication)")
+    public ResponseEntity<Void> addMembers(
+            @PathVariable UUID ministryId,
+            @RequestBody @Valid AddMembersRequest request
+    ) {
+        List<NewMinistryMemberInput> membersInput = request.members().stream()
+                .map(item -> new NewMinistryMemberInput(
+                        item.userId(),
+                        item.role()
+                ))
+                .toList();
+
+        AddMembersToMinistryCommand command = new AddMembersToMinistryCommand(
+                ministryId,
+                membersInput
+        );
+
+        addMemberToMinistryUseCase.execute(command);
+
+        return ResponseEntity.noContent().build();
     }
 
 }

@@ -3,6 +3,7 @@ package br.com.maranatha.application.port.out.persistence;
 import br.com.maranatha.domain.model.User;
 import org.springframework.data.domain.Page;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -11,6 +12,8 @@ public interface UserRepositoryPort {
     User save(User user);
 
     Optional<User> findById(UUID id);
+
+    List<User> findAllById(List<UUID> ids);
 
     Optional<User> findByEmail(String email);
 
