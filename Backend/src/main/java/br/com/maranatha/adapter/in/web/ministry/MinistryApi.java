@@ -1,6 +1,7 @@
 package br.com.maranatha.adapter.in.web.ministry;
 
 import br.com.maranatha.adapter.in.web.ministry.dto.*;
+import br.com.maranatha.application.port.in.ministry.MinistryMemberOutput;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -118,6 +119,28 @@ public interface MinistryApi {
     ResponseEntity<Page<MinistryViewResponse>> listByUserId(
             @Parameter(hidden = true)
             @AuthenticationPrincipal Jwt jwt,
+
+            @Parameter(description = "Page number (0..N)", example = "0")
+            @RequestParam(defaultValue = "0") int page,
+
+            @Parameter(description = "Items per page", example = "10")
+            @RequestParam(defaultValue = "10") int size
+    );
+
+    @Operation(
+            summary = "List ministry members (Paginated)",
+            description = "Returns a paginated list of members for a specific ministry. " +
+                    "Includes details like full name, profile image, role (LEADER/MEMBER), and join date."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Page of members retrieved successfully"),
+            @ApiResponse(responseCode = "404", description = "Ministry not found", content = @Content),
+            @ApiResponse(responseCode = "500", description = "Internal server error", content = @Content)
+    })
+    @GetMapping("/{ministryId}/members")
+    ResponseEntity<Page<MinistryMemberOutput>> listMembers(
+            @Parameter(description = "Ministry ID", required = true)
+            @PathVariable UUID ministryId,
 
             @Parameter(description = "Page number (0..N)", example = "0")
             @RequestParam(defaultValue = "0") int page,

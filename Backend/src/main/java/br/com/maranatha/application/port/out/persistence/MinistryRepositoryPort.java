@@ -1,5 +1,6 @@
 package br.com.maranatha.application.port.out.persistence;
 
+import br.com.maranatha.application.port.in.ministry.MinistryMemberOutput;
 import br.com.maranatha.domain.model.Ministry;
 import org.springframework.data.domain.Page;
 
@@ -16,7 +17,11 @@ public interface MinistryRepositoryPort {
 
     Page<Ministry> findByMemberUserId(UUID userId, int page, int size);
 
+    Page<MinistryMemberOutput> findMembersByMinistryId(UUID ministryId, int page, int size);
+
     void deleteById(UUID id);
 
     boolean existsByName(String name);
+
+    boolean existsById(UUID id);
 }

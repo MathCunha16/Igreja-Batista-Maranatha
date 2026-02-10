@@ -1,10 +1,12 @@
 package br.com.maranatha.adapter.out.persistence.ministry;
 
+import br.com.maranatha.application.port.in.ministry.MinistryMemberOutput;
 import br.com.maranatha.application.port.out.persistence.MinistryRepositoryPort;
 import br.com.maranatha.domain.model.Ministry;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
@@ -48,6 +50,12 @@ public class MinistryPersistenceAdapter implements MinistryRepositoryPort {
     }
 
     @Override
+    public Page<MinistryMemberOutput> findMembersByMinistryId(UUID ministryId, int page, int size) {
+        Pageable pageable = PageRequest.of(page, size, Sort.by("joinedAt").descending());
+        return springDataMinistryRepository.findMembersByMinistryId(ministryId, pageable);
+    }
+
+    @Override
     public void deleteById(UUID id) {
         springDataMinistryRepository.deleteById(id);
     }
@@ -55,5 +63,10 @@ public class MinistryPersistenceAdapter implements MinistryRepositoryPort {
     @Override
     public boolean existsByName(String name) {
         return springDataMinistryRepository.existsByName(name);
+    }
+
+    @Override
+    public boolean existsById(UUID id) {
+        return springDataMinistryRepository.existsById(id);
     }
 }

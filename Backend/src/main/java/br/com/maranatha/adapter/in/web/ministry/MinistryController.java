@@ -28,17 +28,19 @@ public class MinistryController implements MinistryApi {
     private final GetAllMinistriesUseCase getAllMinistriesUseCase;
     private final GetMinistryByIdUseCase getMinistryByIdUseCase;
     private final GetAllByUserIdUseCase getAllByUserIdUseCase;
+    private final GetAllMembersUseCase getAllMembersUseCase;
     private final UpdateMinistryUseCase updateMinistryUseCase;
     private final AddMemberToMinistryUseCase addMemberToMinistryUseCase;
     private final RemoveMembersUseCase removeMembersUseCase;
     private final MinistryWebMapper ministryWebMapper;
 
-    public MinistryController(CreateMinistryUseCase createMinistryUseCase, DeleteMinistryUseCase deleteMinistryUseCase, GetAllMinistriesUseCase getAllMinistriesUseCase, GetMinistryByIdUseCase getMinistryByIdUseCase, GetAllByUserIdUseCase getAllByUserIdUseCase, UpdateMinistryUseCase updateMinistryUseCase, AddMemberToMinistryUseCase addMemberToMinistryUseCase, RemoveMembersUseCase removeMembersUseCase, MinistryWebMapper ministryWebMapper) {
+    public MinistryController(CreateMinistryUseCase createMinistryUseCase, DeleteMinistryUseCase deleteMinistryUseCase, GetAllMinistriesUseCase getAllMinistriesUseCase, GetMinistryByIdUseCase getMinistryByIdUseCase, GetAllByUserIdUseCase getAllByUserIdUseCase, GetAllMembersUseCase getAllMembersUseCase, UpdateMinistryUseCase updateMinistryUseCase, AddMemberToMinistryUseCase addMemberToMinistryUseCase, RemoveMembersUseCase removeMembersUseCase, MinistryWebMapper ministryWebMapper) {
         this.createMinistryUseCase = createMinistryUseCase;
         this.deleteMinistryUseCase = deleteMinistryUseCase;
         this.getAllMinistriesUseCase = getAllMinistriesUseCase;
         this.getMinistryByIdUseCase = getMinistryByIdUseCase;
         this.getAllByUserIdUseCase = getAllByUserIdUseCase;
+        this.getAllMembersUseCase = getAllMembersUseCase;
         this.updateMinistryUseCase = updateMinistryUseCase;
         this.addMemberToMinistryUseCase = addMemberToMinistryUseCase;
         this.removeMembersUseCase = removeMembersUseCase;
@@ -100,6 +102,16 @@ public class MinistryController implements MinistryApi {
         Page<Ministry> domainPage = getAllByUserIdUseCase.execute(userId, page, size);
         Page<MinistryViewResponse> response = domainPage.map(ministryWebMapper::toViewResponse);
 
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/{ministryId}/members")
+    @Override
+    public ResponseEntity<Page<MinistryMemberOutput>> listMembers(
+            @PathVariable UUID ministryId,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        Page<MinistryMemberOutput> response = getAllMembersUseCase.execute(ministryId, page, size);
         return ResponseEntity.ok(response);
     }
 
