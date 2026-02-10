@@ -76,6 +76,11 @@ public class UpdateMinistryImpl implements UpdateMinistryUseCase {
             return null;
         }
 
+        if (command.fileName() == null || command.fileName().isBlank()
+                || command.contentType() == null || command.contentType().isBlank()) {
+            throw new InvalidImageException("Missing image metadata: fileName and contentType are required when uploading an image.");
+        }
+
         if (!fileStorageUtil.isAllowedImage(command.fileName(), command.contentType())) {
             throw new InvalidImageException("Invalid file type. Only images are allowed.");
         }

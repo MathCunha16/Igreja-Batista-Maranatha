@@ -38,7 +38,7 @@ public class MinistrySecurity {
         }
 
         return ministryRepositoryPort.findById(ministryId)
-                .map(ministry -> ministry.getLeaderId().equals(authenticatedUserId))
+                .map(ministry -> authenticatedUserId.equals(ministry.getLeaderId()))
                 .orElse(false);
     }
 

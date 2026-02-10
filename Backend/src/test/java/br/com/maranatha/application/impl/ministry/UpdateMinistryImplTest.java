@@ -12,6 +12,9 @@ import br.com.maranatha.domain.model.Ministry;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -20,7 +23,9 @@ import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Stream;
 
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
@@ -42,6 +47,15 @@ class UpdateMinistryImplTest {
 
     @InjectMocks
     private UpdateMinistryImpl useCase;
+
+    static Stream<Arguments> missingImageMetadataProvider() {
+        return Stream.of(
+                Arguments.of(null, "image/png", "fileName is null"),
+                Arguments.of("photo.png", null, "contentType is null"),
+                Arguments.of("   ", "image/png", "fileName is blank"),
+                Arguments.of("photo.png", "  ", "contentType is blank")
+        );
+    }
 
     @Test
     @DisplayName("Should successfully update all fields including image and delete old image")
@@ -266,5 +280,32 @@ class UpdateMinistryImplTest {
 
         // Verify no deletions occurred
         verify(fileStorageUtil, never()).deleteSilently(any(), any());
+    }
+
+    @ParameterizedTest(name = "Should throw InvalidImageException when {2}")
+    @MethodSource("missingImageMetadataProvider")
+    @DisplayName("Should throw InvalidImageException when image metadata is missing")
+    void shouldThrowExceptionWhenImageMetadataIsMissing(String fileName, String contentType, @SuppressWarnings("unused") String scenario) {
+        // ARRANGE
+        UUID ministryId = UUID.randomUUID();
+        InputStream photoStream = new ByteArrayInputStream(new byte[]{1, 2, 3});
+
+        UpdateMinistryCommand command = new UpdateMinistryCommand(
+                ministryId, null, null, null,
+                photoStream, contentType, fileName
+        );
+
+        Ministry existingMinistry = new Ministry();
+        existingMinistry.setId(ministryId);
+
+        when(ministryRepositoryPort.findById(ministryId)).thenReturn(Optional.of(existingMinistry));
+
+        // ACT & ASSERT
+        assertThatThrownBy(() -> useCase.execute(command))
+                .isInstanceOf(InvalidImageException.class)
+                .hasMessageContaining("fileName and contentType are required");
+
+        verify(fileStoragePort, never()).upload(any(), any(), any());
+        verify(ministryRepositoryPort, never()).save(any());
     }
 }

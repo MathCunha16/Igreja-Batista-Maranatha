@@ -102,10 +102,14 @@ public class Ministry extends BaseEntity {
     }
 
     public void updateMemberRole(UUID memberId, MinistryRole newRole) {
+        if (members == null || members.isEmpty()) {
+            throw new ResourceNotFoundException("User", memberId);
+        }
+
         MinistryMember member = members.stream()
                 .filter(m -> m.getUserId().equals(memberId))
                 .findFirst()
-                .orElseThrow(() -> new ResourceNotFoundException("User", memberId));
+                .orElseThrow(() -> new ResourceNotFoundException("Ministry Member", memberId));
 
         if (member.getRole() == newRole) {
             return;

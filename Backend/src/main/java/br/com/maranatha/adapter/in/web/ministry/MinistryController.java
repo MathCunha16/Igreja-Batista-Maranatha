@@ -78,6 +78,7 @@ public class MinistryController implements MinistryApi {
     }
 
     @GetMapping("{ministryId}")
+    @Override
     public ResponseEntity<MinistryViewResponse> getById(@PathVariable UUID ministryId) {
         Ministry ministry = getMinistryByIdUseCase.execute(ministryId);
         return ResponseEntity.ok(ministryWebMapper.toViewResponse(ministry));
@@ -96,6 +97,7 @@ public class MinistryController implements MinistryApi {
     }
 
     @GetMapping("my-ministries")
+    @Override
     public ResponseEntity<Page<MinistryViewResponse>> listByUserId(
             @AuthenticationPrincipal Jwt jwt,
             @RequestParam(defaultValue = "0") int page,
@@ -152,6 +154,7 @@ public class MinistryController implements MinistryApi {
 
     @PostMapping("/{ministryId}/members")
     @PreAuthorize("hasAuthority('SCOPE_ADMIN') or @ministrySecurity.isLeader(#ministryId, authentication)")
+    @Override
     public ResponseEntity<Void> addMembers(
             @PathVariable UUID ministryId,
             @RequestBody @Valid AddMembersRequest request
@@ -175,6 +178,7 @@ public class MinistryController implements MinistryApi {
 
     @DeleteMapping("/{ministryId}/members")
     @PreAuthorize("hasAuthority('SCOPE_ADMIN') or @ministrySecurity.isLeader(#ministryId, authentication)")
+    @Override
     public ResponseEntity<Void> removeMembers(
             @PathVariable UUID ministryId,
             @RequestBody @Valid RemoveMembersRequest request
@@ -190,6 +194,7 @@ public class MinistryController implements MinistryApi {
     }
 
     @PatchMapping("/{ministryId}/members/{memberId}")
+    @Override
     public ResponseEntity<Void> updateMemberRole(
             @PathVariable UUID ministryId,
             @PathVariable UUID memberId,
