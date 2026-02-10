@@ -88,6 +88,23 @@ public interface MinistryApi {
     );
 
     @Operation(
+            summary = "Get ministry details",
+            description = "Retrieves detailed information about a specific ministry by its ID. " +
+                    "Useful for deep linking or displaying a full profile page."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Ministry found successfully"),
+            @ApiResponse(responseCode = "401", description = "Unauthorized (Invalid token)", content = @Content),
+            @ApiResponse(responseCode = "404", description = "Ministry not found", content = @Content),
+            @ApiResponse(responseCode = "500", description = "Internal server error", content = @Content)
+    })
+    @GetMapping("/{ministryId}")
+    ResponseEntity<MinistryViewResponse> getById(
+            @Parameter(description = "Ministry ID", required = true)
+            @PathVariable UUID ministryId
+    );
+
+    @Operation(
             summary = "List my ministries (Paginated)",
             description = "Returns a paginated list of ministries where the **authenticated user** is a member. " +
                     "The user ID is extracted safely from the authentication token."

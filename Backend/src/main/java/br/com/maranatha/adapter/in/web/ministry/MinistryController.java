@@ -26,16 +26,18 @@ public class MinistryController implements MinistryApi {
     private final CreateMinistryUseCase createMinistryUseCase;
     private final DeleteMinistryUseCase deleteMinistryUseCase;
     private final GetAllMinistriesUseCase getAllMinistriesUseCase;
+    private final GetMinistryByIdUseCase getMinistryByIdUseCase;
     private final GetAllByUserIdUseCase getAllByUserIdUseCase;
     private final UpdateMinistryUseCase updateMinistryUseCase;
     private final AddMemberToMinistryUseCase addMemberToMinistryUseCase;
     private final RemoveMembersUseCase removeMembersUseCase;
     private final MinistryWebMapper ministryWebMapper;
 
-    public MinistryController(CreateMinistryUseCase createMinistryUseCase, DeleteMinistryUseCase deleteMinistryUseCase, GetAllMinistriesUseCase getAllMinistriesUseCase, GetAllByUserIdUseCase getAllByUserIdUseCase, UpdateMinistryUseCase updateMinistryUseCase, AddMemberToMinistryUseCase addMemberToMinistryUseCase, RemoveMembersUseCase removeMembersUseCase, MinistryWebMapper ministryWebMapper) {
+    public MinistryController(CreateMinistryUseCase createMinistryUseCase, DeleteMinistryUseCase deleteMinistryUseCase, GetAllMinistriesUseCase getAllMinistriesUseCase, GetMinistryByIdUseCase getMinistryByIdUseCase, GetAllByUserIdUseCase getAllByUserIdUseCase, UpdateMinistryUseCase updateMinistryUseCase, AddMemberToMinistryUseCase addMemberToMinistryUseCase, RemoveMembersUseCase removeMembersUseCase, MinistryWebMapper ministryWebMapper) {
         this.createMinistryUseCase = createMinistryUseCase;
         this.deleteMinistryUseCase = deleteMinistryUseCase;
         this.getAllMinistriesUseCase = getAllMinistriesUseCase;
+        this.getMinistryByIdUseCase = getMinistryByIdUseCase;
         this.getAllByUserIdUseCase = getAllByUserIdUseCase;
         this.updateMinistryUseCase = updateMinistryUseCase;
         this.addMemberToMinistryUseCase = addMemberToMinistryUseCase;
@@ -69,6 +71,12 @@ public class MinistryController implements MinistryApi {
     public ResponseEntity<Void> delete(@PathVariable UUID ministryId) {
         deleteMinistryUseCase.execute(new DeleteMinistryCommand(ministryId));
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("{ministryId}")
+    public ResponseEntity<MinistryViewResponse> getById(@PathVariable UUID ministryId) {
+        Ministry ministry = getMinistryByIdUseCase.execute(ministryId);
+        return ResponseEntity.ok(ministryWebMapper.toViewResponse(ministry));
     }
 
     @GetMapping
