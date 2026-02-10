@@ -86,4 +86,9 @@ public class MinistryBeanConfig {
     public GetAllMembersUseCase getAllMembersUseCase(MinistryRepositoryPort ministryRepositoryPort) {
         return new GetAllMembersImpl(ministryRepositoryPort);
     }
+
+    @Bean
+    public UpdateMemberRoleUseCase updateMemberRoleUseCase(MinistryRepositoryPort ministryRepositoryPort) {
+        return new UpdateMemberRoleImpl(ministryRepositoryPort);
+    }
 }

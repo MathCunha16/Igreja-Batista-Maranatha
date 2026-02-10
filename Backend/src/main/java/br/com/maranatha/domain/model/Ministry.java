@@ -1,6 +1,9 @@
 package br.com.maranatha.domain.model;
 
+import br.com.maranatha.application.exception.BusinessRuleException;
+import br.com.maranatha.application.exception.ResourceNotFoundException;
 import br.com.maranatha.domain.model.base.BaseEntity;
+import br.com.maranatha.domain.model.enums.MinistryRole;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -96,6 +99,29 @@ public class Ministry extends BaseEntity {
             return;
         }
         this.members.removeIf(member -> userIdsToRemove.contains(member.getUserId()));
+    }
+
+    public void updateMemberRole(UUID memberId, MinistryRole newRole) {
+        MinistryMember member = members.stream()
+                .filter(m -> m.getUserId().equals(memberId))
+                .findFirst()
+                .orElseThrow(() -> new ResourceNotFoundException("User", memberId));
+
+        if (member.getRole() == newRole) {
+            return;
+        }
+
+        if (member.getRole() == MinistryRole.MINISTRY_LEADER && newRole != MinistryRole.MINISTRY_LEADER) {
+            long leaderCount = members.stream()
+                    .filter(m -> m.getRole() == MinistryRole.MINISTRY_LEADER)
+                    .count();
+
+            if (leaderCount <= 1) {
+                throw new BusinessRuleException("Ministry must have at least one member with role Leader");
+            }
+        }
+
+        member.setRole(newRole);
     }
 
     @Override

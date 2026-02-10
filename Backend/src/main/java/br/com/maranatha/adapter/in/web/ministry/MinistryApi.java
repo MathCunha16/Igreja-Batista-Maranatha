@@ -230,4 +230,27 @@ public interface MinistryApi {
             @Parameter(description = "List of member IDs to remove", required = true)
             @RequestBody @Valid RemoveMembersRequest request
     );
+
+    @Operation(
+            summary = "Update member role",
+            description = "Updates the role of a specific member within a ministry (e.g., promote to LEADER or demote to MEMBER). " +
+                    "This operation validates business rules, such as preventing the removal of the last leader."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "204", description = "Role updated successfully"),
+            @ApiResponse(responseCode = "400", description = "Business rule violation (e.g., Ministry must have at least one Leader)", content = @Content),
+            @ApiResponse(responseCode = "404", description = "Ministry or Member not found", content = @Content),
+            @ApiResponse(responseCode = "500", description = "Internal server error", content = @Content)
+    })
+    @PatchMapping("/{ministryId}/members/{memberId}")
+    ResponseEntity<Void> updateMemberRole(
+            @Parameter(description = "Ministry ID", required = true)
+            @PathVariable UUID ministryId,
+
+            @Parameter(description = "Member (User) ID", required = true)
+            @PathVariable UUID memberId,
+
+            @Parameter(description = "New role data", required = true)
+            @RequestBody @Valid UpdateMemberRoleRequest request
+    );
 }

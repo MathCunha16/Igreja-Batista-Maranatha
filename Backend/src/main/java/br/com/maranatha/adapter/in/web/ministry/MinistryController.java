@@ -30,11 +30,12 @@ public class MinistryController implements MinistryApi {
     private final GetAllByUserIdUseCase getAllByUserIdUseCase;
     private final GetAllMembersUseCase getAllMembersUseCase;
     private final UpdateMinistryUseCase updateMinistryUseCase;
+    private final UpdateMemberRoleUseCase updateMemberRoleUseCase;
     private final AddMemberToMinistryUseCase addMemberToMinistryUseCase;
     private final RemoveMembersUseCase removeMembersUseCase;
     private final MinistryWebMapper ministryWebMapper;
 
-    public MinistryController(CreateMinistryUseCase createMinistryUseCase, DeleteMinistryUseCase deleteMinistryUseCase, GetAllMinistriesUseCase getAllMinistriesUseCase, GetMinistryByIdUseCase getMinistryByIdUseCase, GetAllByUserIdUseCase getAllByUserIdUseCase, GetAllMembersUseCase getAllMembersUseCase, UpdateMinistryUseCase updateMinistryUseCase, AddMemberToMinistryUseCase addMemberToMinistryUseCase, RemoveMembersUseCase removeMembersUseCase, MinistryWebMapper ministryWebMapper) {
+    public MinistryController(CreateMinistryUseCase createMinistryUseCase, DeleteMinistryUseCase deleteMinistryUseCase, GetAllMinistriesUseCase getAllMinistriesUseCase, GetMinistryByIdUseCase getMinistryByIdUseCase, GetAllByUserIdUseCase getAllByUserIdUseCase, GetAllMembersUseCase getAllMembersUseCase, UpdateMinistryUseCase updateMinistryUseCase, UpdateMemberRoleUseCase updateMemberRoleUseCase, AddMemberToMinistryUseCase addMemberToMinistryUseCase, RemoveMembersUseCase removeMembersUseCase, MinistryWebMapper ministryWebMapper) {
         this.createMinistryUseCase = createMinistryUseCase;
         this.deleteMinistryUseCase = deleteMinistryUseCase;
         this.getAllMinistriesUseCase = getAllMinistriesUseCase;
@@ -42,6 +43,7 @@ public class MinistryController implements MinistryApi {
         this.getAllByUserIdUseCase = getAllByUserIdUseCase;
         this.getAllMembersUseCase = getAllMembersUseCase;
         this.updateMinistryUseCase = updateMinistryUseCase;
+        this.updateMemberRoleUseCase = updateMemberRoleUseCase;
         this.addMemberToMinistryUseCase = addMemberToMinistryUseCase;
         this.removeMembersUseCase = removeMembersUseCase;
         this.ministryWebMapper = ministryWebMapper;
@@ -187,4 +189,19 @@ public class MinistryController implements MinistryApi {
         return ResponseEntity.noContent().build();
     }
 
+    @PatchMapping("/{ministryId}/members/{memberId}")
+    public ResponseEntity<Void> updateMemberRole(
+            @PathVariable UUID ministryId,
+            @PathVariable UUID memberId,
+            @RequestBody @Valid UpdateMemberRoleRequest request
+    ){
+        UpdateMemberRoleCommand command = new UpdateMemberRoleCommand(
+                ministryId,
+                memberId,
+                request.role()
+        );
+        updateMemberRoleUseCase.execute(command);
+
+        return ResponseEntity.noContent().build();
+    }
 }
