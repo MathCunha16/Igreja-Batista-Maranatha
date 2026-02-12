@@ -49,7 +49,7 @@ public class GlobalExceptionHandler {
         return buildResponse(HttpStatus.FORBIDDEN, ErrorCode.ACCESS_DENIED, ex.getMessage());
     }
 
-    @ExceptionHandler(HttpMessageNotReadableException.class)
+    @ExceptionHandler(HttpMessageNotReadableException.class) // --> 400 Bad Request
     public ResponseEntity<ApiErrorResponse> handleJsonError(HttpMessageNotReadableException ex) {
 
         String message = "Invalid JSON format or data type.";
@@ -100,6 +100,12 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiErrorResponse> handleImageError(InvalidImageException ex) {
         return buildResponse(HttpStatus.BAD_REQUEST, ErrorCode.VALIDATION_ERROR, ex.getMessage());
     }
+
+    @ExceptionHandler(InvalidYouTubeUrlException.class)
+    public ResponseEntity<ApiErrorResponse> handleInvalidYouTubeUrl(InvalidYouTubeUrlException ex) {
+        return buildResponse(HttpStatus.BAD_REQUEST, ErrorCode.VALIDATION_ERROR, ex.getMessage());
+    }
+
 
     @ExceptionHandler({AccessDeniedException.class, AuthorizationDeniedException.class}) // --> 403 Forbidden
     public ResponseEntity<ApiErrorResponse> handleAccessDenied(Exception ex) {

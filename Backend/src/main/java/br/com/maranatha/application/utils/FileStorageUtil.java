@@ -1,6 +1,7 @@
 package br.com.maranatha.application.utils;
 
 import br.com.maranatha.application.port.out.storage.FileStoragePort;
+import br.com.maranatha.infrastructure.configuration.properties.StorageProperties;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -11,11 +12,17 @@ import java.util.UUID;
 
 public class FileStorageUtil {
 
+    private final StorageProperties storageProperties;
+
     private static final Set<String> ALLOWED_IMAGE_EXTENSIONS = new HashSet<>(
             Arrays.asList(".png", ".jpg", ".jpeg")
     );
 
     private final Logger logger = LoggerFactory.getLogger(FileStorageUtil.class);
+
+    public FileStorageUtil(StorageProperties storageProperties) {
+        this.storageProperties = storageProperties;
+    }
 
     public String generateUniqueFileKey(String folder, String originalName, String contentType) {
         String extension = "";
@@ -41,6 +48,24 @@ public class FileStorageUtil {
         // Example result: "notices/550e8400-e29b-41d4-a716-446655440000.jpg"
         return String.format("%s/%s%s", folder, UUID.randomUUID(), extension);
     }
+
+    public String buildPublicUrl(String fileKey) {
+        if (fileKey == null || fileKey.isBlank()) return null;
+
+        String endpoint = storageProperties.getPublicUrl();
+        if (endpoint == null || endpoint.isBlank()) return null;
+
+        while (endpoint.endsWith("/")) endpoint = endpoint.substring(0, endpoint.length() - 1);
+
+        String bucket = storageProperties.getBucketName();
+
+        if (endpoint.endsWith("/" + bucket)) {
+            return String.format("%s/%s", endpoint, fileKey);
+        }
+
+        return String.format("%s/%s/%s", endpoint, bucket, fileKey);
+    }
+
 
     public boolean isAllowedImage(String originalName, String contentType) {
 
