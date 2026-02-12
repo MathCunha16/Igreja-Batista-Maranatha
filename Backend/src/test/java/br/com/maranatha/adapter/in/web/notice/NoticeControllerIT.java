@@ -292,7 +292,6 @@ class NoticeControllerIT extends BaseIntegrationTest {
                 // ASSERT
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content", hasSize(2)))
-                // CORREÇÃO: Adicionado ".page" aos caminhos
                 .andExpect(jsonPath("$.page.totalElements").value(3))
                 .andExpect(jsonPath("$.page.totalPages").value(2));
     }

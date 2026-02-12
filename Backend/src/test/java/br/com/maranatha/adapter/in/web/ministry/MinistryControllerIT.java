@@ -567,7 +567,7 @@ class MinistryControllerIT extends BaseIntegrationTest {
                 // ASSERT HTTP
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(ministry.getId().toString()))
-                .andExpect(jsonPath("$.members", hasSize(2)));
+                .andExpect(jsonPath("$.name").value("Praise"));
 
         // ASSERT DATABASE
         MinistryEntity savedMinistry = jpaMinistryRepository.findByIdWithMembers(ministry.getId()).orElseThrow();
@@ -596,7 +596,7 @@ class MinistryControllerIT extends BaseIntegrationTest {
                                 .claim("scope", "MEMBER"))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(ministry.getId().toString()))
-                .andExpect(jsonPath("$.members", hasSize(2)));
+                .andExpect(jsonPath("$.name").value("Praise"));
     }
 
     @Test
