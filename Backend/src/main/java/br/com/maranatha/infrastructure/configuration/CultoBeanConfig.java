@@ -1,8 +1,10 @@
 package br.com.maranatha.infrastructure.configuration;
 
 import br.com.maranatha.application.impl.culto.CreateCultoImpl;
+import br.com.maranatha.application.impl.culto.GetAllCultosImpl;
 import br.com.maranatha.application.impl.culto.GetCultoByIdImpl;
 import br.com.maranatha.application.port.in.culto.CreateCultoUseCase;
+import br.com.maranatha.application.port.in.culto.GetAllCultosUseCase;
 import br.com.maranatha.application.port.in.culto.GetCultoByIdUseCase;
 import br.com.maranatha.application.port.out.persistence.CultoRepositoryPort;
 import br.com.maranatha.application.port.out.storage.FileStoragePort;
@@ -27,5 +29,10 @@ public class CultoBeanConfig {
     @Bean
     public GetCultoByIdUseCase getCultoByIdUseCase(CultoRepositoryPort cultoRepositoryPort) {
         return new GetCultoByIdImpl(cultoRepositoryPort);
+    }
+
+    @Bean
+    public GetAllCultosUseCase getAllCultosUseCase(CultoRepositoryPort cultoRepositoryPort) {
+        return new GetAllCultosImpl(cultoRepositoryPort);
     }
 }
