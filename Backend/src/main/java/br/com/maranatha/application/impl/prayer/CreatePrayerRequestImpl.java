@@ -21,7 +21,7 @@ public class CreatePrayerRequestImpl implements CreatePrayerRequestUseCase {
 
     @Override
     @Transactional
-    public void execute(CreatePrayerCommand command) {
+    public PrayerRequest execute(CreatePrayerCommand command) {
 
         PrayerRequest prayerRequest = new PrayerRequest();
 
@@ -34,7 +34,7 @@ public class CreatePrayerRequestImpl implements CreatePrayerRequestUseCase {
         prayerRequest.setUserId(command.loggedUserId());
         prayerRequest.setAuthorName(resolveAuthorName(command));
 
-        repositoryPort.save(prayerRequest);
+        return repositoryPort.save(prayerRequest);
     }
 
     // Helper method

@@ -24,7 +24,7 @@ import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.UUID;
 
-import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -92,7 +92,10 @@ class NoticeControllerIT extends BaseIntegrationTest {
                                 .claim("scope", "ADMIN"))))
 
                 // ASSERT HTTP
-                .andExpect(status().isCreated());
+                .andExpect(status().isCreated())
+                .andExpect(header().string("Location", matchesPattern(".*/api/v1/notices/[0-9a-fA-F-]{36}$")))
+                .andExpect(jsonPath("$.id").exists())
+                .andExpect(jsonPath("$.title").value(request.title()));
 
         // ASSERT DATABASE
         var notices = jpaNoticeRepository.findAll();
@@ -138,7 +141,10 @@ class NoticeControllerIT extends BaseIntegrationTest {
                         .with(jwt().jwt(builder -> builder
                                 .subject(admin.getId().toString())
                                 .claim("scope", "ADMIN"))))
-                .andExpect(status().isCreated());
+                .andExpect(status().isCreated())
+                .andExpect(header().string("Location", matchesPattern(".*/api/v1/notices/[0-9a-fA-F-]{36}$")))
+                .andExpect(jsonPath("$.id").exists())
+                .andExpect(jsonPath("$.title").value(request.title()));
 
         // ASSERT
         var notices = jpaNoticeRepository.findAll();

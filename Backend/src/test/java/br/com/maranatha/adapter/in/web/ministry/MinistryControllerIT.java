@@ -26,7 +26,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
-import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -97,7 +97,10 @@ class MinistryControllerIT extends BaseIntegrationTest {
                                 .claim("scope", "ADMIN"))))
 
                 // ASSERT HTTP
-                .andExpect(status().isCreated());
+                .andExpect(status().isCreated())
+                .andExpect(header().string("Location", matchesPattern(".*/api/v1/ministries/[0-9a-fA-F-]{36}$")))
+                .andExpect(jsonPath("$.id").exists())
+                .andExpect(jsonPath("$.name").value(request.name()));
 
         // ASSERT DATABASE
         var ministries = jpaMinistryRepository.findAll();
@@ -563,7 +566,9 @@ class MinistryControllerIT extends BaseIntegrationTest {
                                 .claim("scope", "ADMIN"))))
 
                 // ASSERT HTTP
-                .andExpect(status().isNoContent());
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(ministry.getId().toString()))
+                .andExpect(jsonPath("$.members", hasSize(2)));
 
         // ASSERT DATABASE
         MinistryEntity savedMinistry = jpaMinistryRepository.findByIdWithMembers(ministry.getId()).orElseThrow();
@@ -590,7 +595,9 @@ class MinistryControllerIT extends BaseIntegrationTest {
                         .with(jwt().jwt(builder -> builder
                                 .subject(leader.getId().toString())
                                 .claim("scope", "MEMBER"))))
-                .andExpect(status().isNoContent());
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(ministry.getId().toString()))
+                .andExpect(jsonPath("$.members", hasSize(2)));
     }
 
     @Test

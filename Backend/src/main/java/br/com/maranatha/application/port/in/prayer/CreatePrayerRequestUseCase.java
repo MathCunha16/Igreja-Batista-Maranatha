@@ -1,5 +1,7 @@
 package br.com.maranatha.application.port.in.prayer;
 
+import br.com.maranatha.domain.model.PrayerRequest;
+
 public interface CreatePrayerRequestUseCase {
-    void execute(CreatePrayerCommand command);
+    PrayerRequest execute(CreatePrayerCommand command);
 }
