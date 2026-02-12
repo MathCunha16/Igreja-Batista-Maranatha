@@ -24,8 +24,8 @@ public class PrayerRequestPersistenceAdapter implements PrayerRequestRepositoryP
     @Override
     public PrayerRequest save(PrayerRequest prayerRequest) {
         PrayerRequestEntity entity = mapper.toEntity(prayerRequest);
-        PrayerRequestEntity savedEntity = springDataPrayerRequestRepository.save(entity);
-        return mapper.toDomain(savedEntity);
+        springDataPrayerRequestRepository.save(entity);
+        return prayerRequest;
     }
 
     @Override
