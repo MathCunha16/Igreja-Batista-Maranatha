@@ -1,7 +1,7 @@
 package br.com.maranatha.adapter.in.web.culto;
 
 import br.com.maranatha.adapter.in.web.culto.dto.CreateCultoRequest;
-import br.com.maranatha.adapter.in.web.culto.dto.CreateCultoResponse;
+import br.com.maranatha.adapter.in.web.culto.dto.CultoViewResponse;
 import br.com.maranatha.adapter.in.web.culto.dto.SetListItemRequest;
 import br.com.maranatha.application.exception.FileUploadException;
 import br.com.maranatha.application.port.in.culto.CreateCultoCommand;
@@ -22,7 +22,7 @@ public interface CultoWebMapper {
 
     List<SetListItemCommand> toCommandList(List<SetListItemRequest> request);
 
-    CreateCultoResponse toResponse(Culto culto);
+    CultoViewResponse toResponse(Culto culto);
 
     default CreateCultoCommand toCommand(CreateCultoRequest request, MultipartFile file) {
         try {

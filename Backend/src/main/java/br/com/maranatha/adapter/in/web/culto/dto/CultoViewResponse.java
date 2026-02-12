@@ -3,7 +3,7 @@ package br.com.maranatha.adapter.in.web.culto.dto;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
-public record CreateCultoResponse(
+public record CultoViewResponse(
         UUID id,
         String title,
         LocalDateTime date,
