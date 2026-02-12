@@ -4,6 +4,7 @@ import br.com.maranatha.adapter.in.web.user.dto.CreateUserRequest;
 import br.com.maranatha.adapter.in.web.user.dto.CreateUserResponse;
 import br.com.maranatha.adapter.in.web.user.dto.UploadPhotoResponse;
 import br.com.maranatha.adapter.in.web.user.dto.UserSummaryResponse;
+import br.com.maranatha.adapter.in.web.util.UriLocationBuilderHelper;
 import br.com.maranatha.application.exception.InvalidImageException;
 import br.com.maranatha.application.port.in.user.*;
 import br.com.maranatha.domain.model.User;
@@ -36,19 +37,21 @@ public class UserController implements UserApi{
     private final SearchUsersUseCase searchUsersUseCase;
     private final StorageProperties storageProperties;
     private final UserWebMapper userWebMapper;
+    private final UriLocationBuilderHelper uriLocationBuilderHelper;
 
     // defining allowed types of images for user profile pictures
     private static final List<String> ALLOWED_TYPES = List.of("image/jpeg", "image/png", "image/jpg");
     // maximum file size allowed for user profile pictures (5MB)
     private static final long MAX_FILE_SIZE = 5L * 1024L * 1024L; // 5MB in bytes
 
-    public UserController(CreateUserUseCase createUserUseCase, GetUserSummaryUseCase getUserSummaryUseCase, UploadUserPhotoUseCase uploadUserPhotoUseCase, SearchUsersUseCase searchUsersUseCase, StorageProperties storageProperties, UserWebMapper userWebMapper) {
+    public UserController(CreateUserUseCase createUserUseCase, GetUserSummaryUseCase getUserSummaryUseCase, UploadUserPhotoUseCase uploadUserPhotoUseCase, SearchUsersUseCase searchUsersUseCase, StorageProperties storageProperties, UserWebMapper userWebMapper, UriLocationBuilderHelper uriLocationBuilderHelper) {
         this.createUserUseCase = createUserUseCase;
         this.getUserSummaryUseCase = getUserSummaryUseCase;
         this.uploadUserPhotoUseCase = uploadUserPhotoUseCase;
         this.searchUsersUseCase = searchUsersUseCase;
         this.storageProperties = storageProperties;
         this.userWebMapper = userWebMapper;
+        this.uriLocationBuilderHelper = uriLocationBuilderHelper;
     }
 
     @PostMapping
@@ -60,9 +63,7 @@ public class UserController implements UserApi{
         User createdUser = createUserUseCase.execute(command);
         CreateUserResponse response = userWebMapper.toCreateResponse(createdUser);
 
-        URI location = uriBuilder.path("/{id}")
-                .buildAndExpand(createdUser.getId())
-                .toUri();
+        URI location = uriLocationBuilderHelper.buildLocationUri(createdUser.getId());
 
         return ResponseEntity.created(location).body(response);
     }

@@ -22,9 +22,10 @@ public class PrayerRequestPersistenceAdapter implements PrayerRequestRepositoryP
     }
 
     @Override
-    public void save(PrayerRequest prayerRequest) {
+    public PrayerRequest save(PrayerRequest prayerRequest) {
         PrayerRequestEntity entity = mapper.toEntity(prayerRequest);
         springDataPrayerRequestRepository.save(entity);
+        return prayerRequest;
     }
 
     @Override

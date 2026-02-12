@@ -34,7 +34,7 @@ public interface PrayerRequestApi {
             @ApiResponse(responseCode = "400", description = "Invalid input data (e.g., text too short or missing fields)", content = @Content),
             @ApiResponse(responseCode = "500", description = "Internal server error", content = @Content)
     })
-    ResponseEntity<Void> create(
+    ResponseEntity<PrayerFeedResponse> create(
             @Parameter(description = "Prayer request payload", required = true)
             @RequestBody @Valid CreatePrayerRequestWebDTO requestDTO,
 

@@ -39,7 +39,7 @@ public interface NoticeApi {
             @ApiResponse(responseCode = "403", description = "Forbidden (User is not an Admin)", content = @Content),
             @ApiResponse(responseCode = "500", description = "Internal server error", content = @Content)
     })
-    ResponseEntity<Void> create(
+    ResponseEntity<NoticeViewResponse> create(
             @Parameter(
                     description = "Notice data (JSON)",
                     required = true,

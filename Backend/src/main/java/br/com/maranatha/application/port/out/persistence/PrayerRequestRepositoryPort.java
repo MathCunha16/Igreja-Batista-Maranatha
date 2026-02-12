@@ -8,7 +8,7 @@ import java.util.UUID;
 
 public interface PrayerRequestRepositoryPort {
 
-    void save(PrayerRequest prayerRequest);
+    PrayerRequest save(PrayerRequest prayerRequest);
 
     Page<PrayerRequest> findAllPublic(int page, int size);
 

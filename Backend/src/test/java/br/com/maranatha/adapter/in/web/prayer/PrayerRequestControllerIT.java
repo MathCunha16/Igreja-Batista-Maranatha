@@ -23,7 +23,7 @@ import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.UUID;
 
-import static org.hamcrest.Matchers.hasSize;
+import static org.hamcrest.Matchers.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -71,7 +71,10 @@ class PrayerRequestControllerIT extends BaseIntegrationTest {
                         .content(jsonMapper.writeValueAsString(request)))
 
                 // ASSERT HTTP
-                .andExpect(status().isCreated());
+                .andExpect(status().isCreated())
+                .andExpect(header().string("Location", matchesPattern(".*/api/v1/prayer-requests/[0-9a-fA-F-]{36}$")))
+                .andExpect(jsonPath("$.id").exists())
+                .andExpect(jsonPath("$.text").value(request.text()));
 
         // ASSERT DATABASE
         var requests = prayerRequestRepositoryPort.findAllPublic(0, 10);
@@ -106,7 +109,10 @@ class PrayerRequestControllerIT extends BaseIntegrationTest {
                         .content(jsonMapper.writeValueAsString(request)))
 
                 // ASSERT HTTP
-                .andExpect(status().isCreated());
+                .andExpect(status().isCreated())
+                .andExpect(header().string("Location", matchesPattern(".*/api/v1/prayer-requests/[0-9a-fA-F-]{36}$")))
+                .andExpect(jsonPath("$.id").exists())
+                .andExpect(jsonPath("$.text").value(request.text()));
 
         // ASSERT DATABASE
         var requests = prayerRequestRepositoryPort.findAllByUserId(user.getId(), 0, 10);
