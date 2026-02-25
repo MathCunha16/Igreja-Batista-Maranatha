@@ -20,3 +20,7 @@ logging:
   level:
     br.com.maranatha: debug
     org.springframework.security: DEBUG
+
+app:
+  cors:
+    allowed-origins: "http://localhost:5173"
