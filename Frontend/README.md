@@ -1,93 +1,73 @@
-# Frontend - Igreja Batista Maranatha
+# React + TypeScript + Vite
 
-Este repositório contém o código-fonte do frontend da aplicação web da Igreja Batista Maranatha. O projeto foi desenvolvido utilizando tecnologias modernas para garantir performance, responsividade e uma experiência de usuário premium.
+This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
-## 🚧 Status do Projeto
+Currently, two official plugins are available:
 
-Atualmente, o projeto foca exclusivamente na interface do usuário (Frontend). **O backend ainda não foi implementado.**
+- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
+- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
 
-> [!NOTE]
-> **Sobre os Dados (Mocks):**
-> Como não há um backend real conectado no momento, todas as funcionalidades utilizam dados fictícios (mocks) para simular o comportamento da API. Isso permite visualizar exatamente como a aplicação ficará quando estiver integrada ao servidor real.
->
-> Os dados simulados podem ser encontrados em: `src/services/api.mock.ts`
+## React Compiler
 
-## 🚀 Tecnologias Utilizadas
+The React Compiler is currently not compatible with SWC. See [this issue](https://github.com/vitejs/vite-plugin-react/issues/428) for tracking the progress.
 
-- **[React](https://react.dev/)**: Biblioteca principal para construção da interface.
-- **[TypeScript](https://www.typescriptlang.org/)**: Superset do JavaScript que adiciona tipagem estática, garantindo maior segurança e escalabilidade ao código.
-- **[Vite](https://vitejs.dev/)**: Build tool que proporciona um ambiente de desenvolvimento extremamente rápido.
-- **[Tailwind CSS](https://tailwindcss.com/)**: Framework de CSS utility-first para estilização ágil e consistente.
-- **[React Router](https://reactrouter.com/)**: Gerenciamento de rotas e navegação da aplicação.
-- **[Lucide React](https://lucide.dev/)**: Biblioteca de ícones moderna e leve.
+## Expanding the ESLint configuration
 
-## ✨ Funcionalidades Implementadas
+If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
 
-Até o momento, as seguintes seções foram desenvolvidas:
+```js
+export default defineConfig([
+  globalIgnores(['dist']),
+  {
+    files: ['**/*.{ts,tsx}'],
+    extends: [
+      // Other configs...
 
-### 1. Home (`/`)
-- Página inicial com design moderno e acolhedor.
-- Apresentação visual da identidade da igreja.
+      // Remove tseslint.configs.recommended and replace with this
+      tseslint.configs.recommendedTypeChecked,
+      // Alternatively, use this for stricter rules
+      tseslint.configs.strictTypeChecked,
+      // Optionally, add this for stylistic rules
+      tseslint.configs.stylisticTypeChecked,
 
-### 2. Cultos (`/cultos`)
-- **Listagem de Cultos**: Visualização em grid dos cultos passados e futuros.
-- **Detalhes do Culto**: Página dedicada para cada culto (`/cultos/:id`), contendo:
-  - Player de vídeo (integração simulada com YouTube).
-  - Informações sobre o pregador e tema.
-  - **Setlist**: Lista das músicas tocadas no culto, com minutagem.
-
-### 3. Eventos (`/eventos`)
-- Visualização dos próximos eventos da igreja.
-
-### 4. Institucional (`/sobre`)
-- Informações sobre a igreja, história e liderança.
-
-### 5. Autenticação
-- Interface de Login simulada.
-
-## 🛠️ Como Rodar o Projeto
-
-Siga os passos abaixo para executar o projeto em sua máquina local:
-
-1. **Clone o repositório:**
-   ```bash
-   git clone <URL_DO_SEU_REPOSITORIO>
-   cd Frontend
-   ```
-
-2. **Instale as dependências:**
-   ```bash
-   npm install
-   ```
-
-3. **Inicie o servidor de desenvolvimento:**
-   ```bash
-   npm run dev
-   ```
-
-4. **Acesse a aplicação:**
-   Abra seu navegador e acesse `http://localhost:5173` (ou a porta indicada no terminal).
-
-## 📂 Estrutura de Pastas
-
-```
-src/
-├── assets/         # Imagens e recursos estáticos
-├── components/     # Componentes reutilizáveis (Botões, Cards, etc.)
-├── features/       # Funcionalidades divididas por domínio (Auth, Cultos, Home, etc.)
-├── hooks/          # Custom Hooks do React
-├── lib/            # Configurações de bibliotecas (ex: utils do Tailwind)
-├── routes/         # Configuração das rotas da aplicação
-├── services/       # Serviços de API (incluindo api.mock.ts)
-└── types/          # Definições de tipos TypeScript
+      // Other configs...
+    ],
+    languageOptions: {
+      parserOptions: {
+        project: ['./tsconfig.node.json', './tsconfig.app.json'],
+        tsconfigRootDir: import.meta.dirname,
+      },
+      // other options...
+    },
+  },
+])
 ```
 
-## 🔒 Segurança e Deploy
+You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
 
-- Este repositório contém apenas código de frontend.
-- **Nenhuma chave de API sensível ou credencial real está exposta no código.**
-- O arquivo `.gitignore` está configurado para excluir arquivos de sistema e dependências (`node_modules`, `.env`, etc.).
+```js
+// eslint.config.js
+import reactX from 'eslint-plugin-react-x'
+import reactDom from 'eslint-plugin-react-dom'
 
----
-
-Desenvolvido com 💙 para a Igreja Batista Maranatha.
+export default defineConfig([
+  globalIgnores(['dist']),
+  {
+    files: ['**/*.{ts,tsx}'],
+    extends: [
+      // Other configs...
+      // Enable lint rules for React
+      reactX.configs['recommended-typescript'],
+      // Enable lint rules for React DOM
+      reactDom.configs.recommended,
+    ],
+    languageOptions: {
+      parserOptions: {
+        project: ['./tsconfig.node.json', './tsconfig.app.json'],
+        tsconfigRootDir: import.meta.dirname,
+      },
+      // other options...
+    },
+  },
+])
+```
