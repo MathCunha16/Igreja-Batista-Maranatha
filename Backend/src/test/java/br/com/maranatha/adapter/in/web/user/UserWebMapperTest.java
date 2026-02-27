@@ -1,13 +1,17 @@
 package br.com.maranatha.adapter.in.web.user;
 
+import br.com.maranatha.adapter.in.web.UrlMapperConfig;
 import br.com.maranatha.adapter.in.web.user.dto.UserDetailResponse;
 import br.com.maranatha.domain.model.User;
+import br.com.maranatha.infrastructure.configuration.properties.StorageProperties;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mapstruct.factory.Mappers;
+
+import java.lang.reflect.Field;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -16,8 +20,16 @@ class UserWebMapperTest {
     private UserWebMapper mapper;
 
     @BeforeEach
-    void setUp() {
+    void setUp() throws NoSuchFieldException, IllegalAccessException {
         mapper = Mappers.getMapper(UserWebMapper.class);
+
+        StorageProperties storageProperties = new StorageProperties();
+        storageProperties.setPublicUrl("https://storage.example.com");
+
+        UrlMapperConfig urlMapperConfig = new UrlMapperConfig(storageProperties);
+        Field field = mapper.getClass().getDeclaredField("urlMapperConfig");
+        field.setAccessible(true);
+        field.set(mapper, urlMapperConfig);
     }
 
     @Test
