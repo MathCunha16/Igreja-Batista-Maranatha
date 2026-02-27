@@ -57,7 +57,7 @@ class UserControllerIT extends BaseIntegrationTest {
                 .andExpect(status().isCreated())
                 .andExpect(header().exists("Location"))
                 .andExpect(jsonPath("$.id").isNotEmpty())
-                .andExpect(jsonPath("$.profileImageKey", containsString("defaults/user-avatar.png")));
+                .andExpect(jsonPath("$.profileImageUrl", containsString("defaults/user-avatar.png")));
 
         // ASSERT DATABASE
         Optional<User> savedUserOpt = userRepositoryPort.findByEmail(request.email());
@@ -125,7 +125,7 @@ class UserControllerIT extends BaseIntegrationTest {
                 .andExpect(jsonPath("$.id").value(savedUser.getId().toString()))
                 .andExpect(jsonPath("$.fullName").value("Matheus Dev"))
                 .andExpect(jsonPath("$.role").value("MEMBER"))
-                .andExpect(jsonPath("$.profileImageKey", containsString("defaults/user-avatar.png")));
+                .andExpect(jsonPath("$.profileImageUrl", containsString("defaults/user-avatar.png")));
     }
 
     @Test

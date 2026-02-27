@@ -10,7 +10,7 @@ public record UserDetailResponse(
         String phone,
         String cpf,
         String role,
-        String profileImageKey,
+        String profileImageUrl,
         LocalDateTime createdAt
 ) {
 }
