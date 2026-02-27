@@ -7,14 +7,15 @@
 .wrapper::after {
   content: "";
   flex: 1;
-  background-image: url('/src/assets/login_page_background.png');
+  background-image: url("/src/assets/login_page_background.png");
   background-size: cover;
   background-position: center 15%;
   background-repeat: no-repeat;
 }
 
 .form {
-  border-right: 1px solid light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-7));
+  border-right: 1px solid
+    light-dark(var(--mantine-color-gray-3), var(--mantine-color-dark-7));
   height: 100vh;
   width: 100%;
   max-width: 450px;

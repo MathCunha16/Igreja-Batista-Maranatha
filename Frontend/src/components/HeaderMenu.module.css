@@ -1,0 +1,192 @@
+.header {
+  height: 90px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  padding: 0 var(--mantine-spacing-md);
+  background-color: light-dark(
+    rgba(255, 255, 255, 0.85),
+    rgba(26, 26, 26, 0.85)
+  );
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid
+    light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-5));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease;
+  box-shadow: light-dark(
+    0 4px 20px rgba(0, 0, 0, 0.05),
+    var(--mantine-shadow-header-glow)
+  );
+}
+
+.inner {
+  height: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.logo {
+  height: 100%;
+  max-height: 80px;
+  width: auto;
+  object-fit: contain;
+  transition: transform 0.2s ease;
+  filter: light-dark(none, brightness(0) invert(1));
+  transform: scale(1.6);
+  transform-origin: left center;
+
+  &:hover {
+    transform: scale(1.65);
+  }
+
+  @media (max-width: mantine-breakpoint-sm) {
+    max-height: 50px;
+    transform: scale(1.2);
+  }
+}
+
+.logoWrapper {
+  display: flex;
+  align-items: center;
+  border-radius: var(--mantine-radius-md);
+  transition: background-color 0.3s ease;
+}
+
+.links {
+  @media (max-width: 900px) {
+    display: none;
+  }
+}
+
+.link {
+  display: block;
+  line-height: 1;
+  padding: 8px 12px;
+  border-radius: var(--mantine-radius-sm);
+  text-decoration: none;
+  color: light-dark(var(--mantine-color-gray-7), var(--mantine-color-dark-1));
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 500;
+  transition: all 0.2s ease;
+
+  &:hover {
+    color: light-dark(var(--mantine-color-black), var(--mantine-color-white));
+    background-color: light-dark(
+      var(--mantine-color-gray-1),
+      var(--mantine-color-dark-6)
+    );
+  }
+}
+
+.linkActive {
+  color: light-dark(
+    var(--mantine-color-vibe-purple-7),
+    var(--mantine-color-vibe-purple-3)
+  );
+  background-color: light-dark(
+    var(--mantine-color-vibe-purple-0),
+    rgba(172, 88, 233, 0.15)
+  );
+  font-weight: 600;
+
+  &:hover {
+    background-color: light-dark(
+      var(--mantine-color-vibe-purple-1),
+      rgba(172, 88, 233, 0.25)
+    );
+  }
+}
+
+.burger {
+  @media (min-width: 900px) {
+    display: none;
+  }
+}
+
+.user {
+  color: light-dark(var(--mantine-color-black), var(--mantine-color-dark-0));
+  padding: 6px var(--mantine-spacing-sm);
+  border-radius: var(--mantine-radius-md);
+  transition: background-color 0.2s ease;
+
+  &:hover {
+    background-color: light-dark(
+      var(--mantine-color-gray-1),
+      var(--mantine-color-dark-6)
+    );
+  }
+}
+
+.userActive {
+  background-color: light-dark(
+    var(--mantine-color-gray-1),
+    var(--mantine-color-dark-6)
+  );
+}
+
+.hiddenMobile {
+  @media (max-width: 900px) {
+    display: none;
+  }
+}
+
+/* User Menu Details */
+.userEmail {
+  color: light-dark(var(--mantine-color-gray-6), var(--mantine-color-dark-2));
+  font-size: var(--mantine-font-size-xs);
+}
+
+.userMenuIcon {
+  color: light-dark(var(--mantine-color-gray-6), var(--mantine-color-dark-2));
+}
+
+/* Mobile Drawer Styles */
+.drawerHeader {
+  border-bottom: 1px solid
+    light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-6));
+  padding: var(--mantine-spacing-md);
+}
+
+.drawerBody {
+  padding: var(--mantine-spacing-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-sm);
+}
+
+.mobileLink {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+  color: light-dark(var(--mantine-color-gray-8), var(--mantine-color-dark-0));
+  font-size: var(--mantine-font-size-md);
+  font-weight: 600;
+  padding: var(--mantine-spacing-sm) var(--mantine-spacing-md);
+  border-radius: var(--mantine-radius-md);
+  transition: all 0.2s ease;
+
+  &:hover {
+    background-color: light-dark(
+      var(--mantine-color-gray-1),
+      var(--mantine-color-dark-6)
+    );
+  }
+}
+
+.mobileLinkActive {
+  background-color: light-dark(
+    var(--mantine-color-vibe-purple-0),
+    rgba(172, 88, 233, 0.15)
+  );
+  color: light-dark(
+    var(--mantine-color-vibe-purple-7),
+    var(--mantine-color-vibe-purple-3)
+  );
+}

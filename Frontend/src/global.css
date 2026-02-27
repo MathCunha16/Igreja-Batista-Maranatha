@@ -1,0 +1,22 @@
+.hero-pattern {
+  background-image:
+    linear-gradient(to bottom, rgba(13, 17, 23, 0.6), rgba(13, 17, 23, 0.95)),
+    url(https://lh3.googleusercontent.com/aida-public/AB6AXuDStYzPOUMX05zvkcZokl1VFy6heFqLFOYJU_va185iDXZC11V3WdMEUpG8O23k0jasd-kYjcmqVAdrU2q95NmpAbeki9oLDlcN20gZloCF4e5cwY2bLc0yCehWufQrh0G8RqSCCvrXSTRyYO-F9bCa0BCyVecdf_kA3G4xqKUuwnRYf2cJwAcm38500nV6yWu4xEIDS2Edj3oqkBjWUIoGbzAOv9jm5M7p7rnwj0G0TZDO5ED43HPmLf9_jmxvpDvnQyQRb99W2-GJ);
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}
+
+.glass-panel {
+  background: rgba(26, 27, 58, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.text-gradient {
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-image: linear-gradient(135deg, #4dabf7, #da77f2);
+}

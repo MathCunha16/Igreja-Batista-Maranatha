@@ -1,0 +1,135 @@
+.footer {
+  margin-top: 120px;
+  padding-top: calc(var(--mantine-spacing-xl) * 2);
+  padding-bottom: calc(var(--mantine-spacing-xl) * 2);
+  background-color: light-dark(
+    var(--mantine-color-gray-0),
+    var(--mantine-color-dark-6)
+  );
+  border-top: 1px solid
+    light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-5));
+}
+
+.logoWrapper {
+  max-width: 170px;
+  overflow: visible;
+
+  @media (max-width: mantine-breakpoint-sm) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    margin-bottom: 70px; /* Forçar distância manual da logo explodida */
+    max-width: 100%;
+    overflow: visible; /* A imagem precisa vazar da caixa sem engolir quem ta embaixo */
+  }
+}
+
+.inner {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+
+  @media (max-width: mantine-breakpoint-sm) {
+    flex-direction: column;
+    align-items: center;
+  }
+}
+
+.logo {
+  max-width: 170px;
+  width: 100%;
+  height: auto;
+  object-fit: contain;
+  filter: light-dark(none, brightness(0) invert(1));
+  transform: scale(1.6);
+  transform-origin: left center;
+
+  @media (max-width: mantine-breakpoint-sm) {
+    transform-origin: center center;
+    margin: 0 auto calc(var(--mantine-spacing-xl) * 2) auto;
+    transform: scale(1.2);
+    max-width: 120px;
+  }
+}
+
+.description {
+  margin-top: 5px;
+
+  @media (max-width: mantine-breakpoint-sm) {
+    margin-top: var(--mantine-spacing-xs);
+    text-align: center;
+  }
+}
+
+.inner {
+  display: flex;
+  justify-content: space-between;
+
+  @media (max-width: mantine-breakpoint-sm) {
+    flex-direction: column;
+    align-items: center;
+  }
+}
+
+.groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--mantine-spacing-xl);
+
+  @media (max-width: mantine-breakpoint-sm) {
+    justify-content: center;
+    gap: var(--mantine-spacing-md);
+  }
+}
+
+.wrapper {
+  width: 160px;
+
+  @media (max-width: mantine-breakpoint-sm) {
+    width: 100%;
+    text-align: center;
+    margin-bottom: var(--mantine-spacing-md);
+  }
+}
+
+.link {
+  display: block;
+  color: light-dark(var(--mantine-color-gray-6), var(--mantine-color-dark-1));
+  font-size: var(--mantine-font-size-sm);
+  padding-top: 3px;
+  padding-bottom: 3px;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.title {
+  font-size: var(--mantine-font-size-lg);
+  font-weight: 500;
+  font-family: Outfit, var(--mantine-font-family);
+  margin-bottom: calc(var(--mantine-spacing-xs) / 2);
+  color: light-dark(var(--mantine-color-black), var(--mantine-color-white));
+}
+
+.afterFooter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: var(--mantine-spacing-xl);
+  padding-top: var(--mantine-spacing-xl);
+  padding-bottom: var(--mantine-spacing-xl);
+  border-top: 1px solid
+    light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-4));
+
+  @media (max-width: mantine-breakpoint-sm) {
+    flex-direction: column;
+  }
+}
+
+.social {
+  @media (max-width: mantine-breakpoint-sm) {
+    margin-top: var(--mantine-spacing-xs);
+  }
+}

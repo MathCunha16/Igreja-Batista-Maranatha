@@ -7,23 +7,20 @@ import {
   Text,
   TextInput,
   Title,
-} from '@mantine/core';
-import { useForm } from '@mantine/form';
-import { useMutation } from '@tanstack/react-query';
-import { useNavigate } from 'react-router-dom';
-import { z } from 'zod';
-import { api } from '../api/client';
-import { useAuthStore } from '../store/useAuthStore';
-import classes from './Login.module.css';
+} from "@mantine/core";
+import { useForm } from "@mantine/form";
+import { useMutation } from "@tanstack/react-query";
+import { useNavigate } from "react-router-dom";
+import { z } from "zod";
+import { api } from "../api/client";
+import { useAuthStore } from "../store/useAuthStore";
+import classes from "./Login.module.css";
 
 const loginSchema = z.object({
-  email: z
-    .string()
-    .min(1, { message: 'O e-mail é obrigatório' })
-    .email({ message: 'Digite um email válido' }),
+  email: z.email({ message: "Digite um email válido" }),
   senha: z
     .string()
-    .min(6, { message: 'A senha deve ter pelo menos 6 caracteres' }),
+    .min(6, { message: "A senha deve ter pelo menos 6 caracteres" }),
   lembrarMe: z.boolean().default(false),
 });
 
@@ -33,8 +30,8 @@ export function Login() {
 
   const form = useForm({
     initialValues: {
-      email: '',
-      senha: '',
+      email: "",
+      senha: "",
       lembrarMe: false,
     },
     validate: (values) => {
@@ -56,7 +53,7 @@ export function Login() {
 
   const loginMutation = useMutation({
     mutationFn: async (valores: typeof form.values) => {
-      const resposta = await api.post('/auth/login', {
+      const resposta = await api.post("/auth/login", {
         email: valores.email,
         password: valores.senha,
       });
@@ -64,12 +61,12 @@ export function Login() {
     },
     onSuccess: (dados) => {
       setAuthData(dados.accessToken, dados.refreshToken, dados.expiresIn);
-      navigate('/'); 
+      navigate("/");
     },
     onError: (erro) => {
-      console.error('Falha no login:', erro);
-      form.setFieldError('email', 'E-mail ou senha incorretos');
-      form.setFieldError('senha', 'E-mail ou senha incorretos');
+      console.error("Falha no login:", erro);
+      form.setFieldError("email", "E-mail ou senha incorretos");
+      form.setFieldError("senha", "E-mail ou senha incorretos");
     },
   });
 
@@ -90,7 +87,7 @@ export function Login() {
             placeholder="seuemail@email.com"
             size="md"
             radius="md"
-            {...form.getInputProps('email')}
+            {...form.getInputProps("email")}
           />
           <PasswordInput
             label="Senha"
@@ -98,20 +95,20 @@ export function Login() {
             mt="md"
             size="md"
             radius="md"
-            {...form.getInputProps('senha')}
+            {...form.getInputProps("senha")}
           />
           <Checkbox
             label="Lembrar-me"
             mt="xl"
             size="md"
-            {...form.getInputProps('lembrarMe', { type: 'checkbox' })}
+            {...form.getInputProps("lembrarMe", { type: "checkbox" })}
           />
-          
-          <Button 
-            type="submit" 
-            fullWidth 
-            mt="xl" 
-            size="md" 
+
+          <Button
+            type="submit"
+            fullWidth
+            mt="xl"
+            size="md"
             radius="md"
             loading={loginMutation.isPending}
           >
@@ -120,7 +117,7 @@ export function Login() {
         </form>
 
         <Text ta="center" mt="md">
-          Não tem uma conta?{' '}
+          Não tem uma conta?{" "}
           <Anchor href="#" fw={500} onClick={(event) => event.preventDefault()}>
             Crie uma conta
           </Anchor>
