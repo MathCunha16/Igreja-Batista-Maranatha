@@ -9,6 +9,6 @@ import org.mapstruct.Mapping;
 @Mapper(componentModel = "spring", uses = UrlMapperConfig.class)
 public interface MinistryWebMapper {
 
-    @Mapping(source = "imageKey", target = "imageKey", qualifiedByName = "fullUrl")
+    @Mapping(source = "imageKey", target = "imageUrl", qualifiedByName = "fullUrl")
     MinistryViewResponse toViewResponse(Ministry ministry);
 }

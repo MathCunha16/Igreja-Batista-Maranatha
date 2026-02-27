@@ -11,6 +11,6 @@ import org.mapstruct.Mapping;
 public interface NoticeWebMapper {
 
     @Mapping(source = "isHighlighted", target = "highlighted")
-    @Mapping(source = "imageKey", target = "imageKey", qualifiedByName = "fullUrl")
+    @Mapping(source = "imageKey", target = "imageUrl", qualifiedByName = "fullUrl")
     NoticeViewResponse toResponse(Notice notice);
 }

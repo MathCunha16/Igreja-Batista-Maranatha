@@ -4,6 +4,6 @@ import java.util.UUID;
 
 public record CreateUserResponse(
         UUID id,
-        String profileImageKey
+        String profileImageUrl
 ) {
 }

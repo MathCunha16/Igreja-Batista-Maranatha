@@ -16,14 +16,14 @@ public abstract class UserWebMapper {
 
     public abstract CreateUserCommand toCommand(CreateUserRequest request);
 
-    @Mapping(target = "profileImageKey", source = "profileImageKey", qualifiedByName = "fullUrl")
+    @Mapping(target = "profileImageUrl", source = "profileImageKey", qualifiedByName = "fullUrl")
     public abstract CreateUserResponse toCreateResponse(User user);
 
     @Mapping(target = "cpf", source = "cpf", qualifiedByName = "maskCpf")
-    @Mapping(target = "profileImageKey", source = "profileImageKey", qualifiedByName = "fullUrl")
+    @Mapping(target = "profileImageUrl", source = "profileImageKey", qualifiedByName = "fullUrl")
     public abstract UserDetailResponse toDetailResponse(User user);
 
-    @Mapping(target = "profileImageKey", source = "profileImageKey", qualifiedByName = "fullUrl")
+    @Mapping(target = "profileImageUrl", source = "profileImageKey", qualifiedByName = "fullUrl")
     public abstract UserSummaryResponse toSummaryResponse(User user);
 
     // ---- Mask CPF ----
