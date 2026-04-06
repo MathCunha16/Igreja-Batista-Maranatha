@@ -67,7 +67,7 @@ createRoot(document.getElementById("root")!).render(
     <QueryClientProvider client={queryClient}>
       <MantineProvider
         theme={theme}
-        defaultColorScheme="dark"
+        forceColorScheme="dark"
         withGlobalClasses
         withCssVariables
       >

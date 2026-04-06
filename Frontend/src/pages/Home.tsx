@@ -1,11 +1,22 @@
 import { HeaderMenu } from "../components/HeaderMenu";
 import { Footer } from "../components/Footer";
+import { HeroHeader } from "../components/HeroHeader";
+import { WelcomeGrid } from "../components/WelcomeGrid";
+import { LatestService } from "../components/LatestService";
+import { FeaturedMinistries } from "../components/FeaturedMinistries";
+import { NextEvent } from "../components/NextEvent";
+import { JoinUs } from "../components/JoinUs";
 
 export function Home() {
   return (
     <>
       <HeaderMenu />
-      <h1>Página Inicial da Maranatha</h1>
+      <HeroHeader />
+      <WelcomeGrid />
+      <LatestService />
+      <FeaturedMinistries />
+      <NextEvent />
+      <JoinUs />
       <Footer />
     </>
   );

@@ -1,12 +1,11 @@
 import { useState, useEffect } from "react";
 import { NavLink as RouterNavLink, useLocation } from "react-router-dom";
 import {
-  IconSun,
-  IconMoonStars,
   IconLogout,
   IconSettings,
   IconUser,
   IconChevronDown,
+  IconUserPlus,
 } from "@tabler/icons-react";
 import cx from "clsx";
 import {
@@ -18,17 +17,15 @@ import {
   Menu,
   Text,
   UnstyledButton,
-  useMantineColorScheme,
-  ActionIcon,
 } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import classes from "./HeaderMenu.module.css";
-import logoMaranatha from "../assets/logo_maranatha_header.png";
+
 import { useAuthStore } from "../store/useAuthStore";
 import { useUserProfile } from "../api/useUserProfile";
 
 const links = [
-  { link: "/", label: "Home" },
+  { link: "/", label: "Início" },
   { link: "/cultos", label: "Cultos" },
   { link: "/ministerios", label: "Ministérios" },
   { link: "/eventos", label: "Eventos" },
@@ -41,21 +38,29 @@ const links = [
 export function HeaderMenu() {
   const [opened, { toggle, close }] = useDisclosure(false);
   const [userMenuOpened, setUserMenuOpened] = useState(false);
-  const { colorScheme, toggleColorScheme } = useMantineColorScheme();
+  const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
+  
   const authStore = useAuthStore();
-  const { data: userData, isLoading} = useUserProfile();
+  
+  const { data: userProfile, isLoading } = useUserProfile();
+  
   const isAuthenticated = !!authStore.accessToken;
-  const userName = userData?.fullName || "Visitante";
-  const userRole = userData?.role === 'ADMIN' ? 'Administrador' : 'Membro';
-  const avatarUrl = userData?.profileImageKey 
-    ? `http://localhost:8080/api/v1/files/${userData.profileImageKey}` 
-    : undefined;
-
+  const userName = isLoading ? "Carregando..." : (userProfile?.fullName || "Visitante");
+  const userRoleText = userProfile?.role === 'ADMIN' ? 'Administrador' : 'Membro da Igreja';
 
   useEffect(() => {
     close();
   }, [location.pathname, close]);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 50);
+    };
+    window.addEventListener("scroll", handleScroll);
+    handleScroll();
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   const items = links.map((link) => (
     <RouterNavLink
@@ -81,51 +86,29 @@ export function HeaderMenu() {
     </RouterNavLink>
   ));
 
-  const isAuthenticated = !!authStore.accessToken;
-  const userName = isAuthenticated ? "Usuário" : "Visitante";
-  const userEmail = isAuthenticated
-    ? "Membro da Igreja"
-    : "Entrar ou Cadastrar";
+  const isHome = location.pathname === "/";
+  const isTransparent = isHome && !scrolled && !opened;
 
   return (
-    <header className={classes.header}>
+    <header className={cx(classes.header, { [classes.transparent]: isTransparent })}>
       <Container size="xl" className={classes.inner}>
-        <Group>
+        <div className={classes.logoContainer}>
           <Burger
             opened={opened}
             onClick={toggle}
             className={classes.burger}
             size="sm"
           />
-          <RouterNavLink to="/" className={classes.logoWrapper}>
-            <img
-              src={logoMaranatha}
-              alt="Logo Igreja Batista Maranatha"
-              className={classes.logo}
-            />
+          <RouterNavLink to="/" className={classes.logoWrapper} aria-label="Home">
+            <div className={classes.logo} />
           </RouterNavLink>
-        </Group>
+        </div>
 
         <Group gap={5} className={classes.links}>
           {items}
         </Group>
 
         <Group>
-          <ActionIcon
-            variant="default"
-            size="lg"
-            radius="md"
-            aria-label="Toggle color scheme"
-            onClick={() => toggleColorScheme()}
-            className={classes.hiddenMobile}
-          >
-            {colorScheme === "dark" ? (
-              <IconSun size={18} stroke={1.5} />
-            ) : (
-              <IconMoonStars size={18} stroke={1.5} />
-            )}
-          </ActionIcon>
-
           <Menu
             width={260}
             position="bottom-end"
@@ -141,25 +124,23 @@ export function HeaderMenu() {
                 })}
               >
                 <Group gap={10}>
-                  <Avatar
-                    alt={userName}
-                    radius="xl"
-                    size={32}
-                    color="vibe-purple"
+                  <Avatar 
+                    src={userProfile?.profileImageUrl} 
+                    alt={userName} 
+                    radius="xl" 
+                    size={42} 
+                    color="vibe-purple" 
                   />
+                  
                   <div style={{ flex: 1 }} className={classes.hiddenMobile}>
                     <Text size="sm" fw={600} lh={1} mr={3}>
                       {userName}
                     </Text>
                     <Text className={classes.userEmail} mt={3}>
-                      {userEmail}
+                      {isAuthenticated ? userRoleText : "Entrar ou Cadastrar"}
                     </Text>
                   </div>
-                  <IconChevronDown
-                    size={14}
-                    stroke={1.5}
-                    className={cx(classes.hiddenMobile, classes.userMenuIcon)}
-                  />
+                  <IconChevronDown size={14} stroke={1.5} className={cx(classes.hiddenMobile, classes.userMenuIcon)} />
                 </Group>
               </UnstyledButton>
             </Menu.Target>
@@ -194,6 +175,13 @@ export function HeaderMenu() {
                   >
                     Fazer Login
                   </Menu.Item>
+                  <Menu.Item
+                    component={RouterNavLink}
+                    to="/register"
+                    leftSection={<IconUserPlus size={16} stroke={1.5} />}
+                  >
+                    Cadastrar
+                  </Menu.Item>
                 </>
               )}
             </Menu.Dropdown>
@@ -216,32 +204,6 @@ export function HeaderMenu() {
       >
         {mobileItems}
 
-        <Group
-          justify="space-between"
-          mt="xl"
-          pt="md"
-          style={{
-            borderTop:
-              "1px solid light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-6))",
-          }}
-        >
-          <Text size="sm" fw={600}>
-            Tema Visual
-          </Text>
-          <ActionIcon
-            variant="default"
-            size="lg"
-            radius="md"
-            aria-label="Toggle color scheme"
-            onClick={() => toggleColorScheme()}
-          >
-            {colorScheme === "dark" ? (
-              <IconSun size={18} stroke={1.5} />
-            ) : (
-              <IconMoonStars size={18} stroke={1.5} />
-            )}
-          </ActionIcon>
-        </Group>
       </Drawer>
     </header>
   );

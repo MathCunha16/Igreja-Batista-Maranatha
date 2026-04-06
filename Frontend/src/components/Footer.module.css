@@ -1,13 +1,11 @@
 .footer {
-  margin-top: 120px;
   padding-top: calc(var(--mantine-spacing-xl) * 2);
   padding-bottom: calc(var(--mantine-spacing-xl) * 2);
   background-color: light-dark(
     var(--mantine-color-gray-0),
-    var(--mantine-color-dark-6)
+    var(--mantine-color-dark-9)
   );
-  border-top: 1px solid
-    light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-5));
+  border-top: 1px solid light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-6));
 }
 
 .logoWrapper {
@@ -37,19 +35,33 @@
 }
 
 .logo {
-  max-width: 170px;
-  width: 100%;
-  height: auto;
-  object-fit: contain;
-  filter: light-dark(none, brightness(0) invert(1));
-  transform: scale(1.6);
+  width: 170px;
+  max-width: 100%;
+  aspect-ratio: 3240 / 4050;
+  background: linear-gradient(45deg, var(--mantine-color-vibe-purple-6), var(--mantine-color-blue-6));
+  -webkit-mask-image: url('../assets/logo_footer.svg');
+  -webkit-mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: left center;
+  mask-image: url('../assets/logo_footer.svg');
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: left center;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+  transform: scale(1.4);
   transform-origin: left center;
+
+  &:hover {
+    opacity: 0.85;
+  }
 
   @media (max-width: mantine-breakpoint-sm) {
     transform-origin: center center;
     margin: 0 auto calc(var(--mantine-spacing-xl) * 2) auto;
     transform: scale(1.2);
-    max-width: 120px;
+    width: 120px;
+    -webkit-mask-position: center center;
+    mask-position: center center;
   }
 }
 
@@ -72,14 +84,16 @@
   }
 }
 
-.groups {
+.groupsContainer {
   display: flex;
   flex-wrap: wrap;
   gap: var(--mantine-spacing-xl);
 
   @media (max-width: mantine-breakpoint-sm) {
-    justify-content: center;
-    gap: var(--mantine-spacing-md);
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    gap: var(--mantine-spacing-lg);
   }
 }
 
@@ -87,7 +101,11 @@
   width: 160px;
 
   @media (max-width: mantine-breakpoint-sm) {
+    flex: 1 1 100%;
     width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     text-align: center;
     margin-bottom: var(--mantine-spacing-md);
   }

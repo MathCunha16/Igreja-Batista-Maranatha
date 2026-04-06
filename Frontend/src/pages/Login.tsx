@@ -118,7 +118,7 @@ export function Login() {
 
         <Text ta="center" mt="md">
           Não tem uma conta?{" "}
-          <Anchor href="#" fw={500} onClick={(event) => event.preventDefault()}>
+          <Anchor onClick={() => navigate("/register")} fw={500} style={{ cursor: "pointer" }}>
             Crie uma conta
           </Anchor>
         </Text>

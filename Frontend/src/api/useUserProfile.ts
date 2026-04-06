@@ -6,7 +6,7 @@ export interface UserProfile {
   id: string;
   fullName: string;
   role: "ADMIN" | "MEMBER";
-  profileImageKey: string | null;
+  profileImageUrl: string | null;
 }
 
 export function useUserProfile() {

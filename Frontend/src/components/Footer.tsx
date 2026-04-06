@@ -1,6 +1,6 @@
 import { IconBrandInstagram, IconBrandYoutube } from "@tabler/icons-react";
 import { ActionIcon, Container, Group, Text } from "@mantine/core";
-import logoMaranatha from "../assets/logo_maranatha_footer.png";
+
 import classes from "./Footer.module.css";
 
 const data = [
@@ -57,14 +57,10 @@ export function Footer() {
   return (
     <footer className={classes.footer}>
       <Container className={classes.inner}>
-        <div className={classes.logoWrapper}>
-          <img
-            src={logoMaranatha}
-            alt="Logo Igreja Batista Maranatha"
-            className={classes.logo}
-          />
+        <div className={classes.logoWrapper} aria-label="Logo Igreja Batista Maranatha">
+          <div className={classes.logo} />
         </div>
-        <div className={classes.groups}>{groups}</div>
+        <div className={classes.groupsContainer}>{groups}</div>
       </Container>
       <Container className={classes.afterFooter}>
         <Text c="dimmed" size="sm">
