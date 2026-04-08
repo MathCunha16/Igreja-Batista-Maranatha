@@ -1,11 +1,7 @@
 package br.com.maranatha.infrastructure.configuration;
 
-import br.com.maranatha.application.impl.culto.CreateCultoImpl;
-import br.com.maranatha.application.impl.culto.GetAllCultosImpl;
-import br.com.maranatha.application.impl.culto.GetCultoByIdImpl;
-import br.com.maranatha.application.port.in.culto.CreateCultoUseCase;
-import br.com.maranatha.application.port.in.culto.GetAllCultosUseCase;
-import br.com.maranatha.application.port.in.culto.GetCultoByIdUseCase;
+import br.com.maranatha.application.impl.culto.*;
+import br.com.maranatha.application.port.in.culto.*;
 import br.com.maranatha.application.port.out.persistence.CultoRepositoryPort;
 import br.com.maranatha.application.port.out.storage.FileStoragePort;
 import br.com.maranatha.application.utils.FileStorageUtil;
@@ -34,5 +30,32 @@ public class CultoBeanConfig {
     @Bean
     public GetAllCultosUseCase getAllCultosUseCase(CultoRepositoryPort cultoRepositoryPort) {
         return new GetAllCultosImpl(cultoRepositoryPort);
+    }
+
+    @Bean
+    public DeleteCultoByIdUseCase deleteCultoByIdUseCase(
+            CultoRepositoryPort cultoRepositoryPort,
+            FileStoragePort fileStoragePort,
+            FileStorageUtil fileStorageUtil) {
+        return new DeleteCultoByIdImpl(
+                cultoRepositoryPort,
+                fileStoragePort,
+                fileStorageUtil);
+    }
+
+    @Bean
+    public UpdateCultoUseCase updateCultoUseCase(CultoRepositoryPort cultoRepositoryPort,
+                                                 FileStoragePort fileStoragePort,
+                                                 FileStorageUtil fileStorageUtil)
+    {
+        return new UpdateCultoImpl(
+                cultoRepositoryPort,
+                fileStoragePort,
+                fileStorageUtil);
+    }
+
+    @Bean
+    public SearchCultosUseCase searchCultosUseCase(CultoRepositoryPort cultoRepositoryPort) {
+        return new SearchCultosImpl(cultoRepositoryPort);
     }
 }

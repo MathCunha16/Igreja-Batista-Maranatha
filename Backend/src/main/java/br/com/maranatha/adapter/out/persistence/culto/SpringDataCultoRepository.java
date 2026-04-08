@@ -14,7 +14,6 @@ import java.util.UUID;
 public interface SpringDataCultoRepository extends JpaRepository<CultoEntity, UUID> {
 
     @NonNull
-    @EntityGraph(attributePaths = {"setlist", "setlist.song"})
     @Override
     Page<CultoEntity> findAll(@NonNull Pageable pageable);
 
@@ -26,7 +25,8 @@ public interface SpringDataCultoRepository extends JpaRepository<CultoEntity, UU
     @Query("""
                SELECT c FROM CultoEntity c
                WHERE (:term IS NULL OR :term = '' OR
-                     LOWER(c.title) LIKE LOWER(CONCAT('%', :term, '%')))
+                     LOWER(c.title) LIKE LOWER(CONCAT('%', :term, '%')) OR
+                     LOWER(c.preacherName) LIKE LOWER(CONCAT('%', :term, '%')))
                ORDER BY c.date DESC
     """)
     Page<CultoEntity> search(@Param("term") String term, Pageable pageable);

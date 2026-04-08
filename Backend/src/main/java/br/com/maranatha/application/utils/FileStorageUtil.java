@@ -88,6 +88,31 @@ public class FileStorageUtil {
         return (extensionValid || contentType != null) && contentTypeValid;
     }
 
+    public String extractFileKeyFromUrl(String url) {
+        if (url == null || url.isBlank()) return null;
+
+        String endpoint = storageProperties.getPublicUrl();
+        String bucket = storageProperties.getBucketName();
+
+        // Remove the public URL prefix
+        String stripped = url;
+        if (endpoint != null && !endpoint.isBlank()) {
+            String normalizedEndpoint = endpoint.endsWith("/") ? endpoint : endpoint + "/";
+            if (stripped.startsWith(normalizedEndpoint)) {
+                stripped = stripped.substring(normalizedEndpoint.length());
+            }
+        }
+
+        // Remove bucket name prefix if present
+        String bucketPrefix = bucket + "/";
+        if (stripped.startsWith(bucketPrefix)) {
+            stripped = stripped.substring(bucketPrefix.length());
+        }
+
+        return stripped;
+    }
+
+
     public void deleteSilently(FileStoragePort storagePort, String fileKey) {
         if (fileKey == null || fileKey.isBlank()) return;
 
