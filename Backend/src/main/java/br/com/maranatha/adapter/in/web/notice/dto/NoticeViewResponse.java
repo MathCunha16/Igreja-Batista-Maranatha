@@ -7,7 +7,7 @@ public record NoticeViewResponse(
         UUID id,
         String title,
         String content,
-        String imageKey,
+        String imageUrl,
         Boolean highlighted,
         LocalDateTime createdAt
 ) {

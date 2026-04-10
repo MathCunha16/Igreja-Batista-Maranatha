@@ -8,7 +8,7 @@ public record MinistryViewResponse(
         String name,
         String description,
         UUID leaderId,
-        String imageKey,
+        String imageUrl,
         LocalDateTime createdAt
 ) {
 }

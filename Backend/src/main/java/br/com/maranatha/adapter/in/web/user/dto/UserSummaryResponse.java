@@ -6,6 +6,6 @@ public record UserSummaryResponse(
         UUID id,
         String fullName,
         String role,
-        String profileImageKey
+        String profileImageUrl
 ) {
 }
