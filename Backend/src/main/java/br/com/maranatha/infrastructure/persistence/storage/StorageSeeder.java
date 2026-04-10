@@ -39,11 +39,7 @@ public class StorageSeeder implements CommandLineRunner {
                 minioClient.makeBucket(MakeBucketArgs.builder().bucket(bucketName).build());
             }
 
-<<<<<<< feature/cultos
-            setPublicFolderPolicy(bucketName, "cultos");
-=======
             setPublicFolderPolicy(bucketName);
->>>>>>> main
 
             if (!isObjectExist(bucketName, objectKey)) {
                 uploadDefaultAvatar(bucketName, objectKey);
@@ -53,36 +49,6 @@ public class StorageSeeder implements CommandLineRunner {
 
         } catch (Exception e) {
             logger.error("Error seeding MinIO storage", e);
-        }
-    }
-
-    private void setPublicFolderPolicy(String bucketName, String folderName) {
-        try {
-            String policyJson = """
-                {
-                  "Version": "2012-10-17",
-                  "Statement": [
-                    {
-                      "Effect": "Allow",
-                      "Principal": {"AWS": ["*"]},
-                      "Action": ["s3:GetObject"],
-                      "Resource": ["arn:aws:s3:::%s/%s/*"]
-                    }
-                  ]
-                }
-                """.formatted(bucketName, folderName);
-
-            minioClient.setBucketPolicy(
-                    SetBucketPolicyArgs.builder()
-                            .bucket(bucketName)
-                            .config(policyJson)
-                            .build()
-            );
-
-            logger.info("Access Policy: Folder '{}' set as public in bucket: '{}'.", folderName, bucketName);
-
-        } catch (Exception e) {
-            logger.error("Error trying to apply public folder policy in folder: '{}'", folderName, e);
         }
     }
 
@@ -123,9 +89,6 @@ public class StorageSeeder implements CommandLineRunner {
             throw new IllegalStateException("Unknown error verifying object", e);
         }
     }
-<<<<<<< feature/cultos
-}
-=======
 
     private void setPublicFolderPolicy(String bucketName) {
         try {
@@ -155,9 +118,9 @@ public class StorageSeeder implements CommandLineRunner {
                             .config(policyJson)
                             .build()
             );
+            logger.info("Access Policy: Folders set as public in bucket: '{}'.", bucketName);
         } catch (Exception e) {
             logger.error("Error applying public folder policy", e);
         }
     }
 }
->>>>>>> main
