@@ -3,8 +3,11 @@ package br.com.maranatha.application.impl.culto;
 import br.com.maranatha.application.exception.BusinessRuleException;
 import br.com.maranatha.application.exception.InvalidImageException;
 import br.com.maranatha.application.exception.InvalidYouTubeUrlException;
+import br.com.maranatha.application.exception.ResourceNotFoundException;
 import br.com.maranatha.application.port.in.culto.CreateCultoCommand;
+import br.com.maranatha.application.port.in.culto.SetListItemCommand;
 import br.com.maranatha.application.port.out.persistence.CultoRepositoryPort;
+import br.com.maranatha.application.port.out.persistence.SongRepositoryPort;
 import br.com.maranatha.application.port.out.storage.FileStoragePort;
 import br.com.maranatha.application.utils.FileStorageUtil;
 import br.com.maranatha.domain.model.Culto;
@@ -21,6 +24,7 @@ import java.io.ByteArrayInputStream;
 import java.io.InputStream;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -33,6 +37,9 @@ class CreateCultoImplTest {
     private CultoRepositoryPort cultoRepositoryPort;
 
     @Mock
+    private SongRepositoryPort songRepositoryPort;
+
+    @Mock
     private FileStoragePort fileStoragePort;
 
     @Mock
@@ -40,6 +47,77 @@ class CreateCultoImplTest {
 
     @InjectMocks
     private CreateCultoImpl useCase;
+
+    @Test
+    @DisplayName("Should create culto successfully with setlist songs")
+    void shouldCreateCultoSuccessfullyWithSetlist() {
+        // ARRANGE
+        UUID songId = UUID.randomUUID();
+        CreateCultoCommand command = new CreateCultoCommand(
+                "Culto with Songs",
+                LocalDateTime.now(),
+                null,
+                "Preacher",
+                null,
+                "https://youtube.com/watch?v=123",
+                null,
+                null,
+                null,
+                List.of(new SetListItemCommand(songId, 1))
+        );
+
+        try (MockedStatic<br.com.maranatha.application.utils.YouTubeIdExtractorUtil> mocked =
+                     mockStatic(br.com.maranatha.application.utils.YouTubeIdExtractorUtil.class)) {
+
+            mocked.when(() -> br.com.maranatha.application.utils.YouTubeIdExtractorUtil.extract(anyString()))
+                    .thenReturn("123");
+
+            when(songRepositoryPort.existsById(songId)).thenReturn(true);
+            when(cultoRepositoryPort.save(any(Culto.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+            // ACT
+            Culto result = useCase.execute(command);
+
+            // ASSERT
+            assertNotNull(result);
+            assertEquals(1, result.getSetList().size());
+            assertEquals(songId, result.getSetList().getFirst().getSongId());
+            verify(songRepositoryPort).existsById(songId);
+        }
+    }
+
+    @Test
+    @DisplayName("Should throw ResourceNotFoundException when song in setlist does not exist")
+    void shouldThrowExceptionWhenSongDoesNotExist() {
+        // ARRANGE
+        UUID songId = UUID.randomUUID();
+        CreateCultoCommand command = new CreateCultoCommand(
+                "Culto with Invalid Song",
+                LocalDateTime.now(),
+                null,
+                "Preacher",
+                null,
+                "https://youtube.com/watch?v=123",
+                null,
+                null,
+                null,
+                List.of(new SetListItemCommand(songId, 1))
+        );
+
+        try (MockedStatic<br.com.maranatha.application.utils.YouTubeIdExtractorUtil> mocked =
+                     mockStatic(br.com.maranatha.application.utils.YouTubeIdExtractorUtil.class)) {
+
+            mocked.when(() -> br.com.maranatha.application.utils.YouTubeIdExtractorUtil.extract(anyString()))
+                    .thenReturn("123");
+
+            when(songRepositoryPort.existsById(songId)).thenReturn(false);
+
+            // ACT & ASSERT
+            assertThrows(ResourceNotFoundException.class, () -> useCase.execute(command));
+            verify(songRepositoryPort).existsById(songId);
+            verify(cultoRepositoryPort, never()).save(any());
+        }
+    }
 
     @Test
     @DisplayName("Should create culto successfully when PHOTO is provided (upload + public url + persist)")

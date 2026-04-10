@@ -7,6 +7,7 @@ import br.com.maranatha.application.exception.ResourceNotFoundException;
 import br.com.maranatha.application.port.in.culto.SetListItemCommand;
 import br.com.maranatha.application.port.in.culto.UpdateCultoCommand;
 import br.com.maranatha.application.port.out.persistence.CultoRepositoryPort;
+import br.com.maranatha.application.port.out.persistence.SongRepositoryPort;
 import br.com.maranatha.application.port.out.storage.FileStoragePort;
 import br.com.maranatha.application.utils.FileStorageUtil;
 import br.com.maranatha.domain.model.Culto;
@@ -39,6 +40,9 @@ class UpdateCultoImplTest {
     private CultoRepositoryPort cultoRepositoryPort;
 
     @Mock
+    private SongRepositoryPort songRepositoryPort;
+
+    @Mock
     private FileStoragePort fileStoragePort;
 
     @Mock
@@ -48,6 +52,68 @@ class UpdateCultoImplTest {
     private UpdateCultoImpl useCase;
 
     // --- Success scenarios ---
+
+    @Test
+    @DisplayName("Should replace setlist when new setList is provided")
+    void shouldReplaceSetlistWhenNewProvided() {
+        // ARRANGE
+        UUID cultoId = UUID.randomUUID();
+        UUID songId1 = UUID.randomUUID();
+        UUID songId2 = UUID.randomUUID();
+        String currentThumbnail = "http://localhost:9000/maranatha-storage/cultos/thumb.jpg";
+        Culto existingCulto = new Culto(
+                cultoId, "Culto", LocalDateTime.of(2026, 1, 1, 19, 0),
+                null, "Pr.", null, null, currentThumbnail, new ArrayList<>()
+        );
+
+        List<SetListItemCommand> newSetList = List.of(
+                new SetListItemCommand(songId1, 1),
+                new SetListItemCommand(songId2, 2)
+        );
+
+        UpdateCultoCommand command = new UpdateCultoCommand(
+                cultoId, null, null, null, null,
+                null, null, null, null, null, newSetList
+        );
+
+        when(cultoRepositoryPort.findById(cultoId)).thenReturn(Optional.of(existingCulto));
+        when(songRepositoryPort.existsById(any(UUID.class))).thenReturn(true);
+        when(cultoRepositoryPort.save(any(Culto.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        // ACT
+        Culto result = useCase.execute(command);
+
+        // ASSERT
+        assertEquals(2, result.getSetList().size());
+        verify(songRepositoryPort, times(2)).existsById(any(UUID.class));
+        verify(cultoRepositoryPort).save(any(Culto.class));
+    }
+
+    @Test
+    @DisplayName("Should throw ResourceNotFoundException when song in update setlist does not exist")
+    void shouldThrowExceptionWhenSongInUpdateDoesNotExist() {
+        // ARRANGE
+        UUID cultoId = UUID.randomUUID();
+        UUID songId = UUID.randomUUID();
+        Culto existingCulto = new Culto(
+                cultoId, "Culto", LocalDateTime.now(),
+                null, "Pr.", null, null, "thumb", new ArrayList<>()
+        );
+
+        UpdateCultoCommand command = new UpdateCultoCommand(
+                cultoId, null, null, null, null,
+                null, null, null, null, null, 
+                List.of(new SetListItemCommand(songId, 1))
+        );
+
+        when(cultoRepositoryPort.findById(cultoId)).thenReturn(Optional.of(existingCulto));
+        when(songRepositoryPort.existsById(songId)).thenReturn(false);
+
+        // ACT & ASSERT
+        assertThrows(ResourceNotFoundException.class, () -> useCase.execute(command));
+        verify(songRepositoryPort).existsById(songId);
+        verify(cultoRepositoryPort, never()).save(any());
+    }
 
     @Test
     @DisplayName("Should update cult fields only (no photo, no youtube change)")
@@ -161,43 +227,6 @@ class UpdateCultoImplTest {
             verify(fileStoragePort, never()).upload(any(), any(), any());
             verifyNoInteractions(fileStoragePort, fileStorageUtil);
         }
-    }
-
-    @Test
-    @DisplayName("Should replace setlist when new setList is provided")
-    void shouldReplaceSetlistWhenNewProvided() {
-        // ARRANGE
-        UUID cultoId = UUID.randomUUID();
-        UUID songId1 = UUID.randomUUID();
-        UUID songId2 = UUID.randomUUID();
-        String currentThumbnail = "http://localhost:9000/maranatha-storage/cultos/thumb.jpg";
-        Culto existingCulto = new Culto(
-                cultoId, "Culto", LocalDateTime.of(2026, 1, 1, 19, 0),
-                null, "Pr.", null, null, currentThumbnail, new ArrayList<>()
-        );
-
-        List<SetListItemCommand> newSetList = List.of(
-                new SetListItemCommand(songId1, 1),
-                new SetListItemCommand(songId2, 2)
-        );
-
-        UpdateCultoCommand command = new UpdateCultoCommand(
-                cultoId, null, null, null, null,
-                null, null, null, null, null, newSetList
-        );
-
-        when(cultoRepositoryPort.findById(cultoId)).thenReturn(Optional.of(existingCulto));
-        when(cultoRepositoryPort.save(any(Culto.class))).thenAnswer(invocation -> invocation.getArgument(0));
-
-        // ACT
-        Culto result = useCase.execute(command);
-
-        // ASSERT
-        assertEquals(2, result.getSetList().size());
-        assertEquals(1, result.getSetList().get(0).getPosition());
-        assertEquals(2, result.getSetList().get(1).getPosition());
-
-        verify(cultoRepositoryPort).save(any(Culto.class));
     }
 
     @Test

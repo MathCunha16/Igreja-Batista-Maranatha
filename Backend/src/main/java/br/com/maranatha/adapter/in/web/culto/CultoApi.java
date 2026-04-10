@@ -1,8 +1,6 @@
 package br.com.maranatha.adapter.in.web.culto;
 
-import br.com.maranatha.adapter.in.web.culto.dto.CreateCultoRequest;
-import br.com.maranatha.adapter.in.web.culto.dto.CultoViewResponse;
-import br.com.maranatha.adapter.in.web.culto.dto.UpdateCultoRequest;
+import br.com.maranatha.adapter.in.web.culto.dto.*;
 import br.com.maranatha.adapter.in.web.exception.ApiErrorResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -159,4 +157,32 @@ public interface CultoApi {
             @Parameter(description = "Number of items per page", example = "10")
             @RequestParam(defaultValue = "10") int size
     );
+
+    @Operation(summary = "Add song to worship service setlist",
+            description = "Adds an existing song to the specified worship service setlist at a specific position.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "204", description = "Song added successfully"),
+            @ApiResponse(responseCode = "404", description = "Worship service or song not found"),
+            @ApiResponse(responseCode = "409", description = "Song already exists in this setlist")
+    })
+    @PostMapping("/{id}/songs")
+    ResponseEntity<Void> addSong(@PathVariable UUID id, @RequestBody @Valid AddSongRequest request);
+
+    @Operation(summary = "Remove song from worship service setlist",
+            description = "Removes a song from the specified worship service setlist.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "204", description = "Song removed successfully"),
+            @ApiResponse(responseCode = "404", description = "Worship service not found")
+    })
+    @DeleteMapping("/{id}/songs/{songId}")
+    ResponseEntity<Void> removeSong(@PathVariable UUID id, @PathVariable UUID songId);
+
+    @Operation(summary = "Reorder worship service setlist",
+            description = "Updates the positions of songs in the specified worship service setlist.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "204", description = "Setlist reordered successfully"),
+            @ApiResponse(responseCode = "404", description = "Worship service or song not found")
+    })
+    @PatchMapping("/{id}/songs/reorder")
+    ResponseEntity<Void> reorderSetlist(@PathVariable UUID id, @RequestBody @Valid ReorderSetlistRequest request);
 }

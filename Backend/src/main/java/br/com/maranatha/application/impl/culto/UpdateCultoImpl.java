@@ -4,10 +4,10 @@ import br.com.maranatha.application.exception.BusinessRuleException;
 import br.com.maranatha.application.exception.InvalidImageException;
 import br.com.maranatha.application.exception.InvalidYouTubeUrlException;
 import br.com.maranatha.application.exception.ResourceNotFoundException;
-import br.com.maranatha.application.port.in.culto.SetListItemCommand;
 import br.com.maranatha.application.port.in.culto.UpdateCultoCommand;
 import br.com.maranatha.application.port.in.culto.UpdateCultoUseCase;
 import br.com.maranatha.application.port.out.persistence.CultoRepositoryPort;
+import br.com.maranatha.application.port.out.persistence.SongRepositoryPort;
 import br.com.maranatha.application.port.out.storage.FileStoragePort;
 import br.com.maranatha.application.utils.FileStorageUtil;
 import br.com.maranatha.application.utils.YouTubeIdExtractorUtil;
@@ -20,14 +20,16 @@ import java.time.LocalDateTime;
 public class UpdateCultoImpl implements UpdateCultoUseCase {
 
     private final CultoRepositoryPort cultoRepositoryPort;
+    private final SongRepositoryPort songRepositoryPort;
     private final FileStoragePort fileStoragePort;
     private final FileStorageUtil fileStorageUtil;
 
     private static final String YOUTUBE_THUMBNAIL_PREFIX = "https://img.youtube.com/vi/";
     private static final Logger logger = LoggerFactory.getLogger(UpdateCultoImpl.class);
 
-    public UpdateCultoImpl(CultoRepositoryPort cultoRepositoryPort, FileStoragePort fileStoragePort, FileStorageUtil fileStorageUtil) {
+    public UpdateCultoImpl(CultoRepositoryPort cultoRepositoryPort, SongRepositoryPort songRepositoryPort, FileStoragePort fileStoragePort, FileStorageUtil fileStorageUtil) {
         this.cultoRepositoryPort = cultoRepositoryPort;
+        this.songRepositoryPort = songRepositoryPort;
         this.fileStoragePort = fileStoragePort;
         this.fileStorageUtil = fileStorageUtil;
     }
@@ -105,13 +107,16 @@ public class UpdateCultoImpl implements UpdateCultoUseCase {
         culto.setYoutubeVideoId(newYoutubeId);
 
         if (command.setList() != null) {
-            if (culto.getSetList() == null) {
-                culto.setSetList(new java.util.ArrayList<>());
-            }
-            culto.getSetList().clear();
-            for (SetListItemCommand item : command.setList()) {
-                culto.addSong(item.songId(), item.position());
-            }
+            java.util.List<br.com.maranatha.domain.model.CultoSetlistItem> newItems = command.setList().stream()
+                    .map(item -> {
+                        if (!songRepositoryPort.existsById(item.songId())) {
+                            throw new br.com.maranatha.application.exception.ResourceNotFoundException("Song", item.songId());
+                        }
+                        return new br.com.maranatha.domain.model.CultoSetlistItem(culto.getId(), item.songId(), item.position());
+                    })
+                    .toList();
+            
+            culto.updateSetlist(newItems);
         }
     }
 

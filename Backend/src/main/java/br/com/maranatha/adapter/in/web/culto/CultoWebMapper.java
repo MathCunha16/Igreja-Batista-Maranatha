@@ -1,15 +1,14 @@
 package br.com.maranatha.adapter.in.web.culto;
 
-import br.com.maranatha.adapter.in.web.culto.dto.CreateCultoRequest;
-import br.com.maranatha.adapter.in.web.culto.dto.CultoViewResponse;
-import br.com.maranatha.adapter.in.web.culto.dto.SetListItemRequest;
-import br.com.maranatha.adapter.in.web.culto.dto.UpdateCultoRequest;
+import br.com.maranatha.adapter.in.web.culto.dto.*;
 import br.com.maranatha.application.exception.FileUploadException;
 import br.com.maranatha.application.port.in.culto.CreateCultoCommand;
 import br.com.maranatha.application.port.in.culto.SetListItemCommand;
 import br.com.maranatha.application.port.in.culto.UpdateCultoCommand;
 import br.com.maranatha.domain.model.Culto;
+import br.com.maranatha.domain.model.CultoSetlistItem;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -25,7 +24,20 @@ public interface CultoWebMapper {
 
     List<SetListItemCommand> toCommandList(List<SetListItemRequest> request);
 
+    @Mapping(target = "setList", expression = "java(toResponseList(culto.getOrderedSetlist()))")
     CultoViewResponse toResponse(Culto culto);
+
+    @Mapping(target = "songId", source = "songId")
+    @Mapping(target = "title", source = "song.title")
+    @Mapping(target = "artist", source = "song.artist")
+    @Mapping(target = "position", source = "position")
+    SetListItemResponse toResponse(CultoSetlistItem domain);
+
+    List<SetListItemResponse> toResponseList(List<CultoSetlistItem> domain);
+
+    default List<SetListItemCommand> toCommandListFromWeb(List<SetListItemRequest> requests) {
+        return this.toCommandList(requests);
+    }
 
     default UpdateCultoCommand updateCommand(UpdateCultoRequest request, UUID id, MultipartFile file) {
         try {

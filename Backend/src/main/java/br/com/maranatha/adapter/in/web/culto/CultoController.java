@@ -1,8 +1,6 @@
 package br.com.maranatha.adapter.in.web.culto;
 
-import br.com.maranatha.adapter.in.web.culto.dto.CreateCultoRequest;
-import br.com.maranatha.adapter.in.web.culto.dto.CultoViewResponse;
-import br.com.maranatha.adapter.in.web.culto.dto.UpdateCultoRequest;
+import br.com.maranatha.adapter.in.web.culto.dto.*;
 import br.com.maranatha.adapter.in.web.util.UriLocationBuilderHelper;
 import br.com.maranatha.application.port.in.culto.*;
 import br.com.maranatha.domain.model.Culto;
@@ -14,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.net.URI;
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -26,16 +25,22 @@ public class CultoController implements CultoApi{
     private final DeleteCultoByIdUseCase deleteCultoByIdUseCase;
     private final UpdateCultoUseCase updateCultoUseCase;
     private final SearchCultosUseCase searchCultosUseCase;
+    private final AddSongToSetlistUseCase addSongToSetlistUseCase;
+    private final RemoveSongFromSetlistUseCase removeSongFromSetlistUseCase;
+    private final ReorderSetlistUseCase reorderSetlistUseCase;
     private final CultoWebMapper cultoWebMapper;
     private final UriLocationBuilderHelper uriLocationBuilderHelper;
 
-    public CultoController(CreateCultoUseCase createCultoUseCase, GetCultoByIdUseCase getCultoByIdUseCase, GetAllCultosUseCase getAllCultosUseCase, DeleteCultoByIdUseCase deleteCultoByIdUseCase, UpdateCultoUseCase updateCultoUseCase, SearchCultosUseCase searchCultosUseCase, CultoWebMapper cultoWebMapper, UriLocationBuilderHelper uriLocationBuilderHelper) {
+    public CultoController(CreateCultoUseCase createCultoUseCase, GetCultoByIdUseCase getCultoByIdUseCase, GetAllCultosUseCase getAllCultosUseCase, DeleteCultoByIdUseCase deleteCultoByIdUseCase, UpdateCultoUseCase updateCultoUseCase, SearchCultosUseCase searchCultosUseCase, AddSongToSetlistUseCase addSongToSetlistUseCase, RemoveSongFromSetlistUseCase removeSongFromSetlistUseCase, ReorderSetlistUseCase reorderSetlistUseCase, CultoWebMapper cultoWebMapper, UriLocationBuilderHelper uriLocationBuilderHelper) {
         this.createCultoUseCase = createCultoUseCase;
         this.getCultoByIdUseCase = getCultoByIdUseCase;
         this.getAllCultosUseCase = getAllCultosUseCase;
         this.deleteCultoByIdUseCase = deleteCultoByIdUseCase;
         this.updateCultoUseCase = updateCultoUseCase;
         this.searchCultosUseCase = searchCultosUseCase;
+        this.addSongToSetlistUseCase = addSongToSetlistUseCase;
+        this.removeSongFromSetlistUseCase = removeSongFromSetlistUseCase;
+        this.reorderSetlistUseCase = reorderSetlistUseCase;
         this.cultoWebMapper = cultoWebMapper;
         this.uriLocationBuilderHelper = uriLocationBuilderHelper;
     }
@@ -102,6 +107,31 @@ public class CultoController implements CultoApi{
     @Override
     public ResponseEntity<Void> deleteById(@PathVariable UUID id){
         deleteCultoByIdUseCase.execute(new DeleteCultoCommand(id));
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{id}/songs")
+    @PreAuthorize("hasAuthority('SCOPE_ADMIN')")
+    @Override
+    public ResponseEntity<Void> addSong(@PathVariable UUID id, @RequestBody @Valid AddSongRequest request) {
+        addSongToSetlistUseCase.execute(new AddSongToSetlistCommand(id, request.songId(), request.position()));
+        return ResponseEntity.noContent().build();
+    }
+
+    @DeleteMapping("/{id}/songs/{songId}")
+    @PreAuthorize("hasAuthority('SCOPE_ADMIN')")
+    @Override
+    public ResponseEntity<Void> removeSong(@PathVariable UUID id, @PathVariable UUID songId) {
+        removeSongFromSetlistUseCase.execute(id, songId);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/{id}/songs/reorder")
+    @PreAuthorize("hasAuthority('SCOPE_ADMIN')")
+    @Override
+    public ResponseEntity<Void> reorderSetlist(@PathVariable UUID id, @RequestBody @Valid ReorderSetlistRequest request) {
+        List<SetListItemCommand> commands = cultoWebMapper.toCommandListFromWeb(request.setList());
+        reorderSetlistUseCase.execute(new ReorderSetlistCommand(id, commands));
         return ResponseEntity.noContent().build();
     }
 }
