@@ -71,7 +71,7 @@ public interface CultoApi {
             @ApiResponse(responseCode = "502", description = "Error processing file upload (Storage)",
                     content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class)))
     })
-    @PutMapping("/{id}")
+    @PatchMapping("/{id}")
     ResponseEntity<CultoViewResponse> update(
             @PathVariable UUID id,
             @RequestPart("request") @Valid UpdateCultoRequest request,
