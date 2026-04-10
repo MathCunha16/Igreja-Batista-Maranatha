@@ -4,6 +4,7 @@ import br.com.maranatha.infrastructure.configuration.properties.StoragePropertie
 import io.minio.*;
 import io.minio.errors.ErrorResponseException;
 import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
@@ -13,7 +14,7 @@ import java.io.InputStream;
 @Component
 public class StorageSeeder implements CommandLineRunner {
 
-    private static final Logger logger = org.slf4j.LoggerFactory.getLogger(StorageSeeder.class);
+    private static final Logger logger = LoggerFactory.getLogger(StorageSeeder.class);
 
     private final MinioClient minioClient;
     private final StorageProperties storageProperties;
@@ -30,6 +31,7 @@ public class StorageSeeder implements CommandLineRunner {
         try {
             String bucketName = storageProperties.getBucketName();
             String objectKey = storageProperties.getDefaultProfileImageKey();
+
             boolean found = minioClient.bucketExists(BucketExistsArgs.builder().bucket(bucketName).build());
 
             if (!found) {
@@ -40,35 +42,37 @@ public class StorageSeeder implements CommandLineRunner {
             setPublicFolderPolicy(bucketName);
 
             if (!isObjectExist(bucketName, objectKey)) {
-                logger.info("Standard Image not found. Uploading...");
-
-                ClassPathResource resource = new ClassPathResource(SOURCE_IMAGE_PATH);
-
-                if (!resource.exists()) {
-                    logger.error("Fatal error '{}' not founded in src/main/resources!", SOURCE_IMAGE_PATH);
-                    return;
-                }
-
-                try (InputStream inputStream = resource.getInputStream()) {
-                    minioClient.putObject(
-                            PutObjectArgs.builder()
-                                    .bucket(bucketName)
-                                    .object(objectKey)
-                                    .stream(inputStream, resource.contentLength(), -1)
-                                    .contentType("image/png")
-                                    .build()
-                    );
-                    logger.info("Standard Image uploaded successfully!");
-
-                }
-
-
+                uploadDefaultAvatar(bucketName, objectKey);
             } else {
                 logger.debug("Standard Image already exists!");
             }
 
         } catch (Exception e) {
-            logger.error("Error uploading standard image", e);
+            logger.error("Error seeding MinIO storage", e);
+        }
+    }
+
+    private void uploadDefaultAvatar(String bucketName, String objectKey) {
+        logger.info("Standard Image not found. Uploading...");
+        ClassPathResource resource = new ClassPathResource(SOURCE_IMAGE_PATH);
+
+        if (!resource.exists()) {
+            logger.error("Fatal error: '{}' not found in src/main/resources!", SOURCE_IMAGE_PATH);
+            return;
+        }
+
+        try (InputStream inputStream = resource.getInputStream()) {
+            minioClient.putObject(
+                    PutObjectArgs.builder()
+                            .bucket(bucketName)
+                            .object(objectKey)
+                            .stream(inputStream, resource.contentLength(), -1)
+                            .contentType("image/png")
+                            .build()
+            );
+            logger.info("Standard Image uploaded successfully!");
+        } catch (Exception e) {
+            logger.error("Failed to upload default avatar", e);
         }
     }
 
@@ -80,9 +84,9 @@ public class StorageSeeder implements CommandLineRunner {
             if ("NoSuchKey".equals(e.errorResponse().code())) {
                 return false;
             }
-            throw new IllegalStateException("Error to verifies object in MinIO", e);
+            throw new IllegalStateException("Error verifying object in MinIO", e);
         } catch (Exception e) {
-            throw new IllegalStateException("Unknown error when tried to verifies object", e);
+            throw new IllegalStateException("Unknown error verifying object", e);
         }
     }
 
@@ -114,6 +118,7 @@ public class StorageSeeder implements CommandLineRunner {
                             .config(policyJson)
                             .build()
             );
+            logger.info("Access Policy: Folders set as public in bucket: '{}'.", bucketName);
         } catch (Exception e) {
             logger.error("Error applying public folder policy", e);
         }

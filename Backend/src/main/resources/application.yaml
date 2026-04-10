@@ -11,6 +11,9 @@ spring:
   jpa:
     hibernate:
       ddl-auto: validate
+    properties:
+      hibernate:
+        default_batch_fetch_size: 20
 
   servlet:
     multipart:

@@ -3,11 +3,11 @@ package br.com.maranatha.adapter.in.web.notice;
 import br.com.maranatha.adapter.in.web.notice.dto.CreateNoticeRequest;
 import br.com.maranatha.adapter.in.web.notice.dto.NoticeViewResponse;
 import br.com.maranatha.adapter.in.web.notice.dto.UpdateNoticeRequest;
+import br.com.maranatha.adapter.in.web.util.UriLocationBuilderHelper;
 import br.com.maranatha.application.port.in.notice.*;
 import br.com.maranatha.domain.model.Notice;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -18,6 +18,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.URI;
 import java.util.UUID;
 
 @RestController
@@ -29,21 +30,23 @@ public class NoticeController implements NoticeApi {
     private final GetAllNoticeUseCase getAllNoticeUseCase;
     private final UpdateNoticeUseCase updateNoticeUseCase;
     private final NoticeWebMapper noticeWebMapper;
+    private final UriLocationBuilderHelper uriLocationBuilderHelper;
 
     public NoticeController(CreateNoticeUseCase createNoticeUseCase, DeleteNoticeUseCase deleteNoticeUseCase,
                             GetAllNoticeUseCase getAllNoticeUseCase, UpdateNoticeUseCase updateNoticeUseCase,
-                            NoticeWebMapper noticeWebMapper) {
+                            NoticeWebMapper noticeWebMapper, UriLocationBuilderHelper uriLocationBuilderHelper) {
         this.createNoticeUseCase = createNoticeUseCase;
         this.deleteNoticeUseCase = deleteNoticeUseCase;
         this.getAllNoticeUseCase = getAllNoticeUseCase;
         this.updateNoticeUseCase = updateNoticeUseCase;
         this.noticeWebMapper = noticeWebMapper;
+        this.uriLocationBuilderHelper = uriLocationBuilderHelper;
     }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasAuthority('SCOPE_ADMIN')")
     @Override
-    public ResponseEntity<Void> create(
+    public ResponseEntity<NoticeViewResponse> create(
             @RequestPart("request") @Valid CreateNoticeRequest request,
             @RequestPart(value = "file", required = false) MultipartFile file,
             @AuthenticationPrincipal Jwt jwt
@@ -64,8 +67,11 @@ public class NoticeController implements NoticeApi {
                 fileName
         );
 
-        createNoticeUseCase.execute(command);
-        return ResponseEntity.status(HttpStatus.CREATED).build();
+        Notice savedNotice = createNoticeUseCase.execute(command);
+        NoticeViewResponse response = noticeWebMapper.toResponse(savedNotice);
+
+        URI location = uriLocationBuilderHelper.buildLocationUri(savedNotice.getId());
+        return ResponseEntity.created(location).body(response);
     }
 
     @DeleteMapping("/{noticeId}")

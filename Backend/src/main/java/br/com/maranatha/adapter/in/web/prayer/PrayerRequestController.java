@@ -3,6 +3,7 @@ package br.com.maranatha.adapter.in.web.prayer;
 import br.com.maranatha.adapter.in.web.prayer.dto.CreatePrayerRequestWebDTO;
 import br.com.maranatha.adapter.in.web.prayer.dto.PrayerFeedResponse;
 import br.com.maranatha.adapter.in.web.prayer.dto.UpdatePrayerRequestStatusWebDTO;
+import br.com.maranatha.adapter.in.web.util.UriLocationBuilderHelper;
 import br.com.maranatha.application.port.in.prayer.*;
 import br.com.maranatha.domain.model.PrayerRequest;
 import jakarta.validation.Valid;
@@ -14,6 +15,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
+import java.net.URI;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -27,21 +29,23 @@ public class PrayerRequestController implements PrayerRequestApi {
     private final ListUserRequestsUseCase listUserRequestsUseCase;
     private final DeletePrayerUseCase deletePrayerUseCase;
     private final UpdatePrayerStatusUseCase updatePrayerStatusUseCase;
+    private final UriLocationBuilderHelper uriLocationBuilderHelper;
 
     private static final String ANONYMOUS = "Anônimo";
 
-    public PrayerRequestController(CreatePrayerRequestUseCase createPrayerRequestUseCase, ListPublicRequestsUseCase listPublicRequestsUseCase, ListAllRequestsUseCase listAllRequestsUseCase, ListUserRequestsUseCase listUserRequestsUseCase, DeletePrayerUseCase deletePrayerUseCase, UpdatePrayerStatusUseCase updatePrayerStatusUseCase) {
+    public PrayerRequestController(CreatePrayerRequestUseCase createPrayerRequestUseCase, ListPublicRequestsUseCase listPublicRequestsUseCase, ListAllRequestsUseCase listAllRequestsUseCase, ListUserRequestsUseCase listUserRequestsUseCase, DeletePrayerUseCase deletePrayerUseCase, UpdatePrayerStatusUseCase updatePrayerStatusUseCase, UriLocationBuilderHelper uriLocationBuilderHelper) {
         this.createPrayerRequestUseCase = createPrayerRequestUseCase;
         this.listPublicRequestsUseCase = listPublicRequestsUseCase;
         this.listAllRequestsUseCase = listAllRequestsUseCase;
         this.listUserRequestsUseCase = listUserRequestsUseCase;
         this.deletePrayerUseCase = deletePrayerUseCase;
         this.updatePrayerStatusUseCase = updatePrayerStatusUseCase;
+        this.uriLocationBuilderHelper = uriLocationBuilderHelper;
     }
 
     @PostMapping
     @Override
-    public ResponseEntity<Void> create(
+    public ResponseEntity<PrayerFeedResponse> create(
             @RequestBody @Valid CreatePrayerRequestWebDTO requestDTO,
             Authentication authentication) {
 
@@ -54,9 +58,11 @@ public class PrayerRequestController implements PrayerRequestApi {
                 loggedUserId
         );
 
-        createPrayerRequestUseCase.execute(command);
+        PrayerRequest savedPrayerRequest = createPrayerRequestUseCase.execute(command);
+        PrayerFeedResponse response = toPrayerFeedResponse(savedPrayerRequest);
 
-        return ResponseEntity.status(HttpStatus.CREATED).build();
+        URI location = uriLocationBuilderHelper.buildLocationUri(savedPrayerRequest.getId());
+        return ResponseEntity.created(location).body(response);
     }
 
     @GetMapping()
@@ -162,13 +168,18 @@ public class PrayerRequestController implements PrayerRequestApi {
 
         PrayerRequest updated = updatePrayerStatusUseCase.execute(command);
 
-        return ResponseEntity.ok(new PrayerFeedResponse(
-                updated.getId(),
-                updated.getRequestText(),
-                updated.isAnonymous() ? ANONYMOUS : updated.getAuthorName(),
-                updated.getCreatedAt(),
-                updated.getStatus()
-        ));
+        return ResponseEntity.ok(toPrayerFeedResponse(updated));
+    }
+
+
+    private PrayerFeedResponse toPrayerFeedResponse(PrayerRequest prayerRequest) {
+        return new PrayerFeedResponse(
+                prayerRequest.getId(),
+                prayerRequest.getRequestText(),
+                prayerRequest.isAnonymous() ? ANONYMOUS : prayerRequest.getAuthorName(),
+                prayerRequest.getCreatedAt(),
+                prayerRequest.getStatus()
+        );
     }
 
     // --- Helper method ---

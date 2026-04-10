@@ -39,7 +39,7 @@ public interface MinistryApi {
             @ApiResponse(responseCode = "409", description = "Ministry name already exists", content = @Content),
             @ApiResponse(responseCode = "500", description = "Internal server error", content = @Content)
     })
-    ResponseEntity<Void> create(
+    ResponseEntity<MinistryViewResponse> create(
             @Parameter(
                     description = "Ministry data (JSON)",
                     required = true,
@@ -191,7 +191,7 @@ public interface MinistryApi {
                     "**Restricted to Administrators or the Ministry Leader.**"
     )
     @ApiResponses(value = {
-            @ApiResponse(responseCode = "204", description = "Members added successfully"),
+            @ApiResponse(responseCode = "200", description = "Members added successfully and ministry returned"),
             @ApiResponse(responseCode = "400", description = "Invalid input (e.g. empty list, null user, invalid role)", content = @Content),
             @ApiResponse(responseCode = "401", description = "Unauthorized (Invalid token)", content = @Content),
             @ApiResponse(responseCode = "403", description = "Forbidden (User is not an Admin or the Ministry Leader)", content = @Content),
@@ -200,7 +200,7 @@ public interface MinistryApi {
             @ApiResponse(responseCode = "500", description = "Internal server error", content = @Content)
     })
     @PostMapping(value = "/{ministryId}/members", consumes = MediaType.APPLICATION_JSON_VALUE)
-    ResponseEntity<Void> addMembers(
+    ResponseEntity<MinistryViewResponse> addMembers(
             @Parameter(description = "Ministry ID", required = true)
             @PathVariable UUID ministryId,
 
