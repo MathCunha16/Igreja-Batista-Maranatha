@@ -4,6 +4,6 @@ import java.util.UUID;
 
 public record SetListItemCommand(
         UUID songId,
-        Integer position
+        int position
 ) {
 }

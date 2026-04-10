@@ -45,7 +45,7 @@ public interface CultoWebMapper {
 
             List<SetListItemCommand> setList = request.setList() != null
                     ? this.toCommandList(request.setList())
-                    : Collections.emptyList();
+                    : null;
 
             InputStream inputStream = hasFile ? file.getInputStream() : null;
             String contentType = hasFile ? file.getContentType() : null;

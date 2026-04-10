@@ -24,12 +24,16 @@ public class UpdateSongImpl implements UpdateSongUseCase {
         Song song = songRepositoryPort.findById(command.id())
                 .orElseThrow(() -> new ResourceNotFoundException("Song", command.id()));
 
-        if (command.title() != null && command.artist() != null) {
-            // Check if another song has same title and artist
-            if (!song.getTitle().equalsIgnoreCase(command.title()) || !song.getArtist().equalsIgnoreCase(command.artist())) {
-                if (songRepositoryPort.existsByTitleAndArtist(command.title(), command.artist())) {
-                    throw new ResourceAlreadyExistsException("Song", "title and artist", command.title() + " - " + command.artist());
-                }
+        String effectiveTitle = command.title() != null ? command.title() : song.getTitle();
+        String effectiveArtist = command.artist() != null ? command.artist() : song.getArtist();
+
+        boolean titleChanged = command.title() != null && !command.title().equalsIgnoreCase(song.getTitle());
+        boolean artistChanged = command.artist() != null
+                && (song.getArtist() == null || !command.artist().equalsIgnoreCase(song.getArtist()));
+
+        if (titleChanged || artistChanged) {
+            if (songRepositoryPort.existsByTitleAndArtist(effectiveTitle, effectiveArtist)) {
+                throw new ResourceAlreadyExistsException("Song", "title and artist", effectiveTitle + " - " + effectiveArtist);
             }
         }
 
