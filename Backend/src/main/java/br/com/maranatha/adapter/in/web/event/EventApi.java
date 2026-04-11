@@ -2,6 +2,8 @@ package br.com.maranatha.adapter.in.web.event;
 
 import br.com.maranatha.adapter.in.web.event.dto.CreateEventRequest;
 import br.com.maranatha.adapter.in.web.event.dto.EventViewResponse;
+import br.com.maranatha.adapter.in.web.event.dto.UpdateEventRequest;
+import br.com.maranatha.adapter.in.web.event.dto.UpdateEventStatusRequest;
 import br.com.maranatha.adapter.in.web.exception.ApiErrorResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -58,4 +60,38 @@ public interface EventApi {
     })
     @GetMapping("/{id}")
     ResponseEntity<EventViewResponse> getById(@PathVariable UUID id);
+
+    @Operation(summary = "Update event", description = "Updates an existing event's details and/or banner image.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Event updated successfully"),
+            @ApiResponse(responseCode = "400", description = "Validation error"),
+            @ApiResponse(responseCode = "404", description = "Event not found")
+    })
+    @PatchMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    ResponseEntity<EventViewResponse> update(
+            @PathVariable UUID id,
+            @RequestPart("request") @Valid UpdateEventRequest request,
+            @RequestPart(value = "file", required = false) MultipartFile file
+    );
+
+    @Operation(summary = "Update event status", description = "Activates or deactivates a specific church event.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Status updated successfully"),
+            @ApiResponse(responseCode = "404", description = "Event not found"),
+            @ApiResponse(responseCode = "403", description = "Access denied")
+    })
+    @PatchMapping("/{id}/status")
+    ResponseEntity<EventViewResponse> updateStatus(
+            @PathVariable UUID id,
+            @RequestBody @Valid UpdateEventStatusRequest request
+    );
+
+    @Operation(summary = "Delete event", description = "Removes an existing church event and its associated banner image from storage.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "204", description = "Event deleted successfully"),
+            @ApiResponse(responseCode = "404", description = "Event not found"),
+            @ApiResponse(responseCode = "403", description = "Access denied")
+    })
+    @DeleteMapping("/{id}")
+    ResponseEntity<Void> delete(@PathVariable UUID id);
 }

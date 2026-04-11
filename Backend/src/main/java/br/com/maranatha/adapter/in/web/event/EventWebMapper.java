@@ -2,19 +2,29 @@ package br.com.maranatha.adapter.in.web.event;
 
 import br.com.maranatha.adapter.in.web.event.dto.CreateEventRequest;
 import br.com.maranatha.adapter.in.web.event.dto.EventViewResponse;
+import br.com.maranatha.adapter.in.web.event.dto.UpdateEventRequest;
+import br.com.maranatha.adapter.in.web.event.dto.UpdateEventStatusRequest;
 import br.com.maranatha.application.exception.FileUploadException;
 import br.com.maranatha.application.port.in.event.CreateEventCommand;
+import br.com.maranatha.application.port.in.event.UpdateEventCommand;
+import br.com.maranatha.application.port.in.event.UpdateEventStatusCommand;
 import br.com.maranatha.domain.model.Event;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.UUID;
 
 @Mapper(componentModel = "spring")
 public interface EventWebMapper {
 
     EventViewResponse toResponse(Event event);
+
+    @Mapping(target = "id", source = "id")
+    @Mapping(target = "active", source = "request.active")
+    UpdateEventStatusCommand toUpdateStatusCommand(UUID id, UpdateEventStatusRequest request);
 
     default CreateEventCommand toCommand(CreateEventRequest request, MultipartFile file) {
         try {
@@ -26,6 +36,32 @@ public interface EventWebMapper {
             String fileName = hasFile ? file.getOriginalFilename() : null;
 
             return new CreateEventCommand(
+                    request.title(),
+                    request.description(),
+                    request.location(),
+                    request.startDate(),
+                    request.endDate(),
+                    inputStream,
+                    contentType,
+                    fileName
+            );
+
+        } catch (IOException e) {
+            throw new FileUploadException("Error trying to read file:", e);
+        }
+    }
+
+    default UpdateEventCommand updateCommand(UpdateEventRequest request, UUID id, MultipartFile file) {
+        try {
+
+            boolean hasFile = file != null && !file.isEmpty();
+
+            InputStream inputStream = hasFile ? file.getInputStream() : null;
+            String contentType = hasFile ? file.getContentType() : null;
+            String fileName = hasFile ? file.getOriginalFilename() : null;
+
+            return new UpdateEventCommand(
+                    id,
                     request.title(),
                     request.description(),
                     request.location(),

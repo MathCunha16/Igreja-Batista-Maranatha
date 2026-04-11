@@ -2,6 +2,8 @@ package br.com.maranatha.adapter.in.web.event;
 
 import br.com.maranatha.adapter.in.web.event.dto.CreateEventRequest;
 import br.com.maranatha.adapter.in.web.event.dto.EventViewResponse;
+import br.com.maranatha.adapter.in.web.event.dto.UpdateEventRequest;
+import br.com.maranatha.adapter.in.web.event.dto.UpdateEventStatusRequest;
 import br.com.maranatha.adapter.in.web.util.UriLocationBuilderHelper;
 import br.com.maranatha.application.port.in.event.*;
 import br.com.maranatha.domain.model.Event;
@@ -23,14 +25,20 @@ public class EventController implements EventApi {
     private final CreateEventUseCase createEventUseCase;
     private final GetEventBySlugUseCase getEventBySlugUseCase;
     private final GetEventByIdUseCase getEventByIdUseCase;
+    private final UpdateEventUseCase updateEventUseCase;
+    private final UpdateEventStatusUseCase updateEventStatusUseCase;
+    private final DeleteEventUseCase deleteEventUseCase;
     private final EventWebMapper eventWebMapper;
     private final UriLocationBuilderHelper uriLocationBuilderHelper;
 
-    public EventController(GetAllEventsUseCase getAllEventsUseCase, CreateEventUseCase createEventUseCase, GetEventBySlugUseCase getEventBySlugUseCase, GetEventByIdUseCase getEventByIdUseCase, EventWebMapper eventWebMapper, UriLocationBuilderHelper uriLocationBuilderHelper) {
+    public EventController(GetAllEventsUseCase getAllEventsUseCase, CreateEventUseCase createEventUseCase, GetEventBySlugUseCase getEventBySlugUseCase, GetEventByIdUseCase getEventByIdUseCase, UpdateEventUseCase updateEventUseCase, UpdateEventStatusUseCase updateEventStatusUseCase, DeleteEventUseCase deleteEventUseCase, EventWebMapper eventWebMapper, UriLocationBuilderHelper uriLocationBuilderHelper) {
         this.getAllEventsUseCase = getAllEventsUseCase;
         this.createEventUseCase = createEventUseCase;
         this.getEventBySlugUseCase = getEventBySlugUseCase;
         this.getEventByIdUseCase = getEventByIdUseCase;
+        this.updateEventUseCase = updateEventUseCase;
+        this.updateEventStatusUseCase = updateEventStatusUseCase;
+        this.deleteEventUseCase = deleteEventUseCase;
         this.eventWebMapper = eventWebMapper;
         this.uriLocationBuilderHelper = uriLocationBuilderHelper;
     }
@@ -41,7 +49,7 @@ public class EventController implements EventApi {
     public ResponseEntity<EventViewResponse> create(
             @RequestPart("request") @Valid CreateEventRequest request,
             @RequestPart("file") MultipartFile file
-    ){
+    ) {
         CreateEventCommand command = eventWebMapper.toCommand(request, file);
         Event event = createEventUseCase.execute(command);
         EventViewResponse response = eventWebMapper.toResponse(event);
@@ -54,22 +62,55 @@ public class EventController implements EventApi {
     public ResponseEntity<Page<EventViewResponse>> getAll(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
-    ){
+    ) {
         Page<Event> events = getAllEventsUseCase.execute(page, size);
         return ResponseEntity.ok(events.map(eventWebMapper::toResponse));
     }
 
     @Override
     @GetMapping(value = "/slug/{slug}")
-    public ResponseEntity<EventViewResponse> getBySlug(@PathVariable String slug){
+    public ResponseEntity<EventViewResponse> getBySlug(@PathVariable String slug) {
         Event event = getEventBySlugUseCase.execute(slug);
         return ResponseEntity.ok(eventWebMapper.toResponse(event));
     }
 
     @Override
     @GetMapping("/{id}")
-    public ResponseEntity<EventViewResponse> getById(@PathVariable UUID id){
+    public ResponseEntity<EventViewResponse> getById(@PathVariable UUID id) {
         Event event = getEventByIdUseCase.execute(id);
         return ResponseEntity.ok(eventWebMapper.toResponse(event));
+    }
+
+    @Override
+    @PatchMapping("/{id}")
+    @PreAuthorize("hasAuthority('SCOPE_ADMIN')")
+    public ResponseEntity<EventViewResponse> update(
+            @PathVariable UUID id,
+            @RequestPart("request") @Valid UpdateEventRequest request,
+            @RequestPart(value = "file", required = false) MultipartFile file
+    ) {
+        UpdateEventCommand command = eventWebMapper.updateCommand(request, id, file);
+        Event updatedEvent = updateEventUseCase.execute(command);
+        return ResponseEntity.ok(eventWebMapper.toResponse(updatedEvent));
+    }
+
+    @Override
+    @PatchMapping("/{id}/status")
+    @PreAuthorize("hasAuthority('SCOPE_ADMIN')")
+    public ResponseEntity<EventViewResponse> updateStatus(
+            @PathVariable UUID id,
+            @RequestBody @Valid UpdateEventStatusRequest request
+    ) {
+        UpdateEventStatusCommand command = eventWebMapper.toUpdateStatusCommand(id, request);
+        Event updatedEvent = updateEventStatusUseCase.execute(command);
+        return ResponseEntity.ok(eventWebMapper.toResponse(updatedEvent));
+    }
+
+    @Override
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasAuthority('SCOPE_ADMIN')")
+    public ResponseEntity<Void> delete(@PathVariable UUID id) {
+        deleteEventUseCase.execute(id);
+        return ResponseEntity.noContent().build();
     }
 }
