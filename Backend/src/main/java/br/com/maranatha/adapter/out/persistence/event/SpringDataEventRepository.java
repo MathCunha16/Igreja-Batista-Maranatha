@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.Optional;
 import java.util.UUID;
 
 public interface SpringDataEventRepository extends JpaRepository<EventEntity, UUID> {
@@ -18,4 +19,8 @@ public interface SpringDataEventRepository extends JpaRepository<EventEntity, UU
                 ORDER BY e.title ASC
     """)
     Page<EventEntity> search(@Param("term") String term, Pageable pageable);
+
+    boolean existsBySlug(String slug);
+
+    Optional<EventEntity> findBySlug(String slug);
 }

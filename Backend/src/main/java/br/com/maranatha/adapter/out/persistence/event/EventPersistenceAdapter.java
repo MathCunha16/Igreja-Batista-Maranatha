@@ -41,6 +41,11 @@ public class EventPersistenceAdapter implements EventRepositoryPort {
     }
 
     @Override
+    public Optional<Event> findBySlug(String slug) {
+        return springDataEventRepository.findBySlug(slug).map(mapper::toDomain);
+    }
+
+    @Override
     public Page<Event> search(String query, int page, int size) {
         Pageable pageable = PageRequest.of(page, size);
         Page<EventEntity> pageResult = springDataEventRepository.search(query, pageable);
@@ -50,6 +55,11 @@ public class EventPersistenceAdapter implements EventRepositoryPort {
     @Override
     public boolean existsById(UUID id) {
         return springDataEventRepository.existsById(id);
+    }
+
+    @Override
+    public boolean existsBySlug(String slug) {
+        return springDataEventRepository.existsBySlug(slug);
     }
 
     @Override

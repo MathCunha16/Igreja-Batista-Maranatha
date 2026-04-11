@@ -16,13 +16,13 @@ public class Event extends BaseEntity {
     private LocalDateTime startDate;
     private LocalDateTime endDate;
     private String bannerUrl;
-    private boolean isActive = true;
+    private boolean active = true;
 
     public Event() {
         // Empty constructor
     }
 
-    public Event(UUID id, String title, String slug, String description, String location, LocalDateTime startDate, LocalDateTime endDate, String bannerUrl, boolean isActive) {
+    public Event(UUID id, String title, String slug, String description, String location, LocalDateTime startDate, LocalDateTime endDate, String bannerUrl, boolean active) {
         this.id = id;
         this.title = title;
         this.slug = slug;
@@ -31,7 +31,7 @@ public class Event extends BaseEntity {
         this.startDate = startDate;
         this.endDate = endDate;
         this.bannerUrl = bannerUrl;
-        this.isActive = isActive;
+        this.active = active;
     }
 
     public UUID getId() {
@@ -99,11 +99,11 @@ public class Event extends BaseEntity {
     }
 
     public boolean isActive() {
-        return isActive;
+        return active;
     }
 
     public void setActive(boolean active) {
-        isActive = active;
+        this.active = active;
     }
 
     @Override

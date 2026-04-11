@@ -39,13 +39,13 @@ public class EventEntity extends BaseJpaEntity {
     private String bannerUrl;
 
     @Column(name = "is_active", nullable = false)
-    private boolean isActive = true;
+    private boolean active = true;
 
     public EventEntity() {
         // Empty constructor
     }
 
-    public EventEntity(UUID id, String title, String slug, String description, String location, LocalDateTime startDate, LocalDateTime endDate, String bannerUrl, boolean isActive) {
+    public EventEntity(UUID id, String title, String slug, String description, String location, LocalDateTime startDate, LocalDateTime endDate, String bannerUrl, boolean active) {
         this.id = id;
         this.title = title;
         this.slug = slug;
@@ -54,7 +54,7 @@ public class EventEntity extends BaseJpaEntity {
         this.startDate = startDate;
         this.endDate = endDate;
         this.bannerUrl = bannerUrl;
-        this.isActive = isActive;
+        this.active = active;
     }
 
     public UUID getId() {
@@ -122,11 +122,11 @@ public class EventEntity extends BaseJpaEntity {
     }
 
     public boolean isActive() {
-        return isActive;
+        return active;
     }
 
     public void setActive(boolean active) {
-        isActive = active;
+        this.active = active;
     }
 
     @Override
