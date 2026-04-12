@@ -105,12 +105,13 @@ public class StorageSeeder implements CommandLineRunner {
                             "arn:aws:s3:::%s/users/*",
                             "arn:aws:s3:::%s/notices/*",
                             "arn:aws:s3:::%s/ministries/*",
+                            "arn:aws:s3:::%s/events/*",
                             "arn:aws:s3:::%s/defaults/*"
                           ]
                         }
                       ]
                     }
-                    """, bucketName, bucketName, bucketName, bucketName, bucketName);
+                    """, bucketName, bucketName, bucketName, bucketName, bucketName, bucketName);
 
             minioClient.setBucketPolicy(
                     SetBucketPolicyArgs.builder()

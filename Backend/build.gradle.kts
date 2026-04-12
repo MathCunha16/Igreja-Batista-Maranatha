@@ -10,6 +10,7 @@ val mapstructVersion = "1.5.5.Final" // MapStruct version
 val minIOVersion = "8.6.0" // MinIO version
 val testContainersVersion = "1.21.3" // TestContainers version
 val swaggerOpenAPIVersion = "2.8.5" // Swagger OpenAPI version
+val slugifyVersion = "3.0.7" // Slugify version
 
 group = "br.com.maranatha"
 version = "0.0.1-SNAPSHOT"
@@ -37,6 +38,7 @@ dependencies {
     implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:${swaggerOpenAPIVersion}")
     implementation("org.mapstruct:mapstruct:${mapstructVersion}")
     implementation("io.minio:minio:${minIOVersion}")
+    implementation("com.github.slugify:slugify:${slugifyVersion}")
 
     // Dev Tools
     developmentOnly("org.springframework.boot:spring-boot-devtools")
