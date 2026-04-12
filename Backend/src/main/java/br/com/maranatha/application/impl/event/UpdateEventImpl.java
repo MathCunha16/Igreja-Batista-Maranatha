@@ -59,7 +59,7 @@ public class UpdateEventImpl implements UpdateEventUseCase {
             String slug = baseSlug;
             int count = 0;
 
-            while (eventRepositoryPort.existsBySlug(slug)) {
+            while (!slug.equals(event.getSlug()) && eventRepositoryPort.existsBySlug(slug)) {
                 count++;
                 slug = baseSlug + "-" + count;
             }
