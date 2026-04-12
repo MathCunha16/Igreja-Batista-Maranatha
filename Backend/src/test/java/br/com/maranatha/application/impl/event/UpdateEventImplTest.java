@@ -126,7 +126,7 @@ class UpdateEventImplTest {
     }
 
     @Test
-    void shouldNotIncrementSlugWhenNewTitleGeneratesSameSlugAsCurrentEvent() {
+    void shouldKeepSlugWhenTitleChangeGeneratesSameSlug() {
         // Arrange — title changes in text but generates the same slug (e.g., punctuation-only change)
         event.setSlug("old-title");
         UpdateEventCommand commandSameSlug = new UpdateEventCommand(

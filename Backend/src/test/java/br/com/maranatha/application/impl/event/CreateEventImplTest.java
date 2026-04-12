@@ -115,6 +115,7 @@ class CreateEventImplTest {
         // ASSERT
         assertNotNull(result);
         assertNull(result.getBannerUrl());
+        verify(slugGeneratorUtil).generateSlug(command.title());
         verifyNoInteractions(fileStoragePort);
         verify(fileStorageUtil, never()).isAllowedImage(anyString(), anyString());
         verify(fileStorageUtil, never()).generateUniqueFileKey(anyString(), anyString(), anyString());
