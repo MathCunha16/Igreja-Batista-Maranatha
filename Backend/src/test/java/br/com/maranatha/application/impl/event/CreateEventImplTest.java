@@ -90,6 +90,37 @@ class CreateEventImplTest {
     }
 
     @Test
+    @DisplayName("Should create event without banner image when photoInputStream is null")
+    void shouldCreateEventWithoutImage() {
+        // ARRANGE
+        CreateEventCommand command = new CreateEventCommand(
+                "Test Event",
+                "Description",
+                "Location",
+                LocalDateTime.now().plusDays(1),
+                LocalDateTime.now().plusDays(2),
+                null,
+                null,
+                null
+        );
+        String initialSlug = "test-event";
+
+        when(slugGeneratorUtil.generateSlug(anyString())).thenReturn(initialSlug);
+        when(eventRepositoryPort.existsBySlug(initialSlug)).thenReturn(false);
+        when(eventRepositoryPort.save(any(Event.class))).thenAnswer(i -> i.getArgument(0));
+
+        // ACT
+        Event result = useCase.execute(command);
+
+        // ASSERT
+        assertNotNull(result);
+        assertNull(result.getBannerUrl());
+        verifyNoInteractions(fileStoragePort);
+        verify(fileStorageUtil, never()).isAllowedImage(anyString(), anyString());
+        verify(fileStorageUtil, never()).generateUniqueFileKey(anyString(), anyString(), anyString());
+    }
+
+    @Test
     @DisplayName("Should throw InvalidImageException when file type is not allowed")
     void shouldThrowExceptionForInvalidImage() {
         // ARRANGE

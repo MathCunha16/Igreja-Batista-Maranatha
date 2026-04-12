@@ -33,18 +33,23 @@ public class CreateEventImpl implements CreateEventUseCase {
     @Override
     public Event execute(CreateEventCommand command) {
 
-        if (!fileStorageUtil.isAllowedImage(command.fileName(), command.contentType())) {
-            throw new InvalidImageException("Invalid file type. Only images are allowed.");
+        String fileKey = null;
+        String bannerUrl = null;
+
+        if (command.photoInputStream() != null) {
+            if (!fileStorageUtil.isAllowedImage(command.fileName(), command.contentType())) {
+                throw new InvalidImageException("Invalid file type. Only images are allowed.");
+            }
+
+            fileKey = fileStorageUtil.generateUniqueFileKey(
+                    "events",
+                    command.fileName(),
+                    command.contentType()
+            );
+
+            fileStoragePort.upload(fileKey, command.photoInputStream(), command.contentType());
+            bannerUrl = fileStorageUtil.buildPublicUrl(fileKey);
         }
-
-        String fileKey = fileStorageUtil.generateUniqueFileKey(
-                "events",
-                command.fileName(),
-                command.contentType()
-        );
-
-        fileStoragePort.upload(fileKey, command.photoInputStream(), command.contentType());
-        String bannerUrl = fileStorageUtil.buildPublicUrl(fileKey);
 
         String baseSlug = slugGeneratorUtil.generateSlug(command.title());
         String slug = baseSlug;

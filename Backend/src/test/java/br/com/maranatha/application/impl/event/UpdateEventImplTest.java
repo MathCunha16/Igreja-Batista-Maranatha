@@ -126,6 +126,27 @@ class UpdateEventImplTest {
     }
 
     @Test
+    void shouldNotIncrementSlugWhenNewTitleGeneratesSameSlugAsCurrentEvent() {
+        // Arrange — title changes in text but generates the same slug (e.g., punctuation-only change)
+        event.setSlug("old-title");
+        UpdateEventCommand commandSameSlug = new UpdateEventCommand(
+                eventId, "Old Title!", "Desc", "Loc", LocalDateTime.now(), null,
+                null, null, null
+        );
+
+        when(eventRepositoryPort.findById(eventId)).thenReturn(Optional.of(event));
+        when(slugGeneratorUtil.generateSlug("Old Title!")).thenReturn("old-title");
+        when(eventRepositoryPort.save(any(Event.class))).thenAnswer(i -> i.getArguments()[0]);
+
+        // Act
+        Event result = updateEventUseCase.execute(commandSameSlug);
+
+        // Assert — slug must remain "old-title", not become "old-title-1"
+        assertEquals("old-title", result.getSlug());
+        verify(eventRepositoryPort, never()).existsBySlug("old-title");
+    }
+
+    @Test
     void shouldThrowExceptionWhenEventNotFound() {
         // Arrange
         when(eventRepositoryPort.findById(eventId)).thenReturn(Optional.empty());
