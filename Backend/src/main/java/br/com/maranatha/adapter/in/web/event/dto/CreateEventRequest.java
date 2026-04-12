@@ -7,7 +7,7 @@ import jakarta.validation.constraints.Size;
 import java.time.LocalDateTime;
 
 public record CreateEventRequest(
-        @NotBlank(message = "title is requeried")
+        @NotBlank(message = "title is required")
         @Size(min = 3, max = 200, message = "Title must be between 3 and 200 characters")
         String title,
 
