@@ -13,12 +13,12 @@ import org.springframework.context.annotation.Configuration;
 public class EventBeanConfig {
 
     @Bean
-    GetAllEventsUseCase getAllEventsUseCase(EventRepositoryPort eventRepositoryPort) {
+    public  GetAllEventsUseCase getAllEventsUseCase(EventRepositoryPort eventRepositoryPort) {
         return new GetAllEventsImpl(eventRepositoryPort);
     }
 
     @Bean
-    CreateEventUseCase createEventUseCase(EventRepositoryPort eventRepositoryPort, FileStoragePort fileStoragePort, FileStorageUtil fileStorageUtil, SlugGeneratorUtil slugGeneratorUtil) {
+    public CreateEventUseCase createEventUseCase(EventRepositoryPort eventRepositoryPort, FileStoragePort fileStoragePort, FileStorageUtil fileStorageUtil, SlugGeneratorUtil slugGeneratorUtil) {
         return new CreateEventImpl(
                 eventRepositoryPort,
                 fileStoragePort,
@@ -28,17 +28,17 @@ public class EventBeanConfig {
     }
 
     @Bean
-    GetEventBySlugUseCase getEventBySlugUseCase(EventRepositoryPort eventRepositoryPort){
+    public GetEventBySlugUseCase getEventBySlugUseCase(EventRepositoryPort eventRepositoryPort){
         return new GetEventBySlugImpl(eventRepositoryPort);
     }
 
     @Bean
-    GetEventByIdUseCase getEventByIdUseCase(EventRepositoryPort eventRepositoryPort){
+    public GetEventByIdUseCase getEventByIdUseCase(EventRepositoryPort eventRepositoryPort){
         return new GetEventByIdImpl(eventRepositoryPort);
     }
 
     @Bean
-    DeleteEventUseCase deleteEventUseCase(EventRepositoryPort eventRepositoryPort, FileStoragePort fileStoragePort, FileStorageUtil fileStorageUtil) {
+    public DeleteEventUseCase deleteEventUseCase(EventRepositoryPort eventRepositoryPort, FileStoragePort fileStoragePort, FileStorageUtil fileStorageUtil) {
         return new DeleteEventImpl(
                 eventRepositoryPort,
                 fileStoragePort,
@@ -46,7 +46,7 @@ public class EventBeanConfig {
     }
 
     @Bean
-    UpdateEventUseCase updateEventUseCase(EventRepositoryPort eventRepositoryPort, FileStoragePort fileStoragePort, FileStorageUtil fileStorageUtil, SlugGeneratorUtil slugGeneratorUtil) {
+    public UpdateEventUseCase updateEventUseCase(EventRepositoryPort eventRepositoryPort, FileStoragePort fileStoragePort, FileStorageUtil fileStorageUtil, SlugGeneratorUtil slugGeneratorUtil) {
         return new UpdateEventImpl(
                 eventRepositoryPort,
                 fileStoragePort,
@@ -56,7 +56,7 @@ public class EventBeanConfig {
     }
 
     @Bean
-    UpdateEventStatusUseCase updateEventStatusUseCase(EventRepositoryPort eventRepositoryPort) {
+    public UpdateEventStatusUseCase updateEventStatusUseCase(EventRepositoryPort eventRepositoryPort) {
         return new UpdateEventStatusImpl(eventRepositoryPort);
     }
 }

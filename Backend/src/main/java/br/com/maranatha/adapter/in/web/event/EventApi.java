@@ -23,7 +23,7 @@ import java.util.UUID;
 @Tag(name = "Events", description = "Endpoints for managing church events and schedules")
 public interface EventApi {
 
-    @Operation(summary = "Create new event", description = "Creates a new event record with an optional banner image.")
+    @Operation(summary = "Create new event", description = "Creates a new event record")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "201", description = "Event created successfully",
                     content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = EventViewResponse.class))),
