@@ -19,7 +19,6 @@ import org.springframework.web.bind.annotation.*;
 import java.util.UUID;
 
 @Tag(name = "Event Tickets", description = "Endpoints for managing event ticket types and lots")
-@RequestMapping("/api/v1/events/{eventId}/tickets")
 public interface EventTicketApi {
 
     @Operation(summary = "Create new ticket type", description = "Creates a new ticket type (lot) for a specific event")
