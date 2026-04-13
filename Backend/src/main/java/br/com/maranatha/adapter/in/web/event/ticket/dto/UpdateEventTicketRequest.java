@@ -8,7 +8,7 @@ import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 
 public record UpdateEventTicketRequest(
-        @Size(min = 3, max = 200, message = "Title must be between 3 and 200 characters")
+        @Size(min = 3, max = 100, message = "Title must be between 3 and 100 characters")
         String title,
         @Size(max = 200, message = "Description must be at most 200 characters")
         String description,
