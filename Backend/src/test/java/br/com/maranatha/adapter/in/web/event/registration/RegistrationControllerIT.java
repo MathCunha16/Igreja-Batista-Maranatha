@@ -321,11 +321,13 @@ class RegistrationControllerIT extends BaseIntegrationTest {
     @DisplayName("Should get user's own registrations")
     void shouldGetUserOwnRegistrations() throws Exception {
         UserEntity user = createAndSaveUser("User", "user-me@test.com", UserRole.MEMBER);
-        EventEntity event = createAndSaveEvent("Event", "event-me");
-        EventTicketEntity ticket = createAndSaveEventTicket(event, "Ticket", BigDecimal.valueOf(30.00), 10);
+        EventEntity event1 = createAndSaveEvent("Event", "event-me");
+        EventTicketEntity ticket1 = createAndSaveEventTicket(event1, "Ticket", BigDecimal.valueOf(30.00), 10);
+        EventEntity event2 = createAndSaveEvent("Event Two", "event-me-two");
+        EventTicketEntity ticket2 = createAndSaveEventTicket(event2, "Ticket Two", BigDecimal.valueOf(50.00), 5);
 
-        createAndSaveRegistration(user, event, ticket, PaymentStatus.PENDING);
-        createAndSaveRegistration(user, event, ticket, PaymentStatus.PAID);
+        createAndSaveRegistration(user, event1, ticket1, PaymentStatus.PENDING);
+        createAndSaveRegistration(user, event2, ticket2, PaymentStatus.PAID);
 
         mockMvc.perform(get("/api/v1/registrations/me")
                         .param("page", "0")
