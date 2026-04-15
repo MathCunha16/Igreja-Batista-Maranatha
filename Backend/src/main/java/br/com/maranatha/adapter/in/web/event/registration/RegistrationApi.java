@@ -27,11 +27,9 @@ public interface RegistrationApi {
     @ApiResponses(value = {
             @ApiResponse(responseCode = "201", description = "Registration created successfully",
                     content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = RegistrationViewResponse.class))),
-            @ApiResponse(responseCode = "400", description = "Validation error",
+            @ApiResponse(responseCode = "400", description = "Validation error or business rule violation (e.g. user already registered or ticket sold out)",
                     content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Event or user not found",
-                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class))),
-            @ApiResponse(responseCode = "409", description = "User already registered or ticket sold out",
                     content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class)))
     })
     @PostMapping("/events/{eventId}/registrations")
@@ -61,7 +59,10 @@ public interface RegistrationApi {
             @ApiResponse(responseCode = "404", description = "Registration not found")
     })
     @GetMapping("/registrations/{id}")
-    ResponseEntity<RegistrationViewResponse> getRegistrationById(@PathVariable UUID id);
+    ResponseEntity<RegistrationViewResponse> getRegistrationById(
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable UUID id
+    );
 
     @Operation(summary = "Get my registrations", description = "Retrieves a paginated list of all registrations for the authenticated user.")
     @ApiResponses(value = {
@@ -88,6 +89,6 @@ public interface RegistrationApi {
     @GetMapping(value = "/registrations/{registrationId}/qrcode", produces = MediaType.IMAGE_PNG_VALUE)
     ResponseEntity<Resource> getRegistrationQrCode(
             @AuthenticationPrincipal Jwt jwt,
-            @PathVariable UUID registrationId
+            @PathVariable("registrationId") UUID registrationId
     );
 }

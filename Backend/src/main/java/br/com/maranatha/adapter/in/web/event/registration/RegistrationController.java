@@ -4,6 +4,7 @@ import br.com.maranatha.adapter.in.web.event.registration.dto.CheckInRequest;
 import br.com.maranatha.adapter.in.web.event.registration.dto.CreateRegistrationRequest;
 import br.com.maranatha.adapter.in.web.event.registration.dto.RegistrationViewResponse;
 import br.com.maranatha.adapter.in.web.util.UriLocationBuilderHelper;
+import br.com.maranatha.application.exception.ForbiddenAccessException;
 import br.com.maranatha.application.port.in.event.registration.*;
 import br.com.maranatha.domain.model.Registration;
 import jakarta.validation.Valid;
@@ -18,6 +19,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
+import java.util.Arrays;
 import java.util.UUID;
 
 @RestController
@@ -75,8 +77,18 @@ public class RegistrationController implements RegistrationApi{
     @GetMapping("/registrations/{id}")
     @PreAuthorize("isAuthenticated()")
     @Override
-    public ResponseEntity<RegistrationViewResponse> getRegistrationById(@PathVariable UUID id){
-        return ResponseEntity.ok(registrationWebMapper.toResponse(getRegistrationByIdUseCase.execute(id)));
+    public ResponseEntity<RegistrationViewResponse> getRegistrationById(
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable UUID id
+    ){
+        Registration registration = getRegistrationByIdUseCase.execute(id);
+        UUID requesterUserId = parseUserId(jwt);
+
+        if (!isAdmin(jwt) && !requesterUserId.equals(registration.getUserId())) {
+            throw new ForbiddenAccessException("You are not allowed to access this resource");
+        }
+
+        return ResponseEntity.ok(registrationWebMapper.toResponse(registration));
     }
 
     @GetMapping("/registrations/me")
@@ -92,14 +104,15 @@ public class RegistrationController implements RegistrationApi{
         return ResponseEntity.ok(registrations.map(registrationWebMapper::toResponse));
     }
 
-    @GetMapping("/registrations/{id}/qrcode")
+    @GetMapping(value = "/registrations/{registrationId}/qrcode", produces = MediaType.IMAGE_PNG_VALUE)
     @PreAuthorize("isAuthenticated()")
+    @Override
     public ResponseEntity<Resource> getRegistrationQrCode(
             @AuthenticationPrincipal Jwt jwt,
-            @PathVariable UUID id
+            @PathVariable UUID registrationId
     ){
-        UUID userId = UUID.fromString(jwt.getClaimAsString("sub"));
-        byte[] qrCode = generateRegistrationQRCodeUseCase.execute(id, userId);
+        UUID userId = parseUserId(jwt);
+        byte[] qrCode = generateRegistrationQRCodeUseCase.execute(registrationId, userId);
         Resource resource = new ByteArrayResource(qrCode);
         return ResponseEntity.ok().contentLength(qrCode.length).contentType(MediaType.IMAGE_PNG).body(resource);
     }
@@ -111,6 +124,19 @@ public class RegistrationController implements RegistrationApi{
     {
         Registration registration = checkInRegistrationUseCase.execute(request.qrCodePayload());
         return ResponseEntity.ok(registrationWebMapper.toResponse(registration));
+    }
+
+    private UUID parseUserId(Jwt jwt) {
+        return UUID.fromString(jwt.getClaimAsString("sub"));
+    }
+
+    private boolean isAdmin(Jwt jwt) {
+        String scope = jwt.getClaimAsString("scope");
+        if (scope == null || scope.isBlank()) {
+            return false;
+        }
+
+        return Arrays.asList(scope.split("\\s+")).contains("ADMIN");
     }
 
 }

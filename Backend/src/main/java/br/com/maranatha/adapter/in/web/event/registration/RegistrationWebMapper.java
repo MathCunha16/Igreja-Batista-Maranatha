@@ -13,7 +13,7 @@ import java.util.UUID;
 public interface RegistrationWebMapper {
 
     @Mapping(target = "isPaid", expression = "java(registration.getStatus() == br.com.maranatha.domain.model.enums.PaymentStatus.PAID)")
-    @Mapping(target = "isCanceled", expression = "java(registration.getStatus() == br.com.maranatha.domain.model.enums.PaymentStatus.CANCELED)")
+    @Mapping(target = "isCanceled", expression = "java(registration.getStatus() == br.com.maranatha.domain.model.enums.PaymentStatus.CANCELED || registration.getStatus() == br.com.maranatha.domain.model.enums.PaymentStatus.REFUNDED)")
     @Mapping(target = "isCheckedIn", expression = "java(registration.getCheckInTime() != null)")
     RegistrationViewResponse toResponse(Registration registration);
 

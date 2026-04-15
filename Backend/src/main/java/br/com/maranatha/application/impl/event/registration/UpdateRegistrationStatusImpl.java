@@ -5,6 +5,7 @@ import br.com.maranatha.application.port.in.event.registration.UpdateRegistratio
 import br.com.maranatha.application.port.in.event.registration.UpdateRegistrationStatusUseCase;
 import br.com.maranatha.application.port.out.persistence.EventTicketRepositoryPort;
 import br.com.maranatha.application.port.out.persistence.RegistrationRepositoryPort;
+import br.com.maranatha.domain.model.EventTicket;
 import br.com.maranatha.domain.model.Registration;
 import br.com.maranatha.domain.model.enums.PaymentStatus;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,11 +31,10 @@ public class UpdateRegistrationStatusImpl implements UpdateRegistrationStatusUse
         registration.changeStatusTo(command.newStatus());
 
         if (isCancellation(command.newStatus()) && !isCancellation(oldStatus)) {
-            eventTicketRepositoryPort.findById(registration.getTicketId())
-                    .ifPresent(ticket -> {
-                        ticket.restoreTicket();
-                        eventTicketRepositoryPort.save(ticket);
-                    });
+            EventTicket ticket = eventTicketRepositoryPort.findById(registration.getTicketId())
+                    .orElseThrow(() -> new ResourceNotFoundException("EventTicket", registration.getTicketId()));
+            ticket.restoreTicket();
+            eventTicketRepositoryPort.save(ticket);
         }
 
         return registrationRepositoryPort.save(registration);

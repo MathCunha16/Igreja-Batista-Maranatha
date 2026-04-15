@@ -35,12 +35,12 @@ public class GenerateRegistrationQRCodeImpl implements GenerateRegistrationQRCod
         Registration registration = registrationRepositoryPort.findById(registrationId)
                 .orElseThrow(() -> new ResourceNotFoundException("Registration", registrationId));
 
-        if(registration.getStatus() != PaymentStatus.PAID){
-            throw new BusinessRuleException("Registration not paid");
-        }
-
         if (!requesterUserId.equals(registration.getUserId())){
             throw new ForbiddenAccessException("You are not allowed to access this resource");
+        }
+
+        if(registration.getStatus() != PaymentStatus.PAID){
+            throw new BusinessRuleException("Registration not paid");
         }
 
         String signature = cryptoUtil.generateSignature(registrationId.toString());

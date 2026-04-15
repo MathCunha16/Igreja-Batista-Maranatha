@@ -12,6 +12,8 @@ public interface EventTicketRepositoryPort {
 
     Optional<EventTicket> findByIdAndEventId(UUID id, UUID eventId);
 
+    Optional<EventTicket> findByIdAndEventIdForUpdate(UUID id, UUID eventId);
+
     EventTicket save(EventTicket eventTicket);
 
     Page<EventTicket> findAllByEventId(UUID eventId, int page, int size);

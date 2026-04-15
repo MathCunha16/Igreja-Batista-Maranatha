@@ -11,6 +11,7 @@ import br.com.maranatha.application.port.out.persistence.UserRepositoryPort;
 import br.com.maranatha.domain.model.EventTicket;
 import br.com.maranatha.domain.model.Registration;
 import br.com.maranatha.domain.model.enums.PaymentStatus;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
@@ -42,7 +43,7 @@ public class CreateRegistrationImpl implements CreateRegistrationUseCase {
             throw new ResourceNotFoundException("User", command.userId());
         }
 
-        EventTicket ticket = eventTicketRepositoryPort.findByIdAndEventId(command.ticketId(), command.eventId())
+        EventTicket ticket = eventTicketRepositoryPort.findByIdAndEventIdForUpdate(command.ticketId(), command.eventId())
                 .orElseThrow(() -> new ResourceNotFoundException("Event Ticket", command.ticketId()));
 
         if (registrationRepositoryPort.existsByUserIdAndEventId(command.userId(), command.eventId())) {
@@ -75,6 +76,10 @@ public class CreateRegistrationImpl implements CreateRegistrationUseCase {
         registration.changeStatusTo(PaymentStatus.PENDING);
         registration.setCreatedAt(LocalDateTime.now());
 
-        return registrationRepositoryPort.save(registration);
+        try {
+            return registrationRepositoryPort.save(registration);
+        } catch (DataIntegrityViolationException ex) {
+            throw new BusinessRuleException("User is already registered for this event");
+        }
     }
 }

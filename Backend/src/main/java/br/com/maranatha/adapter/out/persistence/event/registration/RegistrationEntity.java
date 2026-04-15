@@ -14,7 +14,12 @@ import java.util.Objects;
 import java.util.UUID;
 
 @Entity
-@Table(name = "registrations")
+@Table(
+        name = "registrations",
+        uniqueConstraints = {
+                @UniqueConstraint(name = "uk_registrations_user_event", columnNames = {"user_id", "event_id"})
+        }
+)
 public class RegistrationEntity extends BaseJpaEntity {
 
     @Id

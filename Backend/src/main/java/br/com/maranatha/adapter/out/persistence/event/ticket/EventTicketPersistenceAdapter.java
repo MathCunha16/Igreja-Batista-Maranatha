@@ -32,6 +32,11 @@ public class EventTicketPersistenceAdapter implements EventTicketRepositoryPort 
     }
 
     @Override
+    public Optional<EventTicket> findByIdAndEventIdForUpdate(UUID id, UUID eventId) {
+        return springDataEventTicketRepository.findByIdAndEventIdForUpdate(id, eventId).map(mapper::toDomain);
+    }
+
+    @Override
     public EventTicket save(EventTicket eventTicket) {
         EventTicketEntity entity = springDataEventTicketRepository.save(mapper.toEntity(eventTicket));
         return mapper.toDomain(entity);

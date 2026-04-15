@@ -22,3 +22,6 @@ ALTER TABLE "registrations"
 ALTER TABLE "registrations"
     ADD CONSTRAINT "fk_registrations_user" FOREIGN KEY("user_id") REFERENCES "users"("id")
         ON UPDATE NO ACTION ON DELETE NO ACTION;
+
+ALTER TABLE "registrations"
+    ADD CONSTRAINT "uk_registrations_user_event" UNIQUE ("user_id", "event_id");
