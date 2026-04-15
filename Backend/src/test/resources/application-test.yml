@@ -29,3 +29,7 @@ minio:
 app:
   cors:
     allowed-origins: "http://localhost:5173"
+
+maranatha:
+  security:
+    qr-code-secret: "test-secret-key-for-qr-code-validation"

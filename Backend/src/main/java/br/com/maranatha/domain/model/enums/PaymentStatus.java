@@ -2,28 +2,28 @@ package br.com.maranatha.domain.model.enums;
 
 public enum PaymentStatus {
 
-    PENDING{
+    PENDING {
         @Override
         public boolean canTransitionTo(PaymentStatus newStatus) {
             return newStatus == PAID || newStatus == FAILED || newStatus == CANCELED;
         }
     },
 
-    PAID{
+    PAID {
         @Override
         public boolean canTransitionTo(PaymentStatus newStatus) {
             return newStatus == REFUNDED;
         }
     },
 
-    FAILED{
+    FAILED {
         @Override
         public boolean canTransitionTo(PaymentStatus newStatus) {
             return false;
         }
     },
 
-    REFUNDED{
+    REFUNDED {
         @Override
         public boolean canTransitionTo(PaymentStatus newStatus) {
             return false;
@@ -36,6 +36,7 @@ public enum PaymentStatus {
             return false;
         }
     };
+
 
     public abstract boolean canTransitionTo(PaymentStatus newStatus);
 }
