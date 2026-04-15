@@ -263,6 +263,40 @@ class RegistrationControllerIT extends BaseIntegrationTest {
     }
 
     @Test
+    @DisplayName("Should return 403 when member tries to get another user's registration by ID")
+    void shouldReturn403WhenGettingAnotherUsersRegistrationById() throws Exception {
+        UserEntity owner = createAndSaveUser("Owner", "owner-get@test.com", UserRole.MEMBER);
+        UserEntity other = createAndSaveUser("Other", "other-get@test.com", UserRole.MEMBER);
+        EventEntity event = createAndSaveEvent("Event", "event-get-forbidden");
+        EventTicketEntity ticket = createAndSaveEventTicket(event, "Ticket", BigDecimal.valueOf(75.00), 10);
+        RegistrationEntity registration = createAndSaveRegistration(owner, event, ticket, PaymentStatus.PENDING);
+
+        mockMvc.perform(get("/api/v1/registrations/{id}", registration.getId())
+                        .with(jwt().jwt(builder -> builder
+                                .subject(other.getId().toString())
+                                .claim("scope", "MEMBER"))))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @DisplayName("Should allow admin to get another user's registration by ID")
+    void shouldAllowAdminToGetAnotherUsersRegistrationById() throws Exception {
+        UserEntity owner = createAndSaveUser("Owner", "owner-get-admin@test.com", UserRole.MEMBER);
+        UserEntity admin = createAndSaveUser("Admin", "admin-get@test.com", UserRole.ADMIN);
+        EventEntity event = createAndSaveEvent("Event", "event-get-admin");
+        EventTicketEntity ticket = createAndSaveEventTicket(event, "Ticket", BigDecimal.valueOf(75.00), 10);
+        RegistrationEntity registration = createAndSaveRegistration(owner, event, ticket, PaymentStatus.PENDING);
+
+        mockMvc.perform(get("/api/v1/registrations/{id}", registration.getId())
+                        .with(jwt().jwt(builder -> builder
+                                .subject(admin.getId().toString())
+                                .claim("scope", "ADMIN"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(registration.getId().toString()))
+                .andExpect(jsonPath("$.userId").value(owner.getId().toString()));
+    }
+
+    @Test
     @DisplayName("Should return 404 when getting non-existent registration by ID")
     void shouldReturnNotFoundOnGetRegistrationById() throws Exception {
         UserEntity user = createAndSaveUser("User", "user-404-get@test.com", UserRole.MEMBER);

@@ -90,6 +90,26 @@ class UpdateRegistrationStatusImplTest {
     }
 
     @Test
+    @DisplayName("Should throw ResourceNotFoundException when ticket does not exist during cancellation flow")
+    void shouldThrowExceptionWhenTicketIsMissingDuringCancellation() {
+        UUID regId = UUID.randomUUID();
+        UUID ticketId = UUID.randomUUID();
+        Registration registration = new Registration();
+        registration.setId(regId);
+        registration.setTicketId(ticketId);
+        registration.setStatus(PaymentStatus.PENDING);
+
+        UpdateRegistrationStatusCommand command = new UpdateRegistrationStatusCommand(regId, PaymentStatus.CANCELED);
+
+        when(registrationRepositoryPort.findById(regId)).thenReturn(Optional.of(registration));
+        when(eventTicketRepositoryPort.findById(ticketId)).thenReturn(Optional.empty());
+
+        assertThrows(ResourceNotFoundException.class, () -> useCase.execute(command));
+        verify(eventTicketRepositoryPort, never()).save(any());
+        verify(registrationRepositoryPort, never()).save(any());
+    }
+
+    @Test
     @DisplayName("Should throw ResourceNotFoundException when registration not found")
     void shouldThrowExceptionWhenNotFound() {
         // ARRANGE

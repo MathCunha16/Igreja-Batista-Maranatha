@@ -63,7 +63,7 @@ public class RegistrationBeanConfig {
     }
 
     @Bean
-    public CheckInRegistrationImpl checkInRegistrationUseCase(RegistrationRepositoryPort registrationRepositoryPort, CryptoUtil cryptoUtil) {
+    public CheckInRegistrationUseCase checkInRegistrationUseCase(RegistrationRepositoryPort registrationRepositoryPort, CryptoUtil cryptoUtil) {
         return new CheckInRegistrationImpl(
                 registrationRepositoryPort,
                 cryptoUtil

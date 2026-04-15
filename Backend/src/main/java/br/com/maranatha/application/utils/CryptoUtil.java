@@ -5,6 +5,7 @@ import br.com.maranatha.infrastructure.exception.CryptoInfrastructureException;
 
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
+import java.security.MessageDigest;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 
@@ -36,7 +37,20 @@ public class CryptoUtil {
     }
 
     public boolean isValid(String data, String signature) {
+        if (signature == null || signature.isBlank()) {
+            return false;
+        }
+
         String expected = generateSignature(data);
-        return expected.equals(signature);
+        byte[] expectedBytes = Base64.getUrlDecoder().decode(expected);
+        byte[] providedBytes;
+
+        try {
+            providedBytes = Base64.getUrlDecoder().decode(signature);
+        } catch (IllegalArgumentException ex) {
+            return false;
+        }
+
+        return MessageDigest.isEqual(expectedBytes, providedBytes);
     }
 }

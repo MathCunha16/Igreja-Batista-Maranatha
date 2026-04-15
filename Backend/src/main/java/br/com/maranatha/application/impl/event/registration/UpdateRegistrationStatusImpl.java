@@ -30,11 +30,10 @@ public class UpdateRegistrationStatusImpl implements UpdateRegistrationStatusUse
         registration.changeStatusTo(command.newStatus());
 
         if (isCancellation(command.newStatus()) && !isCancellation(oldStatus)) {
-            eventTicketRepositoryPort.findById(registration.getTicketId())
-                    .ifPresent(ticket -> {
-                        ticket.restoreTicket();
-                        eventTicketRepositoryPort.save(ticket);
-                    });
+            var ticket = eventTicketRepositoryPort.findById(registration.getTicketId())
+                    .orElseThrow(() -> new ResourceNotFoundException("EventTicket", registration.getTicketId()));
+            ticket.restoreTicket();
+            eventTicketRepositoryPort.save(ticket);
         }
 
         return registrationRepositoryPort.save(registration);

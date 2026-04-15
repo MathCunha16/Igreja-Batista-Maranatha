@@ -34,7 +34,7 @@ public class QRCodeGeneratorUtil {
             return outputStream.toByteArray();
 
         } catch (Exception e) {
-            throw new QRCodeGenerationException("Error Trying to generate QR Code", e);
+            throw new QRCodeGenerationException("Error trying to generate QR code", e);
         }
     }
 }

@@ -16,6 +16,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.DataIntegrityViolationException;
 
 import java.math.BigDecimal;
 import java.util.Optional;
@@ -59,7 +60,7 @@ class CreateRegistrationImplTest {
 
         when(eventRepositoryPort.existsById(eventId)).thenReturn(true);
         when(userRepositoryPort.existsById(userId)).thenReturn(true);
-        when(eventTicketRepositoryPort.findByIdAndEventId(ticketId, eventId)).thenReturn(Optional.of(ticket));
+        when(eventTicketRepositoryPort.findByIdAndEventIdForUpdate(ticketId, eventId)).thenReturn(Optional.of(ticket));
         when(registrationRepositoryPort.existsByUserIdAndEventId(userId, eventId)).thenReturn(false);
         when(registrationRepositoryPort.save(any(Registration.class))).thenAnswer(i -> i.getArgument(0));
 
@@ -101,7 +102,7 @@ class CreateRegistrationImplTest {
 
         when(eventRepositoryPort.existsById(eventId)).thenReturn(true);
         when(userRepositoryPort.existsById(userId)).thenReturn(true);
-        when(eventTicketRepositoryPort.findByIdAndEventId(ticketId, eventId)).thenReturn(Optional.of(ticket));
+        when(eventTicketRepositoryPort.findByIdAndEventIdForUpdate(ticketId, eventId)).thenReturn(Optional.of(ticket));
         when(registrationRepositoryPort.existsByUserIdAndEventId(userId, eventId)).thenReturn(false);
         when(registrationRepositoryPort.save(any(Registration.class))).thenAnswer(i -> i.getArgument(0));
 
@@ -150,7 +151,7 @@ class CreateRegistrationImplTest {
         
         when(eventRepositoryPort.existsById(eventId)).thenReturn(true);
         when(userRepositoryPort.existsById(userId)).thenReturn(true);
-        when(eventTicketRepositoryPort.findByIdAndEventId(ticketId, eventId)).thenReturn(Optional.of(new EventTicket()));
+        when(eventTicketRepositoryPort.findByIdAndEventIdForUpdate(ticketId, eventId)).thenReturn(Optional.of(new EventTicket()));
         when(registrationRepositoryPort.existsByUserIdAndEventId(userId, eventId)).thenReturn(true);
 
         // ACT & ASSERT
@@ -171,7 +172,7 @@ class CreateRegistrationImplTest {
 
         when(eventRepositoryPort.existsById(eventId)).thenReturn(true);
         when(userRepositoryPort.existsById(userId)).thenReturn(true);
-        when(eventTicketRepositoryPort.findByIdAndEventId(ticketId, eventId)).thenReturn(Optional.of(ticket));
+        when(eventTicketRepositoryPort.findByIdAndEventIdForUpdate(ticketId, eventId)).thenReturn(Optional.of(ticket));
         when(registrationRepositoryPort.existsByUserIdAndEventId(userId, eventId)).thenReturn(false);
 
         // ACT & ASSERT
@@ -194,7 +195,7 @@ class CreateRegistrationImplTest {
 
         when(eventRepositoryPort.existsById(eventId)).thenReturn(true);
         when(userRepositoryPort.existsById(userId)).thenReturn(true);
-        when(eventTicketRepositoryPort.findByIdAndEventId(ticketId, eventId)).thenReturn(Optional.of(ticket));
+        when(eventTicketRepositoryPort.findByIdAndEventIdForUpdate(ticketId, eventId)).thenReturn(Optional.of(ticket));
         when(registrationRepositoryPort.existsByUserIdAndEventId(userId, eventId)).thenReturn(false);
 
         // ACT & ASSERT
@@ -219,10 +220,36 @@ class CreateRegistrationImplTest {
 
         when(eventRepositoryPort.existsById(eventId)).thenReturn(true);
         when(userRepositoryPort.existsById(userId)).thenReturn(true);
-        when(eventTicketRepositoryPort.findByIdAndEventId(ticketId, eventId)).thenReturn(Optional.of(ticket));
+        when(eventTicketRepositoryPort.findByIdAndEventIdForUpdate(ticketId, eventId)).thenReturn(Optional.of(ticket));
         when(registrationRepositoryPort.existsByUserIdAndEventId(userId, eventId)).thenReturn(false);
 
         // ACT & ASSERT
+        assertThrows(BusinessRuleException.class, () -> useCase.execute(command));
+    }
+
+    @Test
+    @DisplayName("Should throw BusinessRuleException when concurrent duplicate registration violates unique constraint")
+    void shouldThrowExceptionWhenUniqueConstraintIsViolated() {
+        UUID eventId = UUID.randomUUID();
+        UUID userId = UUID.randomUUID();
+        UUID ticketId = UUID.randomUUID();
+        CreateRegistrationCommand command = new CreateRegistrationCommand(eventId, ticketId, userId, null);
+
+        EventTicket ticket = new EventTicket();
+        ticket.setId(ticketId);
+        ticket.setEventId(eventId);
+        ticket.setPrice(BigDecimal.TEN);
+        ticket.setActive(true);
+        ticket.setQuantityTotal(100);
+        ticket.setQuantitySold(50);
+
+        when(eventRepositoryPort.existsById(eventId)).thenReturn(true);
+        when(userRepositoryPort.existsById(userId)).thenReturn(true);
+        when(eventTicketRepositoryPort.findByIdAndEventIdForUpdate(ticketId, eventId)).thenReturn(Optional.of(ticket));
+        when(registrationRepositoryPort.existsByUserIdAndEventId(userId, eventId)).thenReturn(false);
+        when(registrationRepositoryPort.save(any(Registration.class)))
+                .thenThrow(new DataIntegrityViolationException("uk_registrations_user_event"));
+
         assertThrows(BusinessRuleException.class, () -> useCase.execute(command));
     }
 }

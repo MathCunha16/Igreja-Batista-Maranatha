@@ -99,6 +99,22 @@ class GenerateRegistrationQRCodeImplTest {
     }
 
     @Test
+    @DisplayName("Should throw ForbiddenAccessException before payment status check for non-owner")
+    void shouldThrowForbiddenBeforePaymentStatusValidationForNonOwner() {
+        UUID regId = UUID.randomUUID();
+        UUID ownerId = UUID.randomUUID();
+        UUID otherUserId = UUID.randomUUID();
+        Registration registration = new Registration();
+        registration.setId(regId);
+        registration.setUserId(ownerId);
+        registration.setStatus(PaymentStatus.PENDING);
+
+        when(registrationRepositoryPort.findById(regId)).thenReturn(Optional.of(registration));
+
+        assertThrows(ForbiddenAccessException.class, () -> useCase.execute(regId, otherUserId));
+    }
+
+    @Test
     @DisplayName("Should throw ResourceNotFoundException when registration not found")
     void shouldThrowExceptionWhenNotFound() {
         // ARRANGE
