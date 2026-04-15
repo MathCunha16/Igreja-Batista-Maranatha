@@ -24,12 +24,12 @@ public class UtilBeanConfig {
     }
 
     @Bean
-    public QRCodeGeneratorUtil qrCodeGeneratorUtil(){
+    public QRCodeGeneratorUtil qrCodeGenerator(){
         return new QRCodeGeneratorUtil();
     }
 
     @Bean
-    public CryptoUtil cryptoUtil(SecurityProperties securityProperties){
+    public CryptoUtil crypto(SecurityProperties securityProperties){
         return new CryptoUtil(securityProperties);
     }
 
