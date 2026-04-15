@@ -11,6 +11,7 @@ val minIOVersion = "8.6.0" // MinIO version
 val testContainersVersion = "1.21.3" // TestContainers version
 val swaggerOpenAPIVersion = "2.8.5" // Swagger OpenAPI version
 val slugifyVersion = "3.0.7" // Slugify version
+val zxingVersion = "3.5.4" // Zxing version
 
 group = "br.com.maranatha"
 version = "0.0.1-SNAPSHOT"
@@ -27,7 +28,7 @@ repositories {
 }
 
 dependencies {
-    // SPRING BOOT, SECURITY FLYWAY, HIBERNATE, MAPSTRUCT (Core), MinIO, TestContainers, Swagger
+    // SPRING BOOT, SECURITY FLYWAY, HIBERNATE, MAPSTRUCT (Core), MinIO, TestContainers, Swagger, Slugify, Zxing
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")
     implementation("org.springframework.boot:spring-boot-starter-flyway")
     implementation("org.springframework.boot:spring-boot-starter-validation")
@@ -39,6 +40,8 @@ dependencies {
     implementation("org.mapstruct:mapstruct:${mapstructVersion}")
     implementation("io.minio:minio:${minIOVersion}")
     implementation("com.github.slugify:slugify:${slugifyVersion}")
+    implementation("com.google.zxing:core:${zxingVersion}")
+    implementation("com.google.zxing:javase:${zxingVersion}")
 
     // Dev Tools
     developmentOnly("org.springframework.boot:spring-boot-devtools")

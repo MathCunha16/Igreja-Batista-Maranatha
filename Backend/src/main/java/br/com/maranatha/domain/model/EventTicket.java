@@ -116,6 +116,12 @@ public class EventTicket extends BaseEntity {
         this.active = active;
     }
 
+    public void restoreTicket() {
+        if (this.quantitySold > 0) {
+            this.quantitySold--;
+        }
+    }
+
     @Override
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;

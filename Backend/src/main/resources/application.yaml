@@ -35,3 +35,7 @@ storage:
   bucket-name: ${MINIO_BUCKET_NAME:maranatha-storage}
   default-profile-image-key: "defaults/user-avatar.png"
   public-url: ${STORAGE_PUBLIC_URL:http://localhost:9000/maranatha-storage}
+
+maranatha:
+  security:
+    qr-code-secret: ${QR_CODE_SECRET}
