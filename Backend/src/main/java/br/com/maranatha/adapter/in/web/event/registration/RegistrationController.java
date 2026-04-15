@@ -109,7 +109,7 @@ public class RegistrationController implements RegistrationApi{
     @Override
     public ResponseEntity<Resource> getRegistrationQrCode(
             @AuthenticationPrincipal Jwt jwt,
-            @PathVariable("registrationId") UUID registrationId
+            @PathVariable UUID registrationId
     ){
         UUID userId = parseUserId(jwt);
         byte[] qrCode = generateRegistrationQRCodeUseCase.execute(registrationId, userId);
@@ -136,8 +136,7 @@ public class RegistrationController implements RegistrationApi{
             return false;
         }
 
-        return Arrays.stream(scope.split("\\s+"))
-                .anyMatch("ADMIN"::equals);
+        return Arrays.asList(scope.split("\\s+")).contains("ADMIN");
     }
 
 }
