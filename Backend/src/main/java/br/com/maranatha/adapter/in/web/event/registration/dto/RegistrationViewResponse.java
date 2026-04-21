@@ -1,6 +1,6 @@
 package br.com.maranatha.adapter.in.web.event.registration.dto;
 
-import br.com.maranatha.domain.model.enums.PaymentStatus;
+import br.com.maranatha.domain.model.enums.BillingStatus;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -12,11 +12,9 @@ public record RegistrationViewResponse(
         UUID ticketId,
         UUID userId,
         BigDecimal pricePaid,
-        PaymentStatus status,
+        BillingStatus status,
         LocalDateTime checkInTime,
         LocalDateTime createdAt,
-        boolean isPaid,
-        boolean isCanceled,
-        boolean isCheckedIn
+        UUID billingId
 ) {
 }

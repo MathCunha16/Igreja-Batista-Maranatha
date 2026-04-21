@@ -2,12 +2,12 @@ package br.com.maranatha.infrastructure.configuration;
 
 import br.com.maranatha.application.impl.event.registration.*;
 import br.com.maranatha.application.port.in.event.registration.*;
-import br.com.maranatha.application.port.out.persistence.EventRepositoryPort;
-import br.com.maranatha.application.port.out.persistence.EventTicketRepositoryPort;
-import br.com.maranatha.application.port.out.persistence.RegistrationRepositoryPort;
-import br.com.maranatha.application.port.out.persistence.UserRepositoryPort;
+import br.com.maranatha.application.port.out.external.billing.BillingPort;
+import br.com.maranatha.application.port.out.external.billing.CustomerPort;
+import br.com.maranatha.application.port.out.persistence.*;
 import br.com.maranatha.application.utils.CryptoUtil;
 import br.com.maranatha.application.utils.QRCodeGeneratorUtil;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -15,12 +15,15 @@ import org.springframework.context.annotation.Configuration;
 public class RegistrationBeanConfig {
 
     @Bean
-    public CreateRegistrationUseCase createRegistrationUseCase(RegistrationRepositoryPort registrationRepositoryPort, EventRepositoryPort eventRepositoryPort, EventTicketRepositoryPort eventTicketRepositoryPort, UserRepositoryPort userRepositoryPort) {
+    public CreateRegistrationUseCase createRegistrationUseCase(RegistrationRepositoryPort registrationRepositoryPort, EventRepositoryPort eventRepositoryPort, EventTicketRepositoryPort eventTicketRepositoryPort, UserRepositoryPort userRepositoryPort, BillingRepositoryPort billingRepositoryPort, CustomerPort customerPort, BillingPort billingPort) {
         return new CreateRegistrationImpl(
                 registrationRepositoryPort,
                 eventTicketRepositoryPort,
                 eventRepositoryPort,
-                userRepositoryPort
+                userRepositoryPort,
+                billingRepositoryPort,
+                customerPort,
+                billingPort
         );
     }
 
@@ -33,7 +36,7 @@ public class RegistrationBeanConfig {
     }
 
     @Bean
-    public GetAllByEventUseCase getAllByEventUseCase (RegistrationRepositoryPort registrationRepositoryPort, EventRepositoryPort eventRepositoryPort){
+    public GetAllByEventUseCase getAllByEventUseCase(RegistrationRepositoryPort registrationRepositoryPort, EventRepositoryPort eventRepositoryPort) {
         return new GetAllByEventImpl(
                 registrationRepositoryPort,
                 eventRepositoryPort
@@ -41,7 +44,7 @@ public class RegistrationBeanConfig {
     }
 
     @Bean
-    public GetRegistrationByIdUseCase getRegistrationByIdUseCase(RegistrationRepositoryPort registrationRepositoryPort){
+    public GetRegistrationByIdUseCase getRegistrationByIdUseCase(RegistrationRepositoryPort registrationRepositoryPort) {
         return new GetRegistrationByIdImpl(registrationRepositoryPort);
     }
 
@@ -67,6 +70,18 @@ public class RegistrationBeanConfig {
         return new CheckInRegistrationImpl(
                 registrationRepositoryPort,
                 cryptoUtil
+        );
+    }
+
+    @Bean
+    public CancelRegistrationUseCase cancelRegistrationUseCase(RegistrationRepositoryPort registrationRepositoryPort, BillingRepositoryPort billingRepositoryPort, EventRepositoryPort eventRepositoryPort, EventTicketRepositoryPort eventTicketRepositoryPort, BillingPort billingPort, ApplicationEventPublisher applicationEventPublisher) {
+        return new CancelRegistrationImpl(
+                registrationRepositoryPort,
+                billingRepositoryPort,
+                eventRepositoryPort,
+                eventTicketRepositoryPort,
+                billingPort,
+                applicationEventPublisher
         );
     }
 }

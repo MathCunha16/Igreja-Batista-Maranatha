@@ -4,7 +4,7 @@ CREATE TABLE IF NOT EXISTS "registrations" (
     "ticket_id" UUID NOT NULL,
     "user_id" UUID NOT NULL,
     "price_paid" DECIMAL(10,2) NOT NULL,
-    "status" payment_status NOT NULL DEFAULT 'PENDING',
+    "status" billing_status NOT NULL DEFAULT 'PENDING',
     "check_in_time" TIMESTAMP,
     "created_at" TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP,

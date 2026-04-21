@@ -10,15 +10,21 @@ import br.com.maranatha.adapter.out.persistence.event.ticket.EventTicketEntity;
 import br.com.maranatha.adapter.out.persistence.event.ticket.SpringDataEventTicketRepository;
 import br.com.maranatha.adapter.out.persistence.user.SpringDataUserRepository;
 import br.com.maranatha.adapter.out.persistence.user.UserEntity;
+import br.com.maranatha.application.port.out.external.billing.CustomerPort;
+import br.com.maranatha.application.port.out.external.billing.BillingPort;
 import br.com.maranatha.application.port.out.security.PasswordEncoderPort;
 import br.com.maranatha.application.utils.CryptoUtil;
-import br.com.maranatha.domain.model.enums.PaymentStatus;
+import br.com.maranatha.domain.model.Billing;
+import br.com.maranatha.domain.model.enums.BillingMethod;
+import br.com.maranatha.domain.model.enums.BillingStatus;
 import br.com.maranatha.domain.model.enums.UserRole;
 import br.com.maranatha.infrastructure.BaseIntegrationTest;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -29,6 +35,8 @@ import java.util.UUID;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.matchesPattern;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -60,6 +68,18 @@ class RegistrationControllerIT extends BaseIntegrationTest {
     @Autowired
     private CryptoUtil cryptoUtil;
 
+    @MockitoBean
+    private CustomerPort customerPort;
+
+    @MockitoBean
+    private BillingPort billingPort;
+
+    @BeforeEach
+    void setup() {
+        when(customerPort.createCustomer(any())).thenReturn(UUID.randomUUID().toString());
+        when(billingPort.createBilling(any(Billing.class), any())).thenReturn("asaas-billing-id");
+    }
+
     // ========== CREATE REGISTRATION TESTS ==========
 
     @Test
@@ -69,7 +89,7 @@ class RegistrationControllerIT extends BaseIntegrationTest {
         EventEntity event = createAndSaveEvent("Summer Retreat", "summer-retreat");
         EventTicketEntity ticket = createAndSaveEventTicket(event, "VIP Ticket", BigDecimal.valueOf(150.00), 100);
 
-        CreateRegistrationRequest request = new CreateRegistrationRequest(ticket.getId(), null);
+        CreateRegistrationRequest request = new CreateRegistrationRequest(ticket.getId(), null, "12345678909", "11999999999", BillingMethod.PIX);
 
         mockMvc.perform(post("/api/v1/events/{eventId}/registrations", event.getId())
                         .contentType(MediaType.APPLICATION_JSON)
@@ -84,8 +104,8 @@ class RegistrationControllerIT extends BaseIntegrationTest {
                 .andExpect(jsonPath("$.ticketId").value(ticket.getId().toString()))
                 .andExpect(jsonPath("$.pricePaid").value(150.00))
                 .andExpect(jsonPath("$.status").value("PENDING"))
-                .andExpect(jsonPath("$.isPaid").value(false))
-                .andExpect(jsonPath("$.isCheckedIn").value(false));
+                .andExpect(jsonPath("$.billingId").exists())
+                .andExpect(jsonPath("$.checkInTime").isEmpty());
     }
 
     @Test
@@ -94,7 +114,7 @@ class RegistrationControllerIT extends BaseIntegrationTest {
         EventEntity event = createAndSaveEvent("Event", "event-unauth");
         EventTicketEntity ticket = createAndSaveEventTicket(event, "Ticket", BigDecimal.TEN, 10);
 
-        CreateRegistrationRequest request = new CreateRegistrationRequest(ticket.getId(), null);
+        CreateRegistrationRequest request = new CreateRegistrationRequest(ticket.getId(), null, "12345678909", "11999999999", BillingMethod.PIX);
 
         mockMvc.perform(post("/api/v1/events/{eventId}/registrations", event.getId())
                         .contentType(MediaType.APPLICATION_JSON)
@@ -109,7 +129,7 @@ class RegistrationControllerIT extends BaseIntegrationTest {
         EventEntity event = createAndSaveEvent("Conference", "conference");
         EventTicketEntity ticket = createAndSaveEventTicket(event, "General", BigDecimal.valueOf(50.00), 10);
 
-        CreateRegistrationRequest request = new CreateRegistrationRequest(ticket.getId(), null);
+        CreateRegistrationRequest request = new CreateRegistrationRequest(ticket.getId(), null, "12345678909", "11999999999", BillingMethod.PIX);
 
         mockMvc.perform(post("/api/v1/events/{eventId}/registrations", event.getId())
                         .contentType(MediaType.APPLICATION_JSON)
@@ -134,7 +154,7 @@ class RegistrationControllerIT extends BaseIntegrationTest {
         UserEntity user = createAndSaveUser("User", "null-ticket@test.com", UserRole.MEMBER);
         EventEntity event = createAndSaveEvent("Event", "event-null-ticket");
 
-        CreateRegistrationRequest request = new CreateRegistrationRequest(null, null);
+        CreateRegistrationRequest request = new CreateRegistrationRequest(null, null, "12345678909", "11999999999", BillingMethod.PIX);
 
         mockMvc.perform(post("/api/v1/events/{eventId}/registrations", event.getId())
                         .contentType(MediaType.APPLICATION_JSON)
@@ -155,7 +175,7 @@ class RegistrationControllerIT extends BaseIntegrationTest {
         ticket.setAccessCode("SECRET2024");
         jpaEventTicketRepository.save(ticket);
 
-        CreateRegistrationRequest request = new CreateRegistrationRequest(ticket.getId(), "WRONG");
+        CreateRegistrationRequest request = new CreateRegistrationRequest(ticket.getId(), "WRONG", "12345678909", "11999999999", BillingMethod.PIX);
 
         mockMvc.perform(post("/api/v1/events/{eventId}/registrations", event.getId())
                         .contentType(MediaType.APPLICATION_JSON)
@@ -176,7 +196,7 @@ class RegistrationControllerIT extends BaseIntegrationTest {
         ticket.setAccessCode("SECRET2024");
         jpaEventTicketRepository.save(ticket);
 
-        CreateRegistrationRequest request = new CreateRegistrationRequest(ticket.getId(), "SECRET2024");
+        CreateRegistrationRequest request = new CreateRegistrationRequest(ticket.getId(), "SECRET2024", "12345678909", "11999999999", BillingMethod.PIX);
 
         mockMvc.perform(post("/api/v1/events/{eventId}/registrations", event.getId())
                         .contentType(MediaType.APPLICATION_JSON)
@@ -198,8 +218,8 @@ class RegistrationControllerIT extends BaseIntegrationTest {
         EventEntity event = createAndSaveEvent("Big Event", "big-event");
         EventTicketEntity ticket = createAndSaveEventTicket(event, "General", BigDecimal.valueOf(50.00), 50);
 
-        createAndSaveRegistration(user1, event, ticket, PaymentStatus.PENDING);
-        createAndSaveRegistration(user2, event, ticket, PaymentStatus.PAID);
+        createAndSaveRegistration(user1, event, ticket, BillingStatus.PENDING);
+        createAndSaveRegistration(user2, event, ticket, BillingStatus.PAID);
 
         UserEntity admin = createAndSaveUser("Admin", "admin-reg@test.com", UserRole.ADMIN);
 
@@ -248,7 +268,7 @@ class RegistrationControllerIT extends BaseIntegrationTest {
         UserEntity user = createAndSaveUser("User", "user-get@test.com", UserRole.MEMBER);
         EventEntity event = createAndSaveEvent("Event", "event-get");
         EventTicketEntity ticket = createAndSaveEventTicket(event, "Ticket", BigDecimal.valueOf(75.00), 10);
-        RegistrationEntity registration = createAndSaveRegistration(user, event, ticket, PaymentStatus.PENDING);
+        RegistrationEntity registration = createAndSaveRegistration(user, event, ticket, BillingStatus.PENDING);
 
         mockMvc.perform(get("/api/v1/registrations/{id}", registration.getId())
                         .with(jwt().jwt(builder -> builder
@@ -269,7 +289,7 @@ class RegistrationControllerIT extends BaseIntegrationTest {
         UserEntity other = createAndSaveUser("Other", "other-get@test.com", UserRole.MEMBER);
         EventEntity event = createAndSaveEvent("Event", "event-get-forbidden");
         EventTicketEntity ticket = createAndSaveEventTicket(event, "Ticket", BigDecimal.valueOf(75.00), 10);
-        RegistrationEntity registration = createAndSaveRegistration(owner, event, ticket, PaymentStatus.PENDING);
+        RegistrationEntity registration = createAndSaveRegistration(owner, event, ticket, BillingStatus.PENDING);
 
         mockMvc.perform(get("/api/v1/registrations/{id}", registration.getId())
                         .with(jwt().jwt(builder -> builder
@@ -285,7 +305,7 @@ class RegistrationControllerIT extends BaseIntegrationTest {
         UserEntity admin = createAndSaveUser("Admin", "admin-get@test.com", UserRole.ADMIN);
         EventEntity event = createAndSaveEvent("Event", "event-get-admin");
         EventTicketEntity ticket = createAndSaveEventTicket(event, "Ticket", BigDecimal.valueOf(75.00), 10);
-        RegistrationEntity registration = createAndSaveRegistration(owner, event, ticket, PaymentStatus.PENDING);
+        RegistrationEntity registration = createAndSaveRegistration(owner, event, ticket, BillingStatus.PENDING);
 
         mockMvc.perform(get("/api/v1/registrations/{id}", registration.getId())
                         .with(jwt().jwt(builder -> builder
@@ -326,8 +346,8 @@ class RegistrationControllerIT extends BaseIntegrationTest {
         EventEntity event2 = createAndSaveEvent("Event Two", "event-me-two");
         EventTicketEntity ticket2 = createAndSaveEventTicket(event2, "Ticket Two", BigDecimal.valueOf(50.00), 5);
 
-        createAndSaveRegistration(user, event1, ticket1, PaymentStatus.PENDING);
-        createAndSaveRegistration(user, event2, ticket2, PaymentStatus.PAID);
+        createAndSaveRegistration(user, event1, ticket1, BillingStatus.PENDING);
+        createAndSaveRegistration(user, event2, ticket2, BillingStatus.PAID);
 
         mockMvc.perform(get("/api/v1/registrations/me")
                         .param("page", "0")
@@ -372,7 +392,7 @@ class RegistrationControllerIT extends BaseIntegrationTest {
         UserEntity user = createAndSaveUser("User", "user-qr@test.com", UserRole.MEMBER);
         EventEntity event = createAndSaveEvent("Event", "event-qr");
         EventTicketEntity ticket = createAndSaveEventTicket(event, "Ticket", BigDecimal.valueOf(100.00), 10);
-        RegistrationEntity registration = createAndSaveRegistration(user, event, ticket, PaymentStatus.PAID);
+        RegistrationEntity registration = createAndSaveRegistration(user, event, ticket, BillingStatus.PAID);
 
         mockMvc.perform(get("/api/v1/registrations/{id}/qrcode", registration.getId())
                         .with(jwt().jwt(builder -> builder
@@ -388,7 +408,7 @@ class RegistrationControllerIT extends BaseIntegrationTest {
         UserEntity user = createAndSaveUser("User", "user-qr-unpaid@test.com", UserRole.MEMBER);
         EventEntity event = createAndSaveEvent("Event", "event-qr-unpaid");
         EventTicketEntity ticket = createAndSaveEventTicket(event, "Ticket", BigDecimal.valueOf(50.00), 10);
-        RegistrationEntity registration = createAndSaveRegistration(user, event, ticket, PaymentStatus.PENDING);
+        RegistrationEntity registration = createAndSaveRegistration(user, event, ticket, BillingStatus.PENDING);
 
         mockMvc.perform(get("/api/v1/registrations/{id}/qrcode", registration.getId())
                         .with(jwt().jwt(builder -> builder
@@ -404,7 +424,7 @@ class RegistrationControllerIT extends BaseIntegrationTest {
         UserEntity other = createAndSaveUser("Other", "other@test.com", UserRole.MEMBER);
         EventEntity event = createAndSaveEvent("Event", "event-qr-other");
         EventTicketEntity ticket = createAndSaveEventTicket(event, "Ticket", BigDecimal.valueOf(80.00), 10);
-        RegistrationEntity registration = createAndSaveRegistration(owner, event, ticket, PaymentStatus.PAID);
+        RegistrationEntity registration = createAndSaveRegistration(owner, event, ticket, BillingStatus.PAID);
 
         mockMvc.perform(get("/api/v1/registrations/{id}/qrcode", registration.getId())
                         .with(jwt().jwt(builder -> builder
@@ -441,7 +461,7 @@ class RegistrationControllerIT extends BaseIntegrationTest {
         UserEntity user = createAndSaveUser("User", "user-checkin@test.com", UserRole.MEMBER);
         EventEntity event = createAndSaveEvent("Event", "event-checkin");
         EventTicketEntity ticket = createAndSaveEventTicket(event, "Ticket", BigDecimal.valueOf(120.00), 10);
-        RegistrationEntity registration = createAndSaveRegistration(user, event, ticket, PaymentStatus.PAID);
+        RegistrationEntity registration = createAndSaveRegistration(user, event, ticket, BillingStatus.PAID);
 
         String signature = cryptoUtil.generateSignature(registration.getId().toString());
         String qrCodePayload = registration.getId() + "." + signature;
@@ -456,7 +476,6 @@ class RegistrationControllerIT extends BaseIntegrationTest {
                                 .claim("scope", "ADMIN"))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(registration.getId().toString()))
-                .andExpect(jsonPath("$.isCheckedIn").value(true))
                 .andExpect(jsonPath("$.checkInTime").exists());
 
         // ASSERT DATABASE
@@ -601,7 +620,7 @@ class RegistrationControllerIT extends BaseIntegrationTest {
         return jpaEventTicketRepository.save(ticket);
     }
 
-    private RegistrationEntity createAndSaveRegistration(UserEntity user, EventEntity event, EventTicketEntity ticket, PaymentStatus status) {
+    private RegistrationEntity createAndSaveRegistration(UserEntity user, EventEntity event, EventTicketEntity ticket, BillingStatus status) {
         RegistrationEntity registration = new RegistrationEntity();
         registration.setId(UUID.randomUUID());
         registration.setUser(user);

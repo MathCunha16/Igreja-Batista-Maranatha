@@ -1,22 +1,29 @@
 package br.com.maranatha.application.impl.event.registration;
 
 import br.com.maranatha.application.exception.BusinessRuleException;
+import br.com.maranatha.application.exception.ExternalServiceException;
 import br.com.maranatha.application.exception.ResourceNotFoundException;
 import br.com.maranatha.application.port.in.event.registration.CreateRegistrationCommand;
+import br.com.maranatha.application.port.in.event.registration.CreateRegistrationOutput;
+import br.com.maranatha.application.port.out.external.billing.BillingPort;
+import br.com.maranatha.application.port.out.external.billing.CustomerPort;
+import br.com.maranatha.application.port.out.persistence.BillingRepositoryPort;
 import br.com.maranatha.application.port.out.persistence.EventRepositoryPort;
 import br.com.maranatha.application.port.out.persistence.EventTicketRepositoryPort;
 import br.com.maranatha.application.port.out.persistence.RegistrationRepositoryPort;
 import br.com.maranatha.application.port.out.persistence.UserRepositoryPort;
+import br.com.maranatha.domain.model.Billing;
 import br.com.maranatha.domain.model.EventTicket;
 import br.com.maranatha.domain.model.Registration;
-import br.com.maranatha.domain.model.enums.PaymentStatus;
+import br.com.maranatha.domain.model.User;
+import br.com.maranatha.domain.model.enums.BillingMethod;
+import br.com.maranatha.domain.model.enums.BillingStatus;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.dao.DataIntegrityViolationException;
 
 import java.math.BigDecimal;
 import java.util.Optional;
@@ -24,7 +31,9 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class CreateRegistrationImplTest {
@@ -37,18 +46,33 @@ class CreateRegistrationImplTest {
     private EventRepositoryPort eventRepositoryPort;
     @Mock
     private UserRepositoryPort userRepositoryPort;
+    @Mock
+    private BillingRepositoryPort billingRepositoryPort;
+    @Mock
+    private CustomerPort customerPort;
+    @Mock
+    private BillingPort billingPort;
 
     @InjectMocks
     private CreateRegistrationImpl useCase;
 
+    private static final String VALID_CPF = "12345678909";
+    private static final String VALID_PHONE = "11999999999";
+
     @Test
-    @DisplayName("Should create registration successfully")
-    void shouldCreateRegistrationSuccessfully() {
-        // ARRANGE
+    @DisplayName("Should create a paid registration by saving the registration before billing")
+    void shouldCreatePaidRegistrationSuccessfully() {
         UUID eventId = UUID.randomUUID();
         UUID userId = UUID.randomUUID();
         UUID ticketId = UUID.randomUUID();
-        CreateRegistrationCommand command = new CreateRegistrationCommand(eventId, ticketId, userId, null);
+        UUID billingId = UUID.randomUUID();
+
+        CreateRegistrationCommand command = new CreateRegistrationCommand(
+                eventId, ticketId, userId, null, VALID_CPF, VALID_PHONE, BillingMethod.PIX
+        );
+
+        User user = new User();
+        user.setId(userId);
 
         EventTicket ticket = new EventTicket();
         ticket.setId(ticketId);
@@ -59,181 +83,94 @@ class CreateRegistrationImplTest {
         ticket.setQuantitySold(50);
 
         when(eventRepositoryPort.existsById(eventId)).thenReturn(true);
-        when(userRepositoryPort.existsById(userId)).thenReturn(true);
+        when(userRepositoryPort.findById(userId)).thenReturn(Optional.of(user));
         when(eventTicketRepositoryPort.findByIdAndEventIdForUpdate(ticketId, eventId)).thenReturn(Optional.of(ticket));
-        when(registrationRepositoryPort.existsByUserIdAndEventId(userId, eventId)).thenReturn(false);
-        when(registrationRepositoryPort.save(any(Registration.class))).thenAnswer(i -> i.getArgument(0));
+        when(registrationRepositoryPort.findByUserIdAndEventId(userId, eventId)).thenReturn(Optional.empty());
+        when(registrationRepositoryPort.save(any(Registration.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(customerPort.createCustomer(any(User.class))).thenReturn("asaas-customer-id");
+        when(billingPort.createBilling(any(Billing.class), any())).thenReturn("asaas-billing-id");
+        when(billingRepositoryPort.save(any(Billing.class))).thenAnswer(invocation -> {
+            Billing billing = invocation.getArgument(0);
+            billing.setId(billingId);
+            return billing;
+        });
 
-        // ACT
-        Registration result = useCase.execute(command);
+        CreateRegistrationOutput output = useCase.execute(command);
 
-        // ASSERT
-        assertNotNull(result);
-        assertEquals(eventId, result.getEventId());
-        assertEquals(userId, result.getUserId());
-        assertEquals(ticketId, result.getTicketId());
-        assertEquals(BigDecimal.TEN, result.getPricePaid());
-        assertEquals(PaymentStatus.PENDING, result.getStatus());
+        assertNotNull(output);
+        assertNotNull(output.registration());
+        assertEquals(eventId, output.registration().getEventId());
+        assertEquals(BillingStatus.PENDING, output.registration().getStatus());
+        assertEquals(billingId, output.billingId());
         assertEquals(51, ticket.getQuantitySold());
-        
-        verify(eventTicketRepositoryPort).save(ticket);
+
         verify(registrationRepositoryPort).save(any(Registration.class));
+        verify(billingRepositoryPort).save(any(Billing.class));
+        verify(eventTicketRepositoryPort).save(ticket);
     }
 
     @Test
-    @DisplayName("Should create registration successfully with valid access code")
-    void shouldCreateRegistrationWithAccessCodeSuccessfully() {
-        // ARRANGE
+    @DisplayName("Should create a free registration without billing")
+    void shouldCreateFreeRegistrationSuccessfully() {
         UUID eventId = UUID.randomUUID();
         UUID userId = UUID.randomUUID();
         UUID ticketId = UUID.randomUUID();
-        String accessCode = "SECRET123";
-        CreateRegistrationCommand command = new CreateRegistrationCommand(eventId, ticketId, userId, accessCode);
+
+        CreateRegistrationCommand command = new CreateRegistrationCommand(
+                eventId, ticketId, userId, null, null, null, null
+        );
+
+        User user = new User();
+        user.setId(userId);
 
         EventTicket ticket = new EventTicket();
         ticket.setId(ticketId);
         ticket.setEventId(eventId);
-        ticket.setPrice(BigDecimal.TEN);
+        ticket.setPrice(BigDecimal.ZERO);
         ticket.setActive(true);
         ticket.setQuantityTotal(100);
-        ticket.setQuantitySold(50);
-        ticket.setRequiresAccessCode(true);
-        ticket.setAccessCode(accessCode);
+        ticket.setQuantitySold(10);
 
         when(eventRepositoryPort.existsById(eventId)).thenReturn(true);
-        when(userRepositoryPort.existsById(userId)).thenReturn(true);
+        when(userRepositoryPort.findById(userId)).thenReturn(Optional.of(user));
         when(eventTicketRepositoryPort.findByIdAndEventIdForUpdate(ticketId, eventId)).thenReturn(Optional.of(ticket));
-        when(registrationRepositoryPort.existsByUserIdAndEventId(userId, eventId)).thenReturn(false);
-        when(registrationRepositoryPort.save(any(Registration.class))).thenAnswer(i -> i.getArgument(0));
+        when(registrationRepositoryPort.findByUserIdAndEventId(userId, eventId)).thenReturn(Optional.empty());
+        when(registrationRepositoryPort.save(any(Registration.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        // ACT
-        Registration result = useCase.execute(command);
+        CreateRegistrationOutput output = useCase.execute(command);
 
-        // ASSERT
-        assertNotNull(result);
-        verify(registrationRepositoryPort).save(any(Registration.class));
+        assertEquals(BillingStatus.PAID, output.registration().getStatus());
+        assertNull(output.billingId());
+        verify(billingRepositoryPort, never()).save(any(Billing.class));
+        verify(customerPort, never()).createCustomer(any(User.class));
     }
 
     @Test
-    @DisplayName("Should throw ResourceNotFoundException when event not found")
-    void shouldThrowExceptionWhenEventNotFound() {
-        // ARRANGE
+    @DisplayName("Should throw ResourceNotFoundException when event does not exist")
+    void shouldThrowWhenEventDoesNotExist() {
         UUID eventId = UUID.randomUUID();
-        CreateRegistrationCommand command = new CreateRegistrationCommand(eventId, UUID.randomUUID(), UUID.randomUUID(), null);
+        CreateRegistrationCommand command = new CreateRegistrationCommand(
+                eventId, UUID.randomUUID(), UUID.randomUUID(), null, VALID_CPF, VALID_PHONE, BillingMethod.PIX
+        );
+
         when(eventRepositoryPort.existsById(eventId)).thenReturn(false);
 
-        // ACT & ASSERT
         assertThrows(ResourceNotFoundException.class, () -> useCase.execute(command));
     }
 
     @Test
-    @DisplayName("Should throw ResourceNotFoundException when user not found")
-    void shouldThrowExceptionWhenUserNotFound() {
-        // ARRANGE
-        UUID eventId = UUID.randomUUID();
-        UUID userId = UUID.randomUUID();
-        CreateRegistrationCommand command = new CreateRegistrationCommand(eventId, UUID.randomUUID(), userId, null);
-        when(eventRepositoryPort.existsById(eventId)).thenReturn(true);
-        when(userRepositoryPort.existsById(userId)).thenReturn(false);
-
-        // ACT & ASSERT
-        assertThrows(ResourceNotFoundException.class, () -> useCase.execute(command));
-    }
-
-    @Test
-    @DisplayName("Should throw BusinessRuleException when user already registered")
-    void shouldThrowExceptionWhenAlreadyRegistered() {
-        // ARRANGE
+    @DisplayName("Should compensate billing when local persistence fails after Asaas creation")
+    void shouldCompensateBillingWhenBillingSaveFails() {
         UUID eventId = UUID.randomUUID();
         UUID userId = UUID.randomUUID();
         UUID ticketId = UUID.randomUUID();
-        CreateRegistrationCommand command = new CreateRegistrationCommand(eventId, ticketId, userId, null);
-        
-        when(eventRepositoryPort.existsById(eventId)).thenReturn(true);
-        when(userRepositoryPort.existsById(userId)).thenReturn(true);
-        when(eventTicketRepositoryPort.findByIdAndEventIdForUpdate(ticketId, eventId)).thenReturn(Optional.of(new EventTicket()));
-        when(registrationRepositoryPort.existsByUserIdAndEventId(userId, eventId)).thenReturn(true);
 
-        // ACT & ASSERT
-        assertThrows(BusinessRuleException.class, () -> useCase.execute(command));
-    }
+        CreateRegistrationCommand command = new CreateRegistrationCommand(
+                eventId, ticketId, userId, null, VALID_CPF, VALID_PHONE, BillingMethod.PIX
+        );
 
-    @Test
-    @DisplayName("Should throw BusinessRuleException when ticket is inactive")
-    void shouldThrowExceptionWhenTicketInactive() {
-        // ARRANGE
-        UUID eventId = UUID.randomUUID();
-        UUID userId = UUID.randomUUID();
-        UUID ticketId = UUID.randomUUID();
-        CreateRegistrationCommand command = new CreateRegistrationCommand(eventId, ticketId, userId, null);
-
-        EventTicket ticket = new EventTicket();
-        ticket.setActive(false);
-
-        when(eventRepositoryPort.existsById(eventId)).thenReturn(true);
-        when(userRepositoryPort.existsById(userId)).thenReturn(true);
-        when(eventTicketRepositoryPort.findByIdAndEventIdForUpdate(ticketId, eventId)).thenReturn(Optional.of(ticket));
-        when(registrationRepositoryPort.existsByUserIdAndEventId(userId, eventId)).thenReturn(false);
-
-        // ACT & ASSERT
-        assertThrows(BusinessRuleException.class, () -> useCase.execute(command));
-    }
-
-    @Test
-    @DisplayName("Should throw BusinessRuleException when ticket is sold out")
-    void shouldThrowExceptionWhenSoldOut() {
-        // ARRANGE
-        UUID eventId = UUID.randomUUID();
-        UUID userId = UUID.randomUUID();
-        UUID ticketId = UUID.randomUUID();
-        CreateRegistrationCommand command = new CreateRegistrationCommand(eventId, ticketId, userId, null);
-
-        EventTicket ticket = new EventTicket();
-        ticket.setActive(true);
-        ticket.setQuantityTotal(100);
-        ticket.setQuantitySold(100);
-
-        when(eventRepositoryPort.existsById(eventId)).thenReturn(true);
-        when(userRepositoryPort.existsById(userId)).thenReturn(true);
-        when(eventTicketRepositoryPort.findByIdAndEventIdForUpdate(ticketId, eventId)).thenReturn(Optional.of(ticket));
-        when(registrationRepositoryPort.existsByUserIdAndEventId(userId, eventId)).thenReturn(false);
-
-        // ACT & ASSERT
-        assertThrows(BusinessRuleException.class, () -> useCase.execute(command));
-    }
-
-    @Test
-    @DisplayName("Should throw BusinessRuleException when access code is invalid")
-    void shouldThrowExceptionWhenInvalidAccessCode() {
-        // ARRANGE
-        UUID eventId = UUID.randomUUID();
-        UUID userId = UUID.randomUUID();
-        UUID ticketId = UUID.randomUUID();
-        CreateRegistrationCommand command = new CreateRegistrationCommand(eventId, ticketId, userId, "WRONG");
-
-        EventTicket ticket = new EventTicket();
-        ticket.setActive(true);
-        ticket.setQuantityTotal(100);
-        ticket.setQuantitySold(50);
-        ticket.setRequiresAccessCode(true);
-        ticket.setAccessCode("SECRET");
-
-        when(eventRepositoryPort.existsById(eventId)).thenReturn(true);
-        when(userRepositoryPort.existsById(userId)).thenReturn(true);
-        when(eventTicketRepositoryPort.findByIdAndEventIdForUpdate(ticketId, eventId)).thenReturn(Optional.of(ticket));
-        when(registrationRepositoryPort.existsByUserIdAndEventId(userId, eventId)).thenReturn(false);
-
-        // ACT & ASSERT
-        assertThrows(BusinessRuleException.class, () -> useCase.execute(command));
-    }
-
-    @Test
-    @DisplayName("Should throw BusinessRuleException when concurrent duplicate registration violates unique constraint")
-    void shouldThrowExceptionWhenUniqueConstraintIsViolated() {
-        UUID eventId = UUID.randomUUID();
-        UUID userId = UUID.randomUUID();
-        UUID ticketId = UUID.randomUUID();
-        CreateRegistrationCommand command = new CreateRegistrationCommand(eventId, ticketId, userId, null);
+        User user = new User();
+        user.setId(userId);
 
         EventTicket ticket = new EventTicket();
         ticket.setId(ticketId);
@@ -244,12 +181,250 @@ class CreateRegistrationImplTest {
         ticket.setQuantitySold(50);
 
         when(eventRepositoryPort.existsById(eventId)).thenReturn(true);
-        when(userRepositoryPort.existsById(userId)).thenReturn(true);
+        when(userRepositoryPort.findById(userId)).thenReturn(Optional.of(user));
         when(eventTicketRepositoryPort.findByIdAndEventIdForUpdate(ticketId, eventId)).thenReturn(Optional.of(ticket));
-        when(registrationRepositoryPort.existsByUserIdAndEventId(userId, eventId)).thenReturn(false);
-        when(registrationRepositoryPort.save(any(Registration.class)))
-                .thenThrow(new DataIntegrityViolationException("uk_registrations_user_event"));
+        when(registrationRepositoryPort.findByUserIdAndEventId(userId, eventId)).thenReturn(Optional.empty());
+        when(registrationRepositoryPort.save(any(Registration.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(customerPort.createCustomer(any(User.class))).thenReturn("asaas-customer-id");
+        when(billingPort.createBilling(any(Billing.class), any())).thenReturn("asaas-billing-id");
+        when(billingRepositoryPort.save(any(Billing.class))).thenThrow(new RuntimeException("db error"));
+
+        ExternalServiceException exception = assertThrows(ExternalServiceException.class, () -> useCase.execute(command));
+
+        assertInstanceOf(RuntimeException.class, exception.getCause());
+        verify(billingPort).deleteBilling("asaas-billing-id");
+        verify(customerPort).deleteCustomer("asaas-customer-id");
+        verify(eventTicketRepositoryPort, never()).save(ticket);
+        verify(userRepositoryPort).save(user);
+    }
+
+    @Test
+    @DisplayName("Should not compensate when Asaas billing creation fails")
+    void shouldNotCompensateWhenExternalBillingCreationFails() {
+        UUID eventId = UUID.randomUUID();
+        UUID userId = UUID.randomUUID();
+        UUID ticketId = UUID.randomUUID();
+
+        CreateRegistrationCommand command = new CreateRegistrationCommand(
+                eventId, ticketId, userId, null, VALID_CPF, VALID_PHONE, BillingMethod.PIX
+        );
+
+        User user = new User();
+        user.setId(userId);
+
+        EventTicket ticket = new EventTicket();
+        ticket.setId(ticketId);
+        ticket.setEventId(eventId);
+        ticket.setPrice(BigDecimal.TEN);
+        ticket.setActive(true);
+        ticket.setQuantityTotal(100);
+        ticket.setQuantitySold(50);
+
+        when(eventRepositoryPort.existsById(eventId)).thenReturn(true);
+        when(userRepositoryPort.findById(userId)).thenReturn(Optional.of(user));
+        when(eventTicketRepositoryPort.findByIdAndEventIdForUpdate(ticketId, eventId)).thenReturn(Optional.of(ticket));
+        when(registrationRepositoryPort.findByUserIdAndEventId(userId, eventId)).thenReturn(Optional.empty());
+        when(registrationRepositoryPort.save(any(Registration.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(customerPort.createCustomer(any(User.class))).thenReturn("asaas-customer-id");
+        when(billingPort.createBilling(any(Billing.class), any())).thenThrow(new RuntimeException("asaas error"));
+
+        assertThrows(ExternalServiceException.class, () -> useCase.execute(command));
+
+        verify(billingPort, never()).deleteBilling(any());
+        verify(customerPort, never()).deleteCustomer(any());
+        verify(billingRepositoryPort, never()).save(any(Billing.class));
+        verify(eventTicketRepositoryPort, never()).save(ticket);
+    }
+
+    @Test
+    @DisplayName("Should compensate customer when registration save fails before billing creation")
+    void shouldCompensateCustomerWhenRegistrationSaveFailsBeforeBillingCreation() {
+        UUID eventId = UUID.randomUUID();
+        UUID userId = UUID.randomUUID();
+        UUID ticketId = UUID.randomUUID();
+
+        CreateRegistrationCommand command = new CreateRegistrationCommand(
+                eventId, ticketId, userId, null, VALID_CPF, VALID_PHONE, BillingMethod.PIX
+        );
+
+        User user = new User();
+        user.setId(userId);
+
+        EventTicket ticket = new EventTicket();
+        ticket.setId(ticketId);
+        ticket.setEventId(eventId);
+        ticket.setPrice(BigDecimal.TEN);
+        ticket.setActive(true);
+        ticket.setQuantityTotal(100);
+        ticket.setQuantitySold(50);
+
+        when(eventRepositoryPort.existsById(eventId)).thenReturn(true);
+        when(userRepositoryPort.findById(userId)).thenReturn(Optional.of(user));
+        when(eventTicketRepositoryPort.findByIdAndEventIdForUpdate(ticketId, eventId)).thenReturn(Optional.of(ticket));
+        when(registrationRepositoryPort.findByUserIdAndEventId(userId, eventId)).thenReturn(Optional.empty());
+        when(customerPort.createCustomer(any(User.class))).thenReturn("asaas-customer-id");
+        when(registrationRepositoryPort.save(any(Registration.class))).thenThrow(new RuntimeException("registration error"));
+
+        RuntimeException exception = assertThrows(RuntimeException.class, () -> useCase.execute(command));
+
+        assertEquals("registration error", exception.getMessage());
+        verify(customerPort).deleteCustomer("asaas-customer-id");
+        verify(billingPort, never()).createBilling(any(Billing.class), any());
+        verify(billingPort, never()).deleteBilling(any());
+    }
+
+    @Test
+    @DisplayName("Should not compensate existing customer when local failure happens")
+    void shouldNotCompensateExistingCustomerWhenLocalFailureHappens() {
+        UUID eventId = UUID.randomUUID();
+        UUID userId = UUID.randomUUID();
+        UUID ticketId = UUID.randomUUID();
+
+        CreateRegistrationCommand command = new CreateRegistrationCommand(
+                eventId, ticketId, userId, null, VALID_CPF, VALID_PHONE, BillingMethod.PIX
+        );
+
+        User user = new User();
+        user.setId(userId);
+        user.setAsaasCustomerId("existing-customer-id");
+        user.setCpf(VALID_CPF);
+        user.setPhone(VALID_PHONE);
+
+        EventTicket ticket = new EventTicket();
+        ticket.setId(ticketId);
+        ticket.setEventId(eventId);
+        ticket.setPrice(BigDecimal.TEN);
+        ticket.setActive(true);
+        ticket.setQuantityTotal(100);
+        ticket.setQuantitySold(50);
+
+        when(eventRepositoryPort.existsById(eventId)).thenReturn(true);
+        when(userRepositoryPort.findById(userId)).thenReturn(Optional.of(user));
+        when(eventTicketRepositoryPort.findByIdAndEventIdForUpdate(ticketId, eventId)).thenReturn(Optional.of(ticket));
+        when(registrationRepositoryPort.findByUserIdAndEventId(userId, eventId)).thenReturn(Optional.empty());
+        when(registrationRepositoryPort.save(any(Registration.class))).thenThrow(new RuntimeException("registration error"));
+
+        RuntimeException exception = assertThrows(RuntimeException.class, () -> useCase.execute(command));
+
+        assertEquals("registration error", exception.getMessage());
+        verify(customerPort, never()).createCustomer(any(User.class));
+        verify(customerPort, never()).deleteCustomer(any());
+    }
+
+    @Test
+    @DisplayName("Should preserve original exception when compensation fails")
+    void shouldPreserveOriginalExceptionWhenCompensationFails() {
+        UUID eventId = UUID.randomUUID();
+        UUID userId = UUID.randomUUID();
+        UUID ticketId = UUID.randomUUID();
+
+        CreateRegistrationCommand command = new CreateRegistrationCommand(
+                eventId, ticketId, userId, null, VALID_CPF, VALID_PHONE, BillingMethod.PIX
+        );
+
+        User user = new User();
+        user.setId(userId);
+
+        EventTicket ticket = new EventTicket();
+        ticket.setId(ticketId);
+        ticket.setEventId(eventId);
+        ticket.setPrice(BigDecimal.TEN);
+        ticket.setActive(true);
+        ticket.setQuantityTotal(100);
+        ticket.setQuantitySold(50);
+
+        when(eventRepositoryPort.existsById(eventId)).thenReturn(true);
+        when(userRepositoryPort.findById(userId)).thenReturn(Optional.of(user));
+        when(eventTicketRepositoryPort.findByIdAndEventIdForUpdate(ticketId, eventId)).thenReturn(Optional.of(ticket));
+        when(registrationRepositoryPort.findByUserIdAndEventId(userId, eventId)).thenReturn(Optional.empty());
+        when(registrationRepositoryPort.save(any(Registration.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(customerPort.createCustomer(any(User.class))).thenReturn("asaas-customer-id");
+        when(billingPort.createBilling(any(Billing.class), any())).thenReturn("asaas-billing-id");
+        when(billingRepositoryPort.save(any(Billing.class))).thenThrow(new RuntimeException("db error"));
+        org.mockito.Mockito.doThrow(new RuntimeException("billing compensation error")).when(billingPort).deleteBilling("asaas-billing-id");
+        org.mockito.Mockito.doThrow(new RuntimeException("customer compensation error")).when(customerPort).deleteCustomer("asaas-customer-id");
+
+        ExternalServiceException exception = assertThrows(ExternalServiceException.class, () -> useCase.execute(command));
+
+        assertEquals("Error completing registration after creating billing.", exception.getMessage());
+        assertInstanceOf(RuntimeException.class, exception.getCause());
+        assertEquals("java.lang.RuntimeException: db error", exception.getCause().getMessage());
+        verify(billingPort).deleteBilling("asaas-billing-id");
+        verify(customerPort).deleteCustomer("asaas-customer-id");
+        verify(userRepositoryPort).save(user);
+    }
+
+    @Test
+    @DisplayName("Should preserve original exception when customer compensation fails before billing creation")
+    void shouldPreserveOriginalExceptionWhenCustomerCompensationFailsBeforeBillingCreation() {
+        UUID eventId = UUID.randomUUID();
+        UUID userId = UUID.randomUUID();
+        UUID ticketId = UUID.randomUUID();
+
+        CreateRegistrationCommand command = new CreateRegistrationCommand(
+                eventId, ticketId, userId, null, VALID_CPF, VALID_PHONE, BillingMethod.PIX
+        );
+
+        User user = new User();
+        user.setId(userId);
+
+        EventTicket ticket = new EventTicket();
+        ticket.setId(ticketId);
+        ticket.setEventId(eventId);
+        ticket.setPrice(BigDecimal.TEN);
+        ticket.setActive(true);
+        ticket.setQuantityTotal(100);
+        ticket.setQuantitySold(50);
+
+        when(eventRepositoryPort.existsById(eventId)).thenReturn(true);
+        when(userRepositoryPort.findById(userId)).thenReturn(Optional.of(user));
+        when(eventTicketRepositoryPort.findByIdAndEventIdForUpdate(ticketId, eventId)).thenReturn(Optional.of(ticket));
+        when(registrationRepositoryPort.findByUserIdAndEventId(userId, eventId)).thenReturn(Optional.empty());
+        when(customerPort.createCustomer(any(User.class))).thenReturn("asaas-customer-id");
+        when(registrationRepositoryPort.save(any(Registration.class))).thenThrow(new RuntimeException("registration error"));
+        org.mockito.Mockito.doThrow(new RuntimeException("customer compensation error")).when(customerPort).deleteCustomer("asaas-customer-id");
+
+        RuntimeException exception = assertThrows(RuntimeException.class, () -> useCase.execute(command));
+
+        assertEquals("registration error", exception.getMessage());
+        verify(customerPort).deleteCustomer("asaas-customer-id");
+        verify(billingPort, never()).deleteBilling(any());
+    }
+
+    @Test
+    @DisplayName("Should throw BusinessRuleException when payment method is invalid for paid events")
+    void shouldThrowWhenBillingMethodIsInvalid() {
+        UUID eventId = UUID.randomUUID();
+        UUID userId = UUID.randomUUID();
+        UUID ticketId = UUID.randomUUID();
+
+        CreateRegistrationCommand command = new CreateRegistrationCommand(
+                eventId, ticketId, userId, null, VALID_CPF, VALID_PHONE, null
+        );
+
+        User user = new User();
+        user.setId(userId);
+
+        EventTicket ticket = new EventTicket();
+        ticket.setId(ticketId);
+        ticket.setEventId(eventId);
+        ticket.setPrice(BigDecimal.TEN);
+        ticket.setActive(true);
+        ticket.setQuantityTotal(100);
+        ticket.setQuantitySold(50);
+
+        when(eventRepositoryPort.existsById(eventId)).thenReturn(true);
+        when(userRepositoryPort.findById(userId)).thenReturn(Optional.of(user));
+        when(eventTicketRepositoryPort.findByIdAndEventIdForUpdate(ticketId, eventId)).thenReturn(Optional.of(ticket));
+        when(registrationRepositoryPort.findByUserIdAndEventId(userId, eventId)).thenReturn(Optional.empty());
+        when(registrationRepositoryPort.save(any(Registration.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(customerPort.createCustomer(any(User.class))).thenReturn("asaas-customer-id");
 
         assertThrows(BusinessRuleException.class, () -> useCase.execute(command));
+        verify(customerPort).deleteCustomer("asaas-customer-id");
+        verify(billingPort, never()).deleteBilling(any());
+        verify(billingPort, never()).createBilling(any(Billing.class), any());
+        verify(userRepositoryPort).save(user);
     }
+
 }

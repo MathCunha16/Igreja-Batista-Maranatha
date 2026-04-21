@@ -36,6 +36,12 @@ storage:
   default-profile-image-key: "defaults/user-avatar.png"
   public-url: ${STORAGE_PUBLIC_URL:http://localhost:9000/maranatha-storage}
 
+asaas:
+  api-key: ${ASAAS_API_KEY}
+  api-url: ${ASAAS_API_URL}
+  webhook-url: ${ASAAS_WEBHOOK_URL}
+  webhook-secret: ${ASAAS_WEBHOOK_SECRET}
+
 maranatha:
   security:
     qr-code-secret: ${QR_CODE_SECRET}

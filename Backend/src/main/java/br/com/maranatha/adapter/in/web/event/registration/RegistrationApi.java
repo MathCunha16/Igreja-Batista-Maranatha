@@ -1,5 +1,6 @@
 package br.com.maranatha.adapter.in.web.event.registration;
 
+import br.com.maranatha.adapter.in.web.event.registration.dto.CheckInRequest;
 import br.com.maranatha.adapter.in.web.event.registration.dto.CreateRegistrationRequest;
 import br.com.maranatha.adapter.in.web.event.registration.dto.RegistrationViewResponse;
 import br.com.maranatha.adapter.in.web.exception.ApiErrorResponse;
@@ -23,13 +24,15 @@ import java.util.UUID;
 @Tag(name = "Registrations", description = "Endpoints for managing event registrations")
 public interface RegistrationApi {
 
-    @Operation(summary = "Register for an event", description = "Creates a new registration for the authenticated user in a specific event.")
+    @Operation(summary = "Register for an event", description = "Creates a new registration for the authenticated user in a specific event. If the event is paid, a billing will be automatically generated.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "201", description = "Registration created successfully",
                     content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = RegistrationViewResponse.class))),
             @ApiResponse(responseCode = "400", description = "Validation error or business rule violation (e.g. user already registered or ticket sold out)",
                     content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Event or user not found",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class))),
+            @ApiResponse(responseCode = "503", description = "External service (Payment Gateway) unavailable",
                     content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class)))
     })
     @PostMapping("/events/{eventId}/registrations")
@@ -90,5 +93,28 @@ public interface RegistrationApi {
     ResponseEntity<Resource> getRegistrationQrCode(
             @AuthenticationPrincipal Jwt jwt,
             @PathVariable("registrationId") UUID registrationId
+    );
+
+    @Operation(summary = "Perform check-in", description = "Marks a registration as checked-in using the payload from the QR Code. Requires ADMIN role.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Check-in performed successfully"),
+            @ApiResponse(responseCode = "400", description = "Registration not paid or already checked-in"),
+            @ApiResponse(responseCode = "404", description = "Registration not found")
+    })
+    @PatchMapping("/registrations/check-in")
+    ResponseEntity<RegistrationViewResponse> checkInRegistration(
+            @RequestBody @Valid CheckInRequest request
+    );
+
+    @Operation(summary = "Cancel registration", description = "Cancels a registration. If it was already paid and complies with the 48h rule, a refund will be requested automatically.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Registration cancelled successfully"),
+            @ApiResponse(responseCode = "400", description = "Cancellation rule violation (e.g. less than 48h before event)"),
+            @ApiResponse(responseCode = "404", description = "Registration not found")
+    })
+    @PatchMapping("/registrations/{registrationId}/cancel")
+    ResponseEntity<RegistrationViewResponse> cancelRegistration(
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable UUID registrationId
     );
 }

@@ -7,7 +7,7 @@ import br.com.maranatha.application.port.out.persistence.EventTicketRepositoryPo
 import br.com.maranatha.application.port.out.persistence.RegistrationRepositoryPort;
 import br.com.maranatha.domain.model.EventTicket;
 import br.com.maranatha.domain.model.Registration;
-import br.com.maranatha.domain.model.enums.PaymentStatus;
+import br.com.maranatha.domain.model.enums.BillingStatus;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -40,9 +40,9 @@ class UpdateRegistrationStatusImplTest {
         UUID regId = UUID.randomUUID();
         Registration registration = new Registration();
         registration.setId(regId);
-        registration.setStatus(PaymentStatus.PENDING);
+        registration.setStatus(BillingStatus.PENDING);
 
-        UpdateRegistrationStatusCommand command = new UpdateRegistrationStatusCommand(regId, PaymentStatus.PAID);
+        UpdateRegistrationStatusCommand command = new UpdateRegistrationStatusCommand(regId, BillingStatus.PAID);
 
         when(registrationRepositoryPort.findById(regId)).thenReturn(Optional.of(registration));
         when(registrationRepositoryPort.save(any(Registration.class))).thenAnswer(i -> i.getArgument(0));
@@ -52,7 +52,7 @@ class UpdateRegistrationStatusImplTest {
 
         // ASSERT
         assertNotNull(result);
-        assertEquals(PaymentStatus.PAID, result.getStatus());
+        assertEquals(BillingStatus.PAID, result.getStatus());
         verify(registrationRepositoryPort).save(registration);
         verifyNoInteractions(eventTicketRepositoryPort);
     }
@@ -66,13 +66,13 @@ class UpdateRegistrationStatusImplTest {
         Registration registration = new Registration();
         registration.setId(regId);
         registration.setTicketId(ticketId);
-        registration.setStatus(PaymentStatus.PENDING); // From PENDING to CANCELED is valid
+        registration.setStatus(BillingStatus.PENDING); // From PENDING to CANCELED is valid
 
         EventTicket ticket = new EventTicket();
         ticket.setId(ticketId);
         ticket.setQuantitySold(10);
 
-        UpdateRegistrationStatusCommand command = new UpdateRegistrationStatusCommand(regId, PaymentStatus.CANCELED);
+        UpdateRegistrationStatusCommand command = new UpdateRegistrationStatusCommand(regId, BillingStatus.CANCELED);
 
         when(registrationRepositoryPort.findById(regId)).thenReturn(Optional.of(registration));
         when(eventTicketRepositoryPort.findById(ticketId)).thenReturn(Optional.of(ticket));
@@ -83,7 +83,7 @@ class UpdateRegistrationStatusImplTest {
 
         // ASSERT
         assertNotNull(result);
-        assertEquals(PaymentStatus.CANCELED, result.getStatus());
+        assertEquals(BillingStatus.CANCELED, result.getStatus());
         assertEquals(9, ticket.getQuantitySold());
         verify(eventTicketRepositoryPort).save(ticket);
         verify(registrationRepositoryPort).save(registration);
@@ -97,9 +97,9 @@ class UpdateRegistrationStatusImplTest {
         Registration registration = new Registration();
         registration.setId(regId);
         registration.setTicketId(ticketId);
-        registration.setStatus(PaymentStatus.PENDING);
+        registration.setStatus(BillingStatus.PENDING);
 
-        UpdateRegistrationStatusCommand command = new UpdateRegistrationStatusCommand(regId, PaymentStatus.CANCELED);
+        UpdateRegistrationStatusCommand command = new UpdateRegistrationStatusCommand(regId, BillingStatus.CANCELED);
 
         when(registrationRepositoryPort.findById(regId)).thenReturn(Optional.of(registration));
         when(eventTicketRepositoryPort.findById(ticketId)).thenReturn(Optional.empty());
@@ -114,7 +114,7 @@ class UpdateRegistrationStatusImplTest {
     void shouldThrowExceptionWhenNotFound() {
         // ARRANGE
         UUID regId = UUID.randomUUID();
-        UpdateRegistrationStatusCommand command = new UpdateRegistrationStatusCommand(regId, PaymentStatus.PAID);
+        UpdateRegistrationStatusCommand command = new UpdateRegistrationStatusCommand(regId, BillingStatus.PAID);
         when(registrationRepositoryPort.findById(regId)).thenReturn(Optional.empty());
 
         // ACT & ASSERT
@@ -128,9 +128,9 @@ class UpdateRegistrationStatusImplTest {
         UUID regId = UUID.randomUUID();
         Registration registration = new Registration();
         registration.setId(regId);
-        registration.setStatus(PaymentStatus.CANCELED); // Cannot transition from CANCELED to PAID
+        registration.setStatus(BillingStatus.CANCELED); // Cannot transition from CANCELED to PAID
 
-        UpdateRegistrationStatusCommand command = new UpdateRegistrationStatusCommand(regId, PaymentStatus.PAID);
+        UpdateRegistrationStatusCommand command = new UpdateRegistrationStatusCommand(regId, BillingStatus.PAID);
 
         when(registrationRepositoryPort.findById(regId)).thenReturn(Optional.of(registration));
 

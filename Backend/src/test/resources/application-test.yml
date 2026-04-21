@@ -21,7 +21,6 @@ spring:
 
 minio:
   bucket-name: maranatha-storage
-
   url: http://localhost:9000
   access-key: minio_user
   secret-key: minio_password
@@ -33,3 +32,9 @@ app:
 maranatha:
   security:
     qr-code-secret: "test-secret-key-for-qr-code-validation"
+
+asaas:
+  api-key: "test-key"
+  api-url: "http://localhost:8080"
+  webhook-url: "/api/v1/asaas/webhooks"
+  webhook-secret: "test-secret"

@@ -2,7 +2,7 @@ package br.com.maranatha.domain.model;
 
 import br.com.maranatha.application.exception.BusinessRuleException;
 import br.com.maranatha.domain.model.base.BaseEntity;
-import br.com.maranatha.domain.model.enums.PaymentStatus;
+import br.com.maranatha.domain.model.enums.BillingStatus;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -16,14 +16,14 @@ public class Registration extends BaseEntity {
     private UUID ticketId;
     private UUID userId;
     private BigDecimal pricePaid;
-    private PaymentStatus status;
+    private BillingStatus status;
     private LocalDateTime checkInTime;
 
     public Registration() {
         // Empty constructor
     }
 
-    public Registration(UUID id, UUID eventId, UUID ticketId, UUID userId, BigDecimal pricePaid, PaymentStatus status, LocalDateTime checkInTime) {
+    public Registration(UUID id, UUID eventId, UUID ticketId, UUID userId, BigDecimal pricePaid, BillingStatus status, LocalDateTime checkInTime) {
         this.id = id;
         this.eventId = eventId;
         this.ticketId = ticketId;
@@ -73,15 +73,15 @@ public class Registration extends BaseEntity {
         this.pricePaid = pricePaid;
     }
 
-    public PaymentStatus getStatus() {
+    public BillingStatus getStatus() {
         return status;
     }
 
-    public void setStatus(PaymentStatus status) { // DO NOT USE THIS METHOD. It's here only for mapper
+    public void setStatus(BillingStatus status) { // DO NOT USE THIS METHOD. It's here only for mapper
         this.status = status;
     }
 
-    public void changeStatusTo(PaymentStatus newStatus) {
+    public void changeStatusTo(BillingStatus newStatus) {
         if (newStatus == null) throw new BusinessRuleException("Status cannot be null");
 
         if (this.status == newStatus) return;
@@ -91,7 +91,7 @@ public class Registration extends BaseEntity {
                 throw new BusinessRuleException("Cannot change status from " + this.status + " to " + newStatus);
             }
         } else {
-            if (newStatus != PaymentStatus.PENDING) {
+            if (newStatus != BillingStatus.PENDING) {
                 throw new BusinessRuleException("New registration must start with PENDING status");
             }
         }
@@ -109,7 +109,7 @@ public class Registration extends BaseEntity {
     }
 
     public void performCheckIn() {
-        if (this.status != PaymentStatus.PAID) {
+        if (this.status != BillingStatus.PAID) {
             throw new BusinessRuleException("Registration must be paid to check in");
         }
         if (this.checkInTime != null) {

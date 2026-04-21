@@ -4,7 +4,7 @@ import br.com.maranatha.application.exception.BusinessRuleException;
 import br.com.maranatha.application.port.out.persistence.RegistrationRepositoryPort;
 import br.com.maranatha.application.utils.CryptoUtil;
 import br.com.maranatha.domain.model.Registration;
-import br.com.maranatha.domain.model.enums.PaymentStatus;
+import br.com.maranatha.domain.model.enums.BillingStatus;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -41,7 +41,7 @@ class CheckInRegistrationImplTest {
 
         Registration registration = new Registration();
         registration.setId(regId);
-        registration.setStatus(PaymentStatus.PAID);
+        registration.setStatus(BillingStatus.PAID);
         registration.setCheckInTime(null);
 
         when(cryptoUtil.isValid(regId.toString(), signature)).thenReturn(true);
@@ -86,7 +86,7 @@ class CheckInRegistrationImplTest {
 
         Registration registration = new Registration();
         registration.setId(regId);
-        registration.setStatus(PaymentStatus.PAID);
+        registration.setStatus(BillingStatus.PAID);
         registration.setCheckInTime(java.time.LocalDateTime.now()); // Already checked in
 
         when(cryptoUtil.isValid(regId.toString(), signature)).thenReturn(true);
@@ -106,7 +106,7 @@ class CheckInRegistrationImplTest {
 
         Registration registration = new Registration();
         registration.setId(regId);
-        registration.setStatus(PaymentStatus.PENDING);
+        registration.setStatus(BillingStatus.PENDING);
 
         when(cryptoUtil.isValid(regId.toString(), signature)).thenReturn(true);
         when(registrationRepositoryPort.findById(regId)).thenReturn(Optional.of(registration));

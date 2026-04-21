@@ -4,7 +4,7 @@ import br.com.maranatha.adapter.out.persistence.base.BaseJpaEntity;
 import br.com.maranatha.adapter.out.persistence.event.EventEntity;
 import br.com.maranatha.adapter.out.persistence.event.ticket.EventTicketEntity;
 import br.com.maranatha.adapter.out.persistence.user.UserEntity;
-import br.com.maranatha.domain.model.enums.PaymentStatus;
+import br.com.maranatha.domain.model.enums.BillingStatus;
 import jakarta.persistence.*;
 import org.hibernate.annotations.ColumnTransformer;
 
@@ -42,8 +42,8 @@ public class RegistrationEntity extends BaseJpaEntity {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false)
-    @ColumnTransformer(write = "?::payment_status")
-    private PaymentStatus status;
+    @ColumnTransformer(write = "?::billing_status")
+    private BillingStatus status;
 
     @Column(name = "check_in_time")
     private LocalDateTime checkInTime;
@@ -52,7 +52,7 @@ public class RegistrationEntity extends BaseJpaEntity {
         // Empty constructor
     }
 
-    public RegistrationEntity(UUID id, EventEntity event, EventTicketEntity ticket, UserEntity user, BigDecimal pricePaid, PaymentStatus status, LocalDateTime checkInTime) {
+    public RegistrationEntity(UUID id, EventEntity event, EventTicketEntity ticket, UserEntity user, BigDecimal pricePaid, BillingStatus status, LocalDateTime checkInTime) {
         this.id = id;
         this.event = event;
         this.ticket = ticket;
@@ -102,11 +102,11 @@ public class RegistrationEntity extends BaseJpaEntity {
         this.pricePaid = pricePaid;
     }
 
-    public PaymentStatus getStatus() {
+    public BillingStatus getStatus() {
         return status;
     }
 
-    public void setStatus(PaymentStatus status) {
+    public void setStatus(BillingStatus status) {
         this.status = status;
     }
 

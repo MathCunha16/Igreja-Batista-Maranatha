@@ -64,6 +64,7 @@ Desktop.ini
 
 # ================== EDITORES LINUX ==================
 
+
 # Arquivos de backup (Gedit, Kate, Emacs)
 *~
 
@@ -92,3 +93,10 @@ coverage/
 !.env.example
 src/main/resources/keys/private_key.pem
 src/main/resources/keys/public_key.pem
+
+# ====== Utilidades Do dev =======
+ngrok.sh
+CLAUDE.md
+GEMINI.md
+AGENTS.md
+.codex

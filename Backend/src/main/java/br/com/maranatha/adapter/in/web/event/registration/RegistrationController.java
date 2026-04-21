@@ -32,16 +32,18 @@ public class RegistrationController implements RegistrationApi{
     private final GetRegistrationByIdUseCase getRegistrationByIdUseCase;
     private final GenerateRegistrationQRCodeUseCase generateRegistrationQRCodeUseCase;
     private final CheckInRegistrationUseCase checkInRegistrationUseCase;
+    private final CancelRegistrationUseCase cancelRegistrationCommand;
     private final RegistrationWebMapper registrationWebMapper;
     private final UriLocationBuilderHelper uriLocationBuilderHelper;
 
-    public RegistrationController(CreateRegistrationUseCase createRegistrationUseCase, GetAllByUserUseCase getAllByUserUseCase, GetAllByEventUseCase getAllByEventUseCase, GetRegistrationByIdUseCase getRegistrationByIdUseCase, GenerateRegistrationQRCodeUseCase generateRegistrationQRCodeUseCase, CheckInRegistrationUseCase checkInRegistrationUseCase, RegistrationWebMapper registrationWebMapper, UriLocationBuilderHelper uriLocationBuilderHelper) {
+    public RegistrationController(CreateRegistrationUseCase createRegistrationUseCase, GetAllByUserUseCase getAllByUserUseCase, GetAllByEventUseCase getAllByEventUseCase, GetRegistrationByIdUseCase getRegistrationByIdUseCase, GenerateRegistrationQRCodeUseCase generateRegistrationQRCodeUseCase, CheckInRegistrationUseCase checkInRegistrationUseCase, CancelRegistrationUseCase cancelRegistrationCommand, RegistrationWebMapper registrationWebMapper, UriLocationBuilderHelper uriLocationBuilderHelper) {
         this.createRegistrationUseCase = createRegistrationUseCase;
         this.getAllByUserUseCase = getAllByUserUseCase;
         this.getAllByEventUseCase = getAllByEventUseCase;
         this.getRegistrationByIdUseCase = getRegistrationByIdUseCase;
         this.generateRegistrationQRCodeUseCase = generateRegistrationQRCodeUseCase;
         this.checkInRegistrationUseCase = checkInRegistrationUseCase;
+        this.cancelRegistrationCommand = cancelRegistrationCommand;
         this.registrationWebMapper = registrationWebMapper;
         this.uriLocationBuilderHelper = uriLocationBuilderHelper;
     }
@@ -57,9 +59,9 @@ public class RegistrationController implements RegistrationApi{
     {
         UUID userId = UUID.fromString(jwt.getClaimAsString("sub"));
         CreateRegistrationCommand command = registrationWebMapper.toCommand(request, eventId, userId);
-        Registration registration = createRegistrationUseCase.execute(command);
-        URI location = uriLocationBuilderHelper.buildLocationUri(registration.getId());
-        return ResponseEntity.created(location).body(registrationWebMapper.toResponse(registration));
+        CreateRegistrationOutput output = createRegistrationUseCase.execute(command);
+        URI location = uriLocationBuilderHelper.buildLocationUri(output.registration().getId());
+        return ResponseEntity.created(location).body(registrationWebMapper.toResponse(output));
     }
 
     @GetMapping("/events/{eventId}/registrations")
@@ -124,6 +126,19 @@ public class RegistrationController implements RegistrationApi{
     {
         Registration registration = checkInRegistrationUseCase.execute(request.qrCodePayload());
         return ResponseEntity.ok(registrationWebMapper.toResponse(registration));
+    }
+
+    @PatchMapping("/registrations/{registrationId}/cancel")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<RegistrationViewResponse> cancelRegistration(
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable UUID registrationId
+    ){
+        UUID requesterId = parseUserId(jwt);
+        Registration registration = cancelRegistrationCommand.execute(
+                new CancelRegistrationCommand(requesterId, registrationId, isAdmin(jwt))
+        );
+        return ResponseEntity.ok( registrationWebMapper.toResponse(registration));
     }
 
     private UUID parseUserId(Jwt jwt) {
