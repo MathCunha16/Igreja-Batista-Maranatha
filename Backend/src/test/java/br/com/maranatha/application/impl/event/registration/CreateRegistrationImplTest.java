@@ -2,6 +2,7 @@ package br.com.maranatha.application.impl.event.registration;
 
 import br.com.maranatha.application.exception.BusinessRuleException;
 import br.com.maranatha.application.exception.ExternalServiceException;
+import br.com.maranatha.application.exception.ResourceAlreadyExistsException;
 import br.com.maranatha.application.exception.ResourceNotFoundException;
 import br.com.maranatha.application.port.in.event.registration.CreateRegistrationCommand;
 import br.com.maranatha.application.port.in.event.registration.CreateRegistrationOutput;
@@ -86,6 +87,7 @@ class CreateRegistrationImplTest {
         when(userRepositoryPort.findById(userId)).thenReturn(Optional.of(user));
         when(eventTicketRepositoryPort.findByIdAndEventIdForUpdate(ticketId, eventId)).thenReturn(Optional.of(ticket));
         when(registrationRepositoryPort.findByUserIdAndEventId(userId, eventId)).thenReturn(Optional.empty());
+        when(userRepositoryPort.existsByCpf(VALID_CPF)).thenReturn(false);
         when(registrationRepositoryPort.save(any(Registration.class))).thenAnswer(invocation -> invocation.getArgument(0));
         when(customerPort.createCustomer(any(User.class))).thenReturn("asaas-customer-id");
         when(billingPort.createBilling(any(Billing.class), any())).thenReturn("asaas-billing-id");
@@ -184,6 +186,7 @@ class CreateRegistrationImplTest {
         when(userRepositoryPort.findById(userId)).thenReturn(Optional.of(user));
         when(eventTicketRepositoryPort.findByIdAndEventIdForUpdate(ticketId, eventId)).thenReturn(Optional.of(ticket));
         when(registrationRepositoryPort.findByUserIdAndEventId(userId, eventId)).thenReturn(Optional.empty());
+        when(userRepositoryPort.existsByCpf(VALID_CPF)).thenReturn(false);
         when(registrationRepositoryPort.save(any(Registration.class))).thenAnswer(invocation -> invocation.getArgument(0));
         when(customerPort.createCustomer(any(User.class))).thenReturn("asaas-customer-id");
         when(billingPort.createBilling(any(Billing.class), any())).thenReturn("asaas-billing-id");
@@ -224,6 +227,7 @@ class CreateRegistrationImplTest {
         when(userRepositoryPort.findById(userId)).thenReturn(Optional.of(user));
         when(eventTicketRepositoryPort.findByIdAndEventIdForUpdate(ticketId, eventId)).thenReturn(Optional.of(ticket));
         when(registrationRepositoryPort.findByUserIdAndEventId(userId, eventId)).thenReturn(Optional.empty());
+        when(userRepositoryPort.existsByCpf(VALID_CPF)).thenReturn(false);
         when(registrationRepositoryPort.save(any(Registration.class))).thenAnswer(invocation -> invocation.getArgument(0));
         when(customerPort.createCustomer(any(User.class))).thenReturn("asaas-customer-id");
         when(billingPort.createBilling(any(Billing.class), any())).thenThrow(new RuntimeException("asaas error"));
@@ -337,6 +341,7 @@ class CreateRegistrationImplTest {
         when(userRepositoryPort.findById(userId)).thenReturn(Optional.of(user));
         when(eventTicketRepositoryPort.findByIdAndEventIdForUpdate(ticketId, eventId)).thenReturn(Optional.of(ticket));
         when(registrationRepositoryPort.findByUserIdAndEventId(userId, eventId)).thenReturn(Optional.empty());
+        when(userRepositoryPort.existsByCpf(VALID_CPF)).thenReturn(false);
         when(registrationRepositoryPort.save(any(Registration.class))).thenAnswer(invocation -> invocation.getArgument(0));
         when(customerPort.createCustomer(any(User.class))).thenReturn("asaas-customer-id");
         when(billingPort.createBilling(any(Billing.class), any())).thenReturn("asaas-billing-id");
@@ -380,6 +385,7 @@ class CreateRegistrationImplTest {
         when(userRepositoryPort.findById(userId)).thenReturn(Optional.of(user));
         when(eventTicketRepositoryPort.findByIdAndEventIdForUpdate(ticketId, eventId)).thenReturn(Optional.of(ticket));
         when(registrationRepositoryPort.findByUserIdAndEventId(userId, eventId)).thenReturn(Optional.empty());
+        when(userRepositoryPort.existsByCpf(VALID_CPF)).thenReturn(false);
         when(customerPort.createCustomer(any(User.class))).thenReturn("asaas-customer-id");
         when(registrationRepositoryPort.save(any(Registration.class))).thenThrow(new RuntimeException("registration error"));
         org.mockito.Mockito.doThrow(new RuntimeException("customer compensation error")).when(customerPort).deleteCustomer("asaas-customer-id");
@@ -389,6 +395,85 @@ class CreateRegistrationImplTest {
         assertEquals("registration error", exception.getMessage());
         verify(customerPort).deleteCustomer("asaas-customer-id");
         verify(billingPort, never()).deleteBilling(any());
+    }
+
+    @Test
+    @DisplayName("Should throw ResourceAlreadyExistsException when CPF already exists for another user")
+    void shouldThrowWhenCpfAlreadyExists() {
+        UUID eventId = UUID.randomUUID();
+        UUID userId = UUID.randomUUID();
+        UUID ticketId = UUID.randomUUID();
+
+        CreateRegistrationCommand command = new CreateRegistrationCommand(
+                eventId, ticketId, userId, null, VALID_CPF, VALID_PHONE, BillingMethod.PIX
+        );
+
+        User user = new User();
+        user.setId(userId);
+
+        EventTicket ticket = new EventTicket();
+        ticket.setId(ticketId);
+        ticket.setEventId(eventId);
+        ticket.setPrice(BigDecimal.TEN);
+        ticket.setActive(true);
+        ticket.setQuantityTotal(100);
+        ticket.setQuantitySold(50);
+
+        when(eventRepositoryPort.existsById(eventId)).thenReturn(true);
+        when(userRepositoryPort.findById(userId)).thenReturn(Optional.of(user));
+        when(eventTicketRepositoryPort.findByIdAndEventIdForUpdate(ticketId, eventId)).thenReturn(Optional.of(ticket));
+        when(userRepositoryPort.existsByCpf(VALID_CPF)).thenReturn(true);
+
+        assertThrows(ResourceAlreadyExistsException.class, () -> useCase.execute(command));
+        verify(registrationRepositoryPort, never()).save(any(Registration.class));
+        verify(customerPort, never()).createCustomer(any(User.class));
+        verify(billingPort, never()).createBilling(any(Billing.class), any());
+        verify(eventTicketRepositoryPort, never()).save(ticket);
+    }
+
+    @Test
+    @DisplayName("Should allow paid registration when CPF already belongs to the same user")
+    void shouldAllowPaidRegistrationWhenUserAlreadyHasSameCpf() {
+        UUID eventId = UUID.randomUUID();
+        UUID userId = UUID.randomUUID();
+        UUID ticketId = UUID.randomUUID();
+        UUID billingId = UUID.randomUUID();
+
+        CreateRegistrationCommand command = new CreateRegistrationCommand(
+                eventId, ticketId, userId, null, VALID_CPF, VALID_PHONE, BillingMethod.PIX
+        );
+
+        User user = new User();
+        user.setId(userId);
+        user.setCpf(VALID_CPF);
+
+        EventTicket ticket = new EventTicket();
+        ticket.setId(ticketId);
+        ticket.setEventId(eventId);
+        ticket.setPrice(BigDecimal.TEN);
+        ticket.setActive(true);
+        ticket.setQuantityTotal(100);
+        ticket.setQuantitySold(50);
+
+        when(eventRepositoryPort.existsById(eventId)).thenReturn(true);
+        when(userRepositoryPort.findById(userId)).thenReturn(Optional.of(user));
+        when(eventTicketRepositoryPort.findByIdAndEventIdForUpdate(ticketId, eventId)).thenReturn(Optional.of(ticket));
+        when(registrationRepositoryPort.findByUserIdAndEventId(userId, eventId)).thenReturn(Optional.empty());
+        when(registrationRepositoryPort.save(any(Registration.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(customerPort.createCustomer(any(User.class))).thenReturn("asaas-customer-id");
+        when(billingPort.createBilling(any(Billing.class), any())).thenReturn("asaas-billing-id");
+        when(billingRepositoryPort.save(any(Billing.class))).thenAnswer(invocation -> {
+            Billing billing = invocation.getArgument(0);
+            billing.setId(billingId);
+            return billing;
+        });
+
+        CreateRegistrationOutput output = useCase.execute(command);
+
+        assertNotNull(output);
+        assertEquals(billingId, output.billingId());
+        verify(userRepositoryPort, never()).existsByCpf(VALID_CPF);
+        verify(userRepositoryPort).save(user);
     }
 
     @Test
@@ -417,6 +502,7 @@ class CreateRegistrationImplTest {
         when(userRepositoryPort.findById(userId)).thenReturn(Optional.of(user));
         when(eventTicketRepositoryPort.findByIdAndEventIdForUpdate(ticketId, eventId)).thenReturn(Optional.of(ticket));
         when(registrationRepositoryPort.findByUserIdAndEventId(userId, eventId)).thenReturn(Optional.empty());
+        when(userRepositoryPort.existsByCpf(VALID_CPF)).thenReturn(false);
         when(registrationRepositoryPort.save(any(Registration.class))).thenAnswer(invocation -> invocation.getArgument(0));
         when(customerPort.createCustomer(any(User.class))).thenReturn("asaas-customer-id");
 

@@ -2,6 +2,7 @@ package br.com.maranatha.adapter.in.web.billing;
 
 import br.com.maranatha.adapter.in.web.billing.dto.BillingViewResponse;
 import br.com.maranatha.adapter.in.web.billing.dto.PixViewResponse;
+import br.com.maranatha.application.port.in.billing.DeleteBillingByIdUseCase;
 import br.com.maranatha.application.port.in.billing.GetAllBillingsByUserUseCase;
 import br.com.maranatha.application.port.in.billing.GetBillingByIdAndRequesterIdUseCase;
 import br.com.maranatha.application.port.in.billing.GetPixQrCodeUseCase;
@@ -23,16 +24,18 @@ public class BillingController implements BillingApi {
     private final GetBillingByIdAndRequesterIdUseCase getBillingByIdAndRequesterIdUseCase;
     private final GetPixQrCodeUseCase getPixQrCodeUseCase;
     private final GetAllBillingsByUserUseCase getAllBillingsByUserUseCase;
+    private final DeleteBillingByIdUseCase deleteBillingByIdUseCase;
     private final BillingWebMapper billingWebMapper;
 
     public BillingController(
             GetBillingByIdAndRequesterIdUseCase getBillingByIdAndRequesterIdUseCase,
-            GetPixQrCodeUseCase getPixQrCodeUseCase, GetAllBillingsByUserUseCase getAllBillingsByUserUseCase,
+            GetPixQrCodeUseCase getPixQrCodeUseCase, GetAllBillingsByUserUseCase getAllBillingsByUserUseCase, DeleteBillingByIdUseCase deleteBillingByIdUseCase,
             BillingWebMapper billingWebMapper
     ) {
         this.getBillingByIdAndRequesterIdUseCase = getBillingByIdAndRequesterIdUseCase;
         this.getPixQrCodeUseCase = getPixQrCodeUseCase;
         this.getAllBillingsByUserUseCase = getAllBillingsByUserUseCase;
+        this.deleteBillingByIdUseCase = deleteBillingByIdUseCase;
         this.billingWebMapper = billingWebMapper;
     }
 
@@ -71,5 +74,12 @@ public class BillingController implements BillingApi {
         UUID userId = UUID.fromString(jwt.getClaimAsString("sub"));
         Page<Billing> billings = getAllBillingsByUserUseCase.execute(userId, page, size);
         return ResponseEntity.ok(billings.map(billingWebMapper::toResponse));
+    }
+
+    @DeleteMapping("/{billingId}")
+    @PreAuthorize("hasAuthority('SCOPE_ADMIN')")
+    public ResponseEntity<Void> deleteBilling(@PathVariable UUID billingId){
+        deleteBillingByIdUseCase.execute(billingId);
+        return ResponseEntity.noContent().build();
     }
 }

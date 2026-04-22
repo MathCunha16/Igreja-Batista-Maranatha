@@ -62,6 +62,11 @@ public class AsaasWebhookController {
                     request.payment().id(),
                     BillingStatus.PROCESSING_REFUND
             ));
+
+            case PAYMENT_DELETED -> updateBillingStatusUseCase.execute(new UpdateBillingStatusCommand(
+                    request.payment().id(),
+                    BillingStatus.CANCELED
+            ));
         }
 
         return ResponseEntity.ok().build();

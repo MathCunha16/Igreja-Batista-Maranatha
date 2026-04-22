@@ -2,6 +2,7 @@ package br.com.maranatha.infrastructure.configuration;
 
 import br.com.maranatha.application.impl.billing.*;
 import br.com.maranatha.application.port.in.billing.*;
+import br.com.maranatha.application.port.out.external.billing.BillingPort;
 import br.com.maranatha.application.port.out.external.billing.PixPort;
 import br.com.maranatha.application.port.out.persistence.BillingRepositoryPort;
 import br.com.maranatha.application.port.out.persistence.RegistrationRepositoryPort;
@@ -38,5 +39,10 @@ public class BillingBeanConfig {
     @Bean
     public GetAllBillingsByUserUseCase getAllBillingsByUserUseCase(BillingRepositoryPort billingRepositoryPort) {
         return new GetAllBillingByUserImpl(billingRepositoryPort);
+    }
+
+    @Bean
+    public DeleteBillingByIdUseCase deleteBillingByIdUseCase(BillingRepositoryPort billingRepositoryPort, BillingPort billingPort) {
+        return new DeleteBillingByIdImpl(billingRepositoryPort, billingPort);
     }
 }

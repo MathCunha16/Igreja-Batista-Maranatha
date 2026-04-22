@@ -2,6 +2,7 @@ package br.com.maranatha.application.impl.event.registration;
 
 import br.com.maranatha.application.exception.BusinessRuleException;
 import br.com.maranatha.application.exception.ExternalServiceException;
+import br.com.maranatha.application.exception.ResourceAlreadyExistsException;
 import br.com.maranatha.application.exception.ResourceNotFoundException;
 import br.com.maranatha.application.port.in.event.registration.CreateRegistrationCommand;
 import br.com.maranatha.application.port.in.event.registration.CreateRegistrationOutput;
@@ -224,6 +225,11 @@ public class CreateRegistrationImpl implements CreateRegistrationUseCase {
 
         if (finalCpf == null || finalCpf.isBlank()) {
             throw new BusinessRuleException("CPF is required for paid events");
+        }
+
+        boolean shouldValidateCpfOwnership = user.getCpf() == null || user.getCpf().isBlank();
+        if (shouldValidateCpfOwnership && userRepositoryPort.existsByCpf(finalCpf)) {
+            throw new ResourceAlreadyExistsException("User", "CPF", finalCpf);
         }
 
         boolean updated = updateProfileIfNecessary(user, finalCpf, finalPhone);

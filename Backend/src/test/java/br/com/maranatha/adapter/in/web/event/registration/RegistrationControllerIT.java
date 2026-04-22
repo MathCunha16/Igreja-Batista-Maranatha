@@ -123,6 +123,28 @@ class RegistrationControllerIT extends BaseIntegrationTest {
     }
 
     @Test
+    @DisplayName("Should return 409 when CPF already exists for another user")
+    void shouldReturn409WhenCpfAlreadyExistsForAnotherUser() throws Exception {
+        UserEntity ownerOfCpf = createAndSaveUser("Owner CPF", "cpf-owner@test.com", UserRole.MEMBER);
+        ownerOfCpf.setCpf("12345678909");
+        jpaUserRepository.save(ownerOfCpf);
+
+        UserEntity requester = createAndSaveUser("Requester", "requester@test.com", UserRole.MEMBER);
+        EventEntity event = createAndSaveEvent("Conference CPF", "conference-cpf");
+        EventTicketEntity ticket = createAndSaveEventTicket(event, "General", BigDecimal.valueOf(50.00), 10);
+
+        CreateRegistrationRequest request = new CreateRegistrationRequest(ticket.getId(), null, "12345678909", "11999999999", BillingMethod.PIX);
+
+        mockMvc.perform(post("/api/v1/events/{eventId}/registrations", event.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(jsonMapper.writeValueAsString(request))
+                        .with(jwt().jwt(builder -> builder
+                                .subject(requester.getId().toString())
+                                .claim("scope", "MEMBER"))))
+                .andExpect(status().isConflict());
+    }
+
+    @Test
     @DisplayName("Should return 400 when user already registered for the event")
     void shouldReturn400WhenUserAlreadyRegistered() throws Exception {
         UserEntity user = createAndSaveUser("Jane Doe", "jane@test.com", UserRole.MEMBER);
