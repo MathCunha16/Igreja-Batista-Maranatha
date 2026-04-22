@@ -1,6 +1,7 @@
 package br.com.maranatha.application.impl.billing;
 
 import br.com.maranatha.application.exception.BusinessRuleException;
+import br.com.maranatha.application.exception.ResourceNotFoundException;
 import br.com.maranatha.application.port.in.billing.GetPixQrCodeUseCase;
 import br.com.maranatha.application.port.out.external.billing.PixPort;
 import br.com.maranatha.application.port.out.external.billing.dto.PixData;
@@ -26,7 +27,7 @@ public class GetPixQrCodeImpl implements GetPixQrCodeUseCase {
     public PixData execute(UUID billingId, UUID requesterId) {
 
         Billing billing = billingRepositoryPort.findByIdAndUserId(billingId, requesterId)
-                .orElseThrow(() -> new RuntimeException("Billing not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Billing", billingId));
 
         if(billing.getBillingMethod() != BillingMethod.PIX) {
             throw new BusinessRuleException("This billing is not PIX");

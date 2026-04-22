@@ -182,7 +182,7 @@ class BillingControllerIT extends BaseIntegrationTest {
                         .with(jwt().jwt(builder -> builder
                                 .subject(other.getId().toString())
                                 .claim("scope", "MEMBER"))))
-                .andExpect(status().isInternalServerError());
+                .andExpect(status().isNotFound());
     }
 
     @Test
