@@ -7,7 +7,7 @@ import br.com.maranatha.application.port.out.persistence.EventTicketRepositoryPo
 import br.com.maranatha.application.port.out.persistence.RegistrationRepositoryPort;
 import br.com.maranatha.domain.model.EventTicket;
 import br.com.maranatha.domain.model.Registration;
-import br.com.maranatha.domain.model.enums.PaymentStatus;
+import br.com.maranatha.domain.model.enums.BillingStatus;
 import org.springframework.transaction.annotation.Transactional;
 
 public class UpdateRegistrationStatusImpl implements UpdateRegistrationStatusUseCase {
@@ -27,7 +27,7 @@ public class UpdateRegistrationStatusImpl implements UpdateRegistrationStatusUse
         Registration registration = registrationRepositoryPort.findById(command.registrationId())
                 .orElseThrow(() -> new ResourceNotFoundException("Registration", command.registrationId()));
 
-        PaymentStatus oldStatus = registration.getStatus();
+        BillingStatus oldStatus = registration.getStatus();
         registration.changeStatusTo(command.newStatus());
 
         if (isCancellation(command.newStatus()) && !isCancellation(oldStatus)) {
@@ -40,7 +40,7 @@ public class UpdateRegistrationStatusImpl implements UpdateRegistrationStatusUse
         return registrationRepositoryPort.save(registration);
     }
 
-    private boolean isCancellation(PaymentStatus status) {
-        return status == PaymentStatus.CANCELED || status == PaymentStatus.REFUNDED;
+    private boolean isCancellation(BillingStatus status) {
+        return status == BillingStatus.CANCELED || status == BillingStatus.REFUNDED;
     }
 }

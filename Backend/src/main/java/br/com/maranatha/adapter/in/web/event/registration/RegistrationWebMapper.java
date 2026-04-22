@@ -3,6 +3,7 @@ package br.com.maranatha.adapter.in.web.event.registration;
 import br.com.maranatha.adapter.in.web.event.registration.dto.CreateRegistrationRequest;
 import br.com.maranatha.adapter.in.web.event.registration.dto.RegistrationViewResponse;
 import br.com.maranatha.application.port.in.event.registration.CreateRegistrationCommand;
+import br.com.maranatha.application.port.in.event.registration.CreateRegistrationOutput;
 import br.com.maranatha.domain.model.Registration;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -12,10 +13,19 @@ import java.util.UUID;
 @Mapper(componentModel = "spring")
 public interface RegistrationWebMapper {
 
-    @Mapping(target = "isPaid", expression = "java(registration.getStatus() == br.com.maranatha.domain.model.enums.PaymentStatus.PAID)")
-    @Mapping(target = "isCanceled", expression = "java(registration.getStatus() == br.com.maranatha.domain.model.enums.PaymentStatus.CANCELED || registration.getStatus() == br.com.maranatha.domain.model.enums.PaymentStatus.REFUNDED)")
-    @Mapping(target = "isCheckedIn", expression = "java(registration.getCheckInTime() != null)")
+    @Mapping(target = "billingId", ignore = true)
     RegistrationViewResponse toResponse(Registration registration);
+
+    @Mapping(target = "id", source = "registration.id")
+    @Mapping(target = "eventId", source = "registration.eventId")
+    @Mapping(target = "ticketId", source = "registration.ticketId")
+    @Mapping(target = "userId", source = "registration.userId")
+    @Mapping(target = "pricePaid", source = "registration.pricePaid")
+    @Mapping(target = "status", source = "registration.status")
+    @Mapping(target = "checkInTime", source = "registration.checkInTime")
+    @Mapping(target = "createdAt", source = "registration.createdAt")
+    @Mapping(target = "billingId", source = "billingId")
+    RegistrationViewResponse toResponse(CreateRegistrationOutput output);
 
     @Mapping(target = "eventId", source = "eventId")
     @Mapping(target = "userId", source = "userId")

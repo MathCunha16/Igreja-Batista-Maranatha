@@ -33,6 +33,12 @@ public class RegistrationPersistenceAdapter implements RegistrationRepositoryPor
     }
 
     @Override
+    public Optional<Registration> findByUserIdAndEventId(UUID userId, UUID eventId) {
+        return springDataRegistrationRepository.findByUser_IdAndEvent_Id(userId, eventId)
+                .map(mapper::toDomain);
+    }
+
+    @Override
     public boolean existsById(UUID id) {
         return springDataRegistrationRepository.existsById(id);
     }
@@ -40,6 +46,11 @@ public class RegistrationPersistenceAdapter implements RegistrationRepositoryPor
     @Override
     public boolean existsByUserIdAndEventId(UUID userId, UUID eventId) {
         return springDataRegistrationRepository.existsByUser_IdAndEvent_Id(userId, eventId);
+    }
+
+    @Override
+    public Optional<Registration> findByIdAndUserId(UUID id, UUID userId) {
+        return springDataRegistrationRepository.findByIdAndUser_Id(id, userId).map(mapper::toDomain);
     }
 
     @Override

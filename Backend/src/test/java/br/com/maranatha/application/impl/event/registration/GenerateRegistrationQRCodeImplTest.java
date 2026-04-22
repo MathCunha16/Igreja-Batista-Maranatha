@@ -7,7 +7,7 @@ import br.com.maranatha.application.port.out.persistence.RegistrationRepositoryP
 import br.com.maranatha.application.utils.CryptoUtil;
 import br.com.maranatha.application.utils.QRCodeGeneratorUtil;
 import br.com.maranatha.domain.model.Registration;
-import br.com.maranatha.domain.model.enums.PaymentStatus;
+import br.com.maranatha.domain.model.enums.BillingStatus;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -45,7 +45,7 @@ class GenerateRegistrationQRCodeImplTest {
         Registration registration = new Registration();
         registration.setId(regId);
         registration.setUserId(userId);
-        registration.setStatus(PaymentStatus.PAID);
+        registration.setStatus(BillingStatus.PAID);
 
         String signature = "valid-sig";
         byte[] fakeImage = new byte[]{1, 2, 3};
@@ -73,7 +73,7 @@ class GenerateRegistrationQRCodeImplTest {
         Registration registration = new Registration();
         registration.setId(regId);
         registration.setUserId(userId);
-        registration.setStatus(PaymentStatus.PAID); // Must be PAID to bypass status check
+        registration.setStatus(BillingStatus.PAID); // Must be PAID to bypass status check
 
         when(registrationRepositoryPort.findById(regId)).thenReturn(Optional.of(registration));
 
@@ -90,7 +90,7 @@ class GenerateRegistrationQRCodeImplTest {
         Registration registration = new Registration();
         registration.setId(regId);
         registration.setUserId(userId);
-        registration.setStatus(PaymentStatus.PENDING);
+        registration.setStatus(BillingStatus.PENDING);
 
         when(registrationRepositoryPort.findById(regId)).thenReturn(Optional.of(registration));
 
@@ -99,15 +99,15 @@ class GenerateRegistrationQRCodeImplTest {
     }
 
     @Test
-    @DisplayName("Should throw ForbiddenAccessException before payment status check for non-owner")
-    void shouldThrowForbiddenBeforePaymentStatusValidationForNonOwner() {
+    @DisplayName("Should throw ForbiddenAccessException before billing status check for non-owner")
+    void shouldThrowForbiddenBeforeBillingStatusValidationForNonOwner() {
         UUID regId = UUID.randomUUID();
         UUID ownerId = UUID.randomUUID();
         UUID otherUserId = UUID.randomUUID();
         Registration registration = new Registration();
         registration.setId(regId);
         registration.setUserId(ownerId);
-        registration.setStatus(PaymentStatus.PENDING);
+        registration.setStatus(BillingStatus.PENDING);
 
         when(registrationRepositoryPort.findById(regId)).thenReturn(Optional.of(registration));
 

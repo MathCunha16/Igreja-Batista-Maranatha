@@ -61,7 +61,7 @@ public abstract class BaseIntegrationTest {
     @SuppressWarnings("SqlWithoutWhere")
     @BeforeEach
     void cleanDatabase() {
-        jdbcTemplate.execute("DELETE FROM payments");
+        jdbcTemplate.execute("DELETE FROM billings");
         jdbcTemplate.execute("DELETE FROM registrations");
         jdbcTemplate.execute("DELETE FROM photos");
         jdbcTemplate.execute("DELETE FROM albums");

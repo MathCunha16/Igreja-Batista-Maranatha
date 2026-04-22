@@ -8,7 +8,7 @@ import br.com.maranatha.application.port.out.persistence.RegistrationRepositoryP
 import br.com.maranatha.application.utils.CryptoUtil;
 import br.com.maranatha.application.utils.QRCodeGeneratorUtil;
 import br.com.maranatha.domain.model.Registration;
-import br.com.maranatha.domain.model.enums.PaymentStatus;
+import br.com.maranatha.domain.model.enums.BillingStatus;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
@@ -39,7 +39,7 @@ public class GenerateRegistrationQRCodeImpl implements GenerateRegistrationQRCod
             throw new ForbiddenAccessException("You are not allowed to access this resource");
         }
 
-        if(registration.getStatus() != PaymentStatus.PAID){
+        if(registration.getStatus() != BillingStatus.PAID){
             throw new BusinessRuleException("Registration not paid");
         }
 

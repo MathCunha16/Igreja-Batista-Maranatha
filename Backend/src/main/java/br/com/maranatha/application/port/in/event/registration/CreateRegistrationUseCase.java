@@ -1,7 +1,5 @@
 package br.com.maranatha.application.port.in.event.registration;
 
-import br.com.maranatha.domain.model.Registration;
-
 public interface CreateRegistrationUseCase {
-    Registration execute(CreateRegistrationCommand command);
+    CreateRegistrationOutput execute(CreateRegistrationCommand command);
 }

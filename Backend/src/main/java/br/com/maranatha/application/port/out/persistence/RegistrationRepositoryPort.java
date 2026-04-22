@@ -12,7 +12,11 @@ public interface RegistrationRepositoryPort {
 
     Optional<Registration> findById(UUID id);
 
+    Optional<Registration> findByUserIdAndEventId(UUID userId, UUID eventId);
+
     boolean existsByUserIdAndEventId(UUID userId, UUID eventId);
+
+    Optional<Registration> findByIdAndUserId(UUID id, UUID userId);
 
     boolean existsById(UUID id);
 

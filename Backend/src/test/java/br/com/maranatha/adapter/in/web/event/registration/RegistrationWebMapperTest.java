@@ -2,37 +2,36 @@ package br.com.maranatha.adapter.in.web.event.registration;
 
 import br.com.maranatha.adapter.in.web.event.registration.dto.RegistrationViewResponse;
 import br.com.maranatha.domain.model.Registration;
-import br.com.maranatha.domain.model.enums.PaymentStatus;
+import br.com.maranatha.domain.model.enums.BillingStatus;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mapstruct.factory.Mappers;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class RegistrationWebMapperTest {
 
     private final RegistrationWebMapper mapper = Mappers.getMapper(RegistrationWebMapper.class);
 
     @Test
-    @DisplayName("Should map isCanceled as true when status is REFUNDED")
-    void shouldMapRefundedAsCanceled() {
+    @DisplayName("Should map refunded status")
+    void shouldMapRefundedStatus() {
         Registration registration = new Registration();
-        registration.setStatus(PaymentStatus.REFUNDED);
+        registration.setStatus(BillingStatus.REFUNDED);
 
         RegistrationViewResponse response = mapper.toResponse(registration);
 
-        assertTrue(response.isCanceled());
+        assertEquals(BillingStatus.REFUNDED, response.status());
     }
 
     @Test
-    @DisplayName("Should map isCanceled as false when status is PAID")
-    void shouldMapPaidAsNotCanceled() {
+    @DisplayName("Should map paid status")
+    void shouldMapPaidStatus() {
         Registration registration = new Registration();
-        registration.setStatus(PaymentStatus.PAID);
+        registration.setStatus(BillingStatus.PAID);
 
         RegistrationViewResponse response = mapper.toResponse(registration);
 
-        assertFalse(response.isCanceled());
+        assertEquals(BillingStatus.PAID, response.status());
     }
 }
