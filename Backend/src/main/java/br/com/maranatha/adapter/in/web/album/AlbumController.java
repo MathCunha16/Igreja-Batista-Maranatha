@@ -3,28 +3,33 @@ package br.com.maranatha.adapter.in.web.album;
 import br.com.maranatha.adapter.in.web.album.dto.AlbumViewResponse;
 import br.com.maranatha.adapter.in.web.album.dto.CreateAlbumRequest;
 import br.com.maranatha.adapter.in.web.util.UriLocationBuilderHelper;
-import br.com.maranatha.application.port.in.album.CreateAlbumCommand;
-import br.com.maranatha.application.port.in.album.CreateAlbumUseCase;
+import br.com.maranatha.application.port.in.album.*;
 import br.com.maranatha.domain.model.Album;
+import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.net.URI;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/v1/albums")
 public class AlbumController implements AlbumApi {
 
     private final CreateAlbumUseCase createAlbumUseCase;
+    private final GetAlbumByIdUseCase getAlbumByIdUseCase;
+    private final GetAllAlbumsUseCase getAllAlbumsUseCase;
+    private final DeleteAlbumUseCase deleteAlbumUseCase;
     private final AlbumWebMapper albumWebMapper;
     private final UriLocationBuilderHelper uriLocationBuilderHelper;
 
-    public AlbumController(CreateAlbumUseCase createAlbumUseCase, AlbumWebMapper albumWebMapper, UriLocationBuilderHelper uriLocationBuilderHelper) {
+    public AlbumController(CreateAlbumUseCase createAlbumUseCase, GetAlbumByIdUseCase getAlbumByIdUseCase, GetAllAlbumsUseCase getAllAlbumsUseCase, DeleteAlbumUseCase deleteAlbumUseCase, AlbumWebMapper albumWebMapper, UriLocationBuilderHelper uriLocationBuilderHelper) {
         this.createAlbumUseCase = createAlbumUseCase;
+        this.getAlbumByIdUseCase = getAlbumByIdUseCase;
+        this.getAllAlbumsUseCase = getAllAlbumsUseCase;
+        this.deleteAlbumUseCase = deleteAlbumUseCase;
         this.albumWebMapper = albumWebMapper;
         this.uriLocationBuilderHelper = uriLocationBuilderHelper;
     }
@@ -38,4 +43,30 @@ public class AlbumController implements AlbumApi {
         URI location = uriLocationBuilderHelper.buildLocationUri(album.getId());
         return ResponseEntity.created(location).body(albumWebMapper.toResponse(album));
     }
+
+    @Override
+    @GetMapping("/{id}")
+    public ResponseEntity<AlbumViewResponse> getById(@PathVariable UUID id) {
+        Album album = getAlbumByIdUseCase.execute(id);
+        return ResponseEntity.ok(albumWebMapper.toResponse(album));
+    }
+
+    @Override
+    @GetMapping
+    public ResponseEntity<Page<AlbumViewResponse>> getAll(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size
+    ){
+        Page<Album> albums = getAllAlbumsUseCase.execute(page, size);
+        return ResponseEntity.ok(albums.map(albumWebMapper::toResponse));
+    }
+
+    @Override
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasAuthority('SCOPE_ADMIN')")
+    public ResponseEntity<Void> deleteById(@PathVariable UUID id) {
+        deleteAlbumUseCase.execute(id);
+        return ResponseEntity.noContent().build();
+    }
+
 }
