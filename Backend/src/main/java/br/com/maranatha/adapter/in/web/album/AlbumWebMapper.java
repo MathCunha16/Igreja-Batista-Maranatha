@@ -18,9 +18,9 @@ public interface AlbumWebMapper {
 
     default CreateAlbumCommand toCommand(CreateAlbumRequest request, MultipartFile file) {
         try {
-            InputStream inputStream = file.getInputStream();
-            String contentType = file.getContentType();
-            String fileName = file.getOriginalFilename();
+            InputStream inputStream = (file != null) ? file.getInputStream() : null;
+            String contentType = (file != null) ? file.getContentType() : null;
+            String fileName = (file != null) ? file.getOriginalFilename() : null;
 
             return new CreateAlbumCommand(
                     request.title(),

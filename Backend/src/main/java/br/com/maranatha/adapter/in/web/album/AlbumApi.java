@@ -37,7 +37,9 @@ public interface AlbumApi {
     })
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     ResponseEntity<AlbumViewResponse> create(
+            @Parameter(description = "Album data (JSON)", required = true)
             @RequestPart("request") @Valid CreateAlbumRequest request,
+            @Parameter(description = "Cover photo file", required = true)
             @RequestPart("file") MultipartFile file
     );
 
@@ -49,7 +51,7 @@ public interface AlbumApi {
                     content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class)))
     })
     @GetMapping("/{id}")
-    ResponseEntity<AlbumViewResponse> getById(@PathVariable UUID id);
+    ResponseEntity<AlbumViewResponse> getById(@Parameter(description = "Album ID") @PathVariable UUID id);
 
     @Operation(summary = "Get all albums (Paginated)", description = "Retrieves a paginated list of all photo albums.")
     @ApiResponses(value = {
@@ -63,6 +65,26 @@ public interface AlbumApi {
             @RequestParam(defaultValue = "10") int size
     );
 
+    @Operation(summary = "Update album", description = "Updates an existing photo album. The file part is optional.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Album updated successfully",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = AlbumViewResponse.class))),
+            @ApiResponse(responseCode = "400", description = "Validation error",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class))),
+            @ApiResponse(responseCode = "403", description = "Access denied (ADMIN scope required)",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class))),
+            @ApiResponse(responseCode = "404", description = "Album not found",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class))),
+            @ApiResponse(responseCode = "502", description = "Error during file upload/processing",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class)))
+    })
+    @PatchMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    ResponseEntity<AlbumViewResponse> update(
+            @Parameter(description = "Album ID") @PathVariable UUID id,
+            @Parameter(description = "Album data (JSON)") @RequestPart("request") @Valid CreateAlbumRequest request,
+            @Parameter(description = "New cover photo file (optional)") @RequestPart(value = "file", required = false) MultipartFile file
+    );
+
     @Operation(summary = "Delete album", description = "Deletes an existing photo album and its cover photo from storage.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "204", description = "Album deleted successfully"),
@@ -72,5 +94,5 @@ public interface AlbumApi {
                     content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class)))
     })
     @DeleteMapping("/{id}")
-    ResponseEntity<Void> deleteById(@PathVariable UUID id);
+    ResponseEntity<Void> deleteById(@Parameter(description = "Album ID") @PathVariable UUID id);
 }
