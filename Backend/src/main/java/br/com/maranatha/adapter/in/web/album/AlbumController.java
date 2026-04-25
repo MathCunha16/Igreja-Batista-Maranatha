@@ -87,7 +87,7 @@ public class AlbumController implements AlbumApi {
     @PreAuthorize("hasAuthority('SCOPE_ADMIN')")
     public ResponseEntity<AlbumViewResponse> update(
             @PathVariable UUID id,
-            @RequestPart("request") @Valid CreateAlbumRequest request,
+            @RequestPart("request") CreateAlbumRequest request,
             @RequestPart(value = "file", required = false) MultipartFile file
     ) {
         CreateAlbumCommand command = albumWebMapper.toCommand(request, file);
