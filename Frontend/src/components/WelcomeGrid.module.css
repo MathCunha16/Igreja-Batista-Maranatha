@@ -1,0 +1,90 @@
+.wrapper {
+  padding-top: calc(var(--mantine-spacing-xl) * 2);
+  padding-bottom: calc(var(--mantine-spacing-xl) * 2);
+}
+
+.imageWrapper {
+  position: relative;
+  border-radius: var(--mantine-radius-md);
+  overflow: hidden;
+  box-shadow: light-dark(var(--mantine-shadow-md), var(--mantine-shadow-xl));
+  /* Animation Initial State: Off-screen to the left */
+  opacity: 0;
+  transform: translateX(-100px);
+  transition: opacity 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.imageWrapper.animate {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.image {
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+  display: block;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+  padding-left: var(--mantine-spacing-xl);
+  /* Animation Initial State: Off-screen to the right */
+  opacity: 0;
+  transform: translateX(100px);
+  /* Optional: Staggered Delay for the text side */
+  transition: opacity 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s, transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s;
+
+  @media (max-width: 62em) {
+    padding-left: 0;
+    margin-top: var(--mantine-spacing-xl);
+    text-align: center;
+    align-items: center; 
+  }
+}
+
+.content.animate {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.subtitle {
+  color: light-dark(var(--mantine-color-vibe-purple-6), var(--mantine-color-vibe-purple-4));
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  font-size: 14px;
+  margin-bottom: var(--mantine-spacing-sm);
+}
+
+.title {
+  color: light-dark(var(--mantine-color-dark-9), var(--mantine-color-white));
+  font-family: Outfit, var(--mantine-font-family);
+  font-size: 40px;
+  line-height: 1.2;
+  font-weight: 700;
+
+  @media (max-width: 62em) {
+    font-size: 32px;
+  }
+}
+
+.description {
+  color: light-dark(var(--mantine-color-gray-7), var(--mantine-color-dark-2));
+  font-size: 18px;
+  line-height: 1.6;
+  margin-top: var(--mantine-spacing-md);
+  margin-bottom: var(--mantine-spacing-xl);
+}
+
+.button {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.button:hover {
+  transform: translateY(-5px);
+  box-shadow: light-dark(var(--mantine-shadow-md), var(--mantine-shadow-xl));
+}

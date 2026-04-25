@@ -1,0 +1,42 @@
+.root {
+  min-height: 100vh;
+  background-size: cover;
+  background-position: center;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.inner {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.title {
+  font-weight: 700;
+  font-size: 40px;
+  color: var(--mantine-color-white, #fff);
+  margin-bottom: var(--mantine-spacing-md);
+  font-family: Outfit, var(--mantine-font-family);
+
+  @media (max-width: mantine-breakpoint-sm) {
+    font-size: 32px;
+  }
+}
+
+.description {
+  color: rgba(255, 255, 255, 0.85);
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+.control {
+  @media (max-width: mantine-breakpoint-sm) {
+    width: 100%;
+  }
+}
