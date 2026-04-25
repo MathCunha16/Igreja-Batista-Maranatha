@@ -83,7 +83,7 @@ public interface AlbumApi {
     @PatchMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     ResponseEntity<AlbumViewResponse> update(
             @Parameter(description = "Album ID") @PathVariable UUID id,
-            @Parameter(description = "Album data (JSON)") @RequestPart("request") @Valid CreateAlbumRequest request,
+            @Parameter(description = "Album data (JSON)") @RequestPart("request")  CreateAlbumRequest request,
             @Parameter(description = "New cover photo file (optional)") @RequestPart(value = "file", required = false) MultipartFile file
     );
 
