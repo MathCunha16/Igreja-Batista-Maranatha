@@ -2,6 +2,8 @@ package br.com.maranatha.adapter.in.web.album;
 
 import br.com.maranatha.adapter.in.web.album.dto.AlbumViewResponse;
 import br.com.maranatha.adapter.in.web.album.dto.CreateAlbumRequest;
+import br.com.maranatha.adapter.in.web.album.dto.CreatePhotoRequest;
+import br.com.maranatha.adapter.in.web.album.dto.PhotoViewResponse;
 import br.com.maranatha.adapter.in.web.exception.ApiErrorResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -95,4 +97,80 @@ public interface AlbumApi {
     })
     @DeleteMapping("/{id}")
     ResponseEntity<Void> deleteById(@Parameter(description = "Album ID") @PathVariable UUID id);
+
+    @Operation(summary = "Add photo to album", description = "Uploads a new photo to an existing album.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "201", description = "Photo added successfully",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = PhotoViewResponse.class))),
+            @ApiResponse(responseCode = "400", description = "Validation error or invalid image type",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class))),
+            @ApiResponse(responseCode = "403", description = "Access denied (ADMIN scope required)",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class))),
+            @ApiResponse(responseCode = "404", description = "Album not found",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class))),
+            @ApiResponse(responseCode = "502", description = "Error during file upload to storage",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class)))
+    })
+    @PostMapping(value = "/{albumId}/photos", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    ResponseEntity<PhotoViewResponse> addPhoto(
+            @Parameter(description = "Album ID") @PathVariable UUID albumId,
+            @Parameter(description = "Photo metadata (optional caption)") @RequestPart(value = "request", required = false) @Valid CreatePhotoRequest request,
+            @Parameter(description = "Photo file", required = true) @RequestPart(value = "file", required = true) MultipartFile file
+    );
+
+    @Operation(summary = "Get photo by ID", description = "Retrieves a single photo by its unique identifier.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Photo retrieved successfully",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = PhotoViewResponse.class))),
+            @ApiResponse(responseCode = "404", description = "Photo not found",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class)))
+    })
+    @GetMapping("/photos/{photoId}")
+    ResponseEntity<PhotoViewResponse> getPhotoById(
+            @Parameter(description = "Photo ID") @PathVariable UUID photoId
+    );
+
+    @Operation(summary = "Get all photos by album (Paginated)", description = "Retrieves a paginated list of all photos belonging to a specific album.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Photos retrieved successfully"),
+            @ApiResponse(responseCode = "404", description = "Album not found",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class)))
+    })
+    @GetMapping("/{albumId}/photos")
+    ResponseEntity<Page<PhotoViewResponse>> getAllPhotosByAlbum(
+            @Parameter(description = "Album ID") @PathVariable UUID albumId,
+            @Parameter(description = "Page number (0..N)", example = "0") @RequestParam(defaultValue = "0") int page,
+            @Parameter(description = "Items per page", example = "20") @RequestParam(defaultValue = "20") int size
+    );
+
+    @Operation(summary = "Delete photo", description = "Deletes a photo from the album and from storage.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "204", description = "Photo deleted successfully"),
+            @ApiResponse(responseCode = "403", description = "Access denied (ADMIN scope required)",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class))),
+            @ApiResponse(responseCode = "404", description = "Photo not found",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class)))
+    })
+    @DeleteMapping("/photos/{photoId}")
+    ResponseEntity<Void> deletePhoto(
+            @Parameter(description = "Photo ID") @PathVariable UUID photoId
+    );
+
+    @Operation(summary = "Update photo caption", description = "Updates the caption of an existing photo.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Caption updated successfully",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = PhotoViewResponse.class))),
+            @ApiResponse(responseCode = "400", description = "Validation error",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class))),
+            @ApiResponse(responseCode = "403", description = "Access denied (ADMIN scope required)",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class))),
+            @ApiResponse(responseCode = "404", description = "Photo not found",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class)))
+    })
+    @PatchMapping(value = "/photos/{photoId}", consumes = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<PhotoViewResponse> updatePhotoCaption(
+            @Parameter(description = "Photo ID") @PathVariable UUID photoId,
+            @io.swagger.v3.oas.annotations.parameters.RequestBody(description = "Updated caption data", required = true)
+            @RequestBody @Valid CreatePhotoRequest updateRequest
+    );
 }

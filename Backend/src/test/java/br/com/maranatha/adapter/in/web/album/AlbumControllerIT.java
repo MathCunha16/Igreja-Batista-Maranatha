@@ -1,8 +1,11 @@
 package br.com.maranatha.adapter.in.web.album;
 
 import br.com.maranatha.adapter.in.web.album.dto.CreateAlbumRequest;
+import br.com.maranatha.adapter.in.web.album.dto.CreatePhotoRequest;
 import br.com.maranatha.adapter.out.persistence.album.AlbumEntity;
 import br.com.maranatha.adapter.out.persistence.album.SpringDataAlbumRepository;
+import br.com.maranatha.adapter.out.persistence.album.photo.PhotoEntity;
+import br.com.maranatha.adapter.out.persistence.album.photo.SpringDataPhotoRepository;
 import br.com.maranatha.adapter.out.persistence.culto.CultoEntity;
 import br.com.maranatha.adapter.out.persistence.culto.SpringDataCultoRepository;
 import br.com.maranatha.adapter.out.persistence.event.EventEntity;
@@ -16,6 +19,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
 import tools.jackson.databind.json.JsonMapper;
@@ -51,6 +55,9 @@ class AlbumControllerIT extends BaseIntegrationTest {
 
     @Autowired
     private SpringDataEventRepository eventRepository;
+
+    @Autowired
+    private SpringDataPhotoRepository photoRepository;
 
     @Autowired
     private UserRepositoryPort userRepositoryPort;
@@ -287,6 +294,164 @@ class AlbumControllerIT extends BaseIntegrationTest {
     }
 
     @Test
+    @DisplayName("Should add photo to album successfully (Admin Only)")
+    void shouldAddPhotoSuccessfully() throws Exception {
+        User admin = createAndSaveUser("Admin", "album-photo-admin@test.com", UserRole.ADMIN);
+        AlbumEntity album = createAndSaveAlbumEntity("Album with Photos", null, null);
+        CreatePhotoRequest request = new CreatePhotoRequest("Photo caption");
+
+        MockMultipartFile file = new MockMultipartFile(
+                "file",
+                "photo.jpg",
+                "image/jpeg",
+                "photo-content".getBytes()
+        );
+
+        MockMultipartFile requestPart = new MockMultipartFile(
+                "request",
+                "",
+                "application/json",
+                jsonMapper.writeValueAsBytes(request)
+        );
+
+        mockMvc.perform(multipart("/api/v1/albums/{albumId}/photos", album.getId())
+                        .file(file)
+                        .file(requestPart)
+                        .with(jwt().jwt(builder -> builder
+                                .subject(admin.getId().toString())
+                                .claim("scope", "ADMIN"))))
+                .andExpect(status().isCreated())
+                .andExpect(header().string("Location", matchesPattern(".*/api/v1/albums/[0-9a-fA-F-]{36}/photos/[0-9a-fA-F-]{36}$")))
+                .andExpect(jsonPath("$.id").exists())
+                .andExpect(jsonPath("$.albumId").value(album.getId().toString()))
+                .andExpect(jsonPath("$.caption").value(request.caption()));
+
+        assertFalse(photoRepository.findAll().isEmpty());
+    }
+
+    @Test
+    @DisplayName("Should return 403 Forbidden when non-admin tries to add photo")
+    void shouldReturnForbiddenForNonAdminAddPhoto() throws Exception {
+        User member = createAndSaveUser("Member", "album-photo-member@test.com", UserRole.MEMBER);
+        AlbumEntity album = createAndSaveAlbumEntity("Album with Photos", null, null);
+
+        MockMultipartFile file = new MockMultipartFile(
+                "file",
+                "photo.jpg",
+                "image/jpeg",
+                "photo-content".getBytes()
+        );
+
+        mockMvc.perform(multipart("/api/v1/albums/{albumId}/photos", album.getId())
+                        .file(file)
+                        .with(jwt().jwt(builder -> builder
+                                .subject(member.getId().toString())
+                                .claim("scope", "MEMBER"))))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @DisplayName("Should get photo by ID successfully")
+    void shouldGetPhotoByIdSuccessfully() throws Exception {
+        AlbumEntity album = createAndSaveAlbumEntity("Album", null, null);
+        PhotoEntity photo = createAndSavePhotoEntity(album, "Caption");
+
+        mockMvc.perform(get("/api/v1/albums/photos/{photoId}", photo.getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(photo.getId().toString()))
+                .andExpect(jsonPath("$.albumId").value(album.getId().toString()))
+                .andExpect(jsonPath("$.caption").value(photo.getCaption()));
+    }
+
+    @Test
+    @DisplayName("Should return 404 when getting non-existent photo by ID")
+    void shouldReturnNotFoundWhenGettingPhotoById() throws Exception {
+        mockMvc.perform(get("/api/v1/albums/photos/{photoId}", UUID.randomUUID()))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @DisplayName("Should list all photos by album with pagination")
+    void shouldListAllPhotosByAlbumWithPagination() throws Exception {
+        AlbumEntity album = createAndSaveAlbumEntity("Album", null, null);
+        createAndSavePhotoEntity(album, "Caption 1");
+        createAndSavePhotoEntity(album, "Caption 2");
+
+        mockMvc.perform(get("/api/v1/albums/{albumId}/photos", album.getId())
+                        .param("page", "0")
+                        .param("size", "20"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content", hasSize(2)))
+                .andExpect(jsonPath("$.page.totalElements").value(2));
+    }
+
+    @Test
+    @DisplayName("Should update photo caption successfully (Admin Only)")
+    void shouldUpdatePhotoCaptionSuccessfully() throws Exception {
+        User admin = createAndSaveUser("Admin", "album-photo-update-admin@test.com", UserRole.ADMIN);
+        AlbumEntity album = createAndSaveAlbumEntity("Album", null, null);
+        PhotoEntity photo = createAndSavePhotoEntity(album, "Old caption");
+        CreatePhotoRequest request = new CreatePhotoRequest("Updated caption");
+
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch("/api/v1/albums/photos/{photoId}", photo.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(jsonMapper.writeValueAsString(request))
+                        .with(jwt().jwt(builder -> builder
+                                .subject(admin.getId().toString())
+                                .claim("scope", "ADMIN"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(photo.getId().toString()))
+                .andExpect(jsonPath("$.caption").value(request.caption()));
+    }
+
+    @Test
+    @DisplayName("Should return 403 Forbidden when non-admin tries to update photo caption")
+    void shouldReturnForbiddenForNonAdminUpdatePhotoCaption() throws Exception {
+        User member = createAndSaveUser("Member", "album-photo-update-member@test.com", UserRole.MEMBER);
+        AlbumEntity album = createAndSaveAlbumEntity("Album", null, null);
+        PhotoEntity photo = createAndSavePhotoEntity(album, "Old caption");
+        CreatePhotoRequest request = new CreatePhotoRequest("Updated caption");
+
+        mockMvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch("/api/v1/albums/photos/{photoId}", photo.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(jsonMapper.writeValueAsString(request))
+                        .with(jwt().jwt(builder -> builder
+                                .subject(member.getId().toString())
+                                .claim("scope", "MEMBER"))))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @DisplayName("Should delete photo successfully (Admin Only)")
+    void shouldDeletePhotoSuccessfully() throws Exception {
+        User admin = createAndSaveUser("Admin", "album-photo-delete-admin@test.com", UserRole.ADMIN);
+        AlbumEntity album = createAndSaveAlbumEntity("Album", null, null);
+        PhotoEntity photo = createAndSavePhotoEntity(album, "Caption");
+
+        mockMvc.perform(delete("/api/v1/albums/photos/{photoId}", photo.getId())
+                        .with(jwt().jwt(builder -> builder
+                                .subject(admin.getId().toString())
+                                .claim("scope", "ADMIN"))))
+                .andExpect(status().isNoContent());
+
+        assertFalse(photoRepository.existsById(photo.getId()));
+    }
+
+    @Test
+    @DisplayName("Should return 403 Forbidden when non-admin tries to delete photo")
+    void shouldReturnForbiddenForNonAdminDeletePhoto() throws Exception {
+        User member = createAndSaveUser("Member", "album-photo-delete-member@test.com", UserRole.MEMBER);
+        AlbumEntity album = createAndSaveAlbumEntity("Album", null, null);
+        PhotoEntity photo = createAndSavePhotoEntity(album, "Caption");
+
+        mockMvc.perform(delete("/api/v1/albums/photos/{photoId}", photo.getId())
+                        .with(jwt().jwt(builder -> builder
+                                .subject(member.getId().toString())
+                                .claim("scope", "MEMBER"))))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     @DisplayName("Should return 403 Forbidden when non-admin tries to delete album")
     void shouldReturnForbiddenForNonAdminDelete() throws Exception {
         User member = createAndSaveUser("Member", "album-delete-member@test.com", UserRole.MEMBER);
@@ -347,5 +512,15 @@ class AlbumControllerIT extends BaseIntegrationTest {
         entity.setActive(true);
         entity.setCreatedAt(LocalDateTime.now());
         return eventRepository.save(entity);
+    }
+
+    private PhotoEntity createAndSavePhotoEntity(AlbumEntity album, String caption) {
+        PhotoEntity entity = new PhotoEntity();
+        entity.setId(UUID.randomUUID());
+        entity.setAlbum(album);
+        entity.setUrl("http://storage.com/photo.jpg");
+        entity.setCaption(caption);
+        entity.setCreatedAt(LocalDateTime.now());
+        return photoRepository.save(entity);
     }
 }

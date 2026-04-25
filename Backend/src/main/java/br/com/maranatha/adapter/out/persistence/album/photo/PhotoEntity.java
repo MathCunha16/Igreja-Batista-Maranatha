@@ -23,9 +23,6 @@ public class PhotoEntity {
 
     private String caption;
 
-    @Column(nullable = false)
-    private int position = 0;
-
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 
@@ -33,12 +30,11 @@ public class PhotoEntity {
         // Empty constructor
     }
 
-    public PhotoEntity(UUID id, AlbumEntity album, String url, String caption, int position, LocalDateTime createdAt) {
+    public PhotoEntity(UUID id, AlbumEntity album, String url, String caption, LocalDateTime createdAt) {
         this.id = id;
         this.album = album;
         this.url = url;
         this.caption = caption;
-        this.position = position;
         this.createdAt = createdAt;
     }
 
@@ -72,14 +68,6 @@ public class PhotoEntity {
 
     public void setCaption(String caption) {
         this.caption = caption;
-    }
-
-    public int getPosition() {
-        return position;
-    }
-
-    public void setPosition(int position) {
-        this.position = position;
     }
 
     public LocalDateTime getCreatedAt() {

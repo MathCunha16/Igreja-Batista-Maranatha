@@ -14,7 +14,7 @@ import org.springframework.context.annotation.Configuration;
 public class AlbumBeanConfig {
 
     @Bean
-    CreateAlbumUseCase createAlbumUseCase (AlbumRepositoryPort albumRepositoryPort, CultoRepositoryPort cultoRepositoryPort, EventRepositoryPort eventRepositoryPort, FileStoragePort fileStoragePort, FileStorageUtil fileStorageUtil) {
+    public CreateAlbumUseCase createAlbumUseCase (AlbumRepositoryPort albumRepositoryPort, CultoRepositoryPort cultoRepositoryPort, EventRepositoryPort eventRepositoryPort, FileStoragePort fileStoragePort, FileStorageUtil fileStorageUtil) {
         return new CreateAlbumImpl(
                 albumRepositoryPort,
                 cultoRepositoryPort,
@@ -24,17 +24,17 @@ public class AlbumBeanConfig {
     }
 
     @Bean
-    GetAlbumByIdUseCase getAlbumByIdUseCase (AlbumRepositoryPort albumRepositoryPort) {
+    public GetAlbumByIdUseCase getAlbumByIdUseCase (AlbumRepositoryPort albumRepositoryPort) {
         return new GetAlbumByIdImpl(albumRepositoryPort);
     }
 
     @Bean
-    GetAllAlbumsUseCase getAllAlbumsUseCase (AlbumRepositoryPort albumRepositoryPort) {
+    public GetAllAlbumsUseCase getAllAlbumsUseCase (AlbumRepositoryPort albumRepositoryPort) {
         return new GetAllAlbumsImpl(albumRepositoryPort);
     }
 
     @Bean
-    DeleteAlbumUseCase deleteAlbumUseCase (AlbumRepositoryPort albumRepositoryPort, FileStoragePort fileStoragePort, FileStorageUtil fileStorageUtil) {
+    public DeleteAlbumUseCase deleteAlbumUseCase (AlbumRepositoryPort albumRepositoryPort, FileStoragePort fileStoragePort, FileStorageUtil fileStorageUtil) {
         return new DeleteAlbumImpl(
                 albumRepositoryPort,
                 fileStoragePort,
@@ -43,7 +43,7 @@ public class AlbumBeanConfig {
     }
 
     @Bean
-    UpdateAlbumUseCase updateAlbumUseCase (AlbumRepositoryPort albumRepositoryPort, FileStoragePort fileStoragePort, FileStorageUtil fileStorageUtil) {
+    public UpdateAlbumUseCase updateAlbumUseCase (AlbumRepositoryPort albumRepositoryPort, FileStoragePort fileStoragePort, FileStorageUtil fileStorageUtil) {
         return new UpdateAlbumImpl(
                 albumRepositoryPort,
                 fileStoragePort,

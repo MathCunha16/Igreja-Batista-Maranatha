@@ -10,19 +10,17 @@ public class Photo {
     private UUID albumId;
     private String url;
     private String caption;
-    private int position;
     private LocalDateTime createdAt;
 
     public Photo() {
         // Empty constructor
     }
 
-    public Photo(UUID id, UUID albumId, String url, String caption, int position, LocalDateTime createdAt) {
+    public Photo(UUID id, UUID albumId, String url, String caption, LocalDateTime createdAt) {
         this.id = id;
         this.albumId = albumId;
         this.url = url;
         this.caption = caption;
-        this.position = position;
         this.createdAt = createdAt;
     }
 
@@ -56,14 +54,6 @@ public class Photo {
 
     public void setCaption(String caption) {
         this.caption = caption;
-    }
-
-    public int getPosition() {
-        return position;
-    }
-
-    public void setPosition(int position) {
-        this.position = position;
     }
 
     public LocalDateTime getCreatedAt() {
