@@ -3,9 +3,11 @@ package br.com.maranatha.application.impl.culto;
 import br.com.maranatha.application.exception.BusinessRuleException;
 import br.com.maranatha.application.exception.InvalidImageException;
 import br.com.maranatha.application.exception.InvalidYouTubeUrlException;
+import br.com.maranatha.application.exception.ResourceNotFoundException;
 import br.com.maranatha.application.port.in.culto.CreateCultoCommand;
 import br.com.maranatha.application.port.in.culto.CreateCultoUseCase;
 import br.com.maranatha.application.port.out.persistence.CultoRepositoryPort;
+import br.com.maranatha.application.port.out.persistence.SongRepositoryPort;
 import br.com.maranatha.application.port.out.storage.FileStoragePort;
 import br.com.maranatha.application.utils.FileStorageUtil;
 import br.com.maranatha.application.utils.YouTubeIdExtractorUtil;
@@ -20,13 +22,15 @@ import java.util.UUID;
 public class CreateCultoImpl implements CreateCultoUseCase {
 
     private final CultoRepositoryPort cultoRepositoryPort;
+    private final SongRepositoryPort songRepositoryPort;
     private final FileStoragePort fileStoragePort;
     private final FileStorageUtil fileStorageUtil;
 
     private static final Logger logger = LoggerFactory.getLogger(CreateCultoImpl.class);
 
-    public CreateCultoImpl(CultoRepositoryPort cultoRepositoryPort, FileStoragePort fileStoragePort, FileStorageUtil fileStorageUtil) {
+    public CreateCultoImpl(CultoRepositoryPort cultoRepositoryPort, SongRepositoryPort songRepositoryPort, FileStoragePort fileStoragePort, FileStorageUtil fileStorageUtil) {
         this.cultoRepositoryPort = cultoRepositoryPort;
+        this.songRepositoryPort = songRepositoryPort;
         this.fileStoragePort = fileStoragePort;
         this.fileStorageUtil = fileStorageUtil;
     }
@@ -80,7 +84,12 @@ public class CreateCultoImpl implements CreateCultoUseCase {
         culto.setCreatedAt(LocalDateTime.now());
 
         if (command.setList() != null) {
-            command.setList().forEach(item -> culto.addSong(item.songId(), item.position()));
+            command.setList().forEach(item -> {
+                if (!songRepositoryPort.existsById(item.songId())) {
+                    throw new ResourceNotFoundException("Song", item.songId());
+                }
+                culto.addSong(item.songId(), item.position());
+            });
         }
 
         try {

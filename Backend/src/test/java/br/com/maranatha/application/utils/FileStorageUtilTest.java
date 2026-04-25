@@ -264,4 +264,64 @@ class FileStorageUtilTest {
 
         verifyNoInteractions(fileStoragePort);
     }
+
+    // -----------------------
+    // extractFileKeyFromUrl TESTS
+    // -----------------------
+
+    @Test
+    @DisplayName("extractFileKeyFromUrl should return null when url is null/blank")
+    void extractFileKeyFromUrlShouldReturnNullForInvalidUrl() {
+        assertNull(fileStorageUtil.extractFileKeyFromUrl(null));
+        assertNull(fileStorageUtil.extractFileKeyFromUrl(""));
+        assertNull(fileStorageUtil.extractFileKeyFromUrl("   "));
+
+        verifyNoInteractions(storageProperties);
+    }
+
+    @Test
+    @DisplayName("extractFileKeyFromUrl should strip endpoint and bucket prefix from url")
+    void extractFileKeyFromUrlShouldStripEndpointAndBucket() {
+        when(storageProperties.getPublicUrl()).thenReturn("http://localhost:9000");
+        when(storageProperties.getBucketName()).thenReturn("maranatha-storage");
+
+        String result = fileStorageUtil.extractFileKeyFromUrl(
+                "http://localhost:9000/maranatha-storage/cultos/abc123.jpg");
+
+        assertEquals("cultos/abc123.jpg", result);
+    }
+
+    @Test
+    @DisplayName("extractFileKeyFromUrl should handle endpoint with trailing slash")
+    void extractFileKeyFromUrlShouldHandleEndpointWithTrailingSlash() {
+        when(storageProperties.getPublicUrl()).thenReturn("http://localhost:9000/");
+        when(storageProperties.getBucketName()).thenReturn("my-bucket");
+
+        String result = fileStorageUtil.extractFileKeyFromUrl(
+                "http://localhost:9000/my-bucket/notices/banner.png");
+
+        assertEquals("notices/banner.png", result);
+    }
+
+    @Test
+    @DisplayName("extractFileKeyFromUrl should handle endpoint without bucket prefix")
+    void extractFileKeyFromUrlShouldHandleUrlWithoutBucketPrefix() {
+        when(storageProperties.getPublicUrl()).thenReturn("http://localhost:9000");
+        when(storageProperties.getBucketName()).thenReturn("bucket");
+
+        String result = fileStorageUtil.extractFileKeyFromUrl(
+                "http://localhost:9000/bucket/folder/file.png");
+
+        assertEquals("folder/file.png", result);
+    }
+
+    @Test
+    @DisplayName("extractFileKeyFromUrl should return url as-is when endpoint is null")
+    void extractFileKeyFromUrlShouldReturnUrlAsIsWhenEndpointNull() {
+        when(storageProperties.getPublicUrl()).thenReturn(null);
+
+        String result = fileStorageUtil.extractFileKeyFromUrl("cultos/orphan.jpg");
+
+        assertEquals("cultos/orphan.jpg", result);
+    }
 }

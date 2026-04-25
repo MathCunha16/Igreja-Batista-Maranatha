@@ -17,3 +17,7 @@ CREATE TABLE IF NOT EXISTS "event_tickets" (
 ALTER TABLE "event_tickets"
     ADD CONSTRAINT "fk_tickets_event" FOREIGN KEY("event_id") REFERENCES "events"("id")
         ON UPDATE NO ACTION ON DELETE NO ACTION;
+
+ALTER TABLE "event_tickets"
+    ADD CONSTRAINT "ck_event_tickets_quantity_sold_range"
+        CHECK ("quantity_sold" >= 0 AND "quantity_sold" <= "quantity_total");

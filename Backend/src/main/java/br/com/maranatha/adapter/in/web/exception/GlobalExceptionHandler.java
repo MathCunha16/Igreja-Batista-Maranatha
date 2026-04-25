@@ -96,6 +96,18 @@ public class GlobalExceptionHandler {
         return buildResponse(HttpStatus.BAD_GATEWAY, ErrorCode.FILE_UPLOAD_ERROR, ex.getMessage());
     }
 
+    @ExceptionHandler(ExternalServiceException.class) // --> 502 Bad Gateway
+    public ResponseEntity<ApiErrorResponse> handleExternalService(ExternalServiceException ex) {
+        logger.error("External service error: {}", ex.getMessage());
+        return buildResponse(HttpStatus.BAD_GATEWAY, ErrorCode.EXTERNAL_SERVICE_ERROR, ex.getMessage());
+    }
+
+    @ExceptionHandler(QRCodeGenerationException.class)
+    public ResponseEntity<ApiErrorResponse> handleQRCodeError(QRCodeGenerationException ex) {
+        logger.error("Failed to generate QR Code", ex);
+        return buildResponse(HttpStatus.INTERNAL_SERVER_ERROR, ErrorCode.QR_CODE_GENERATION_ERROR, ex.getMessage());
+    }
+
     @ExceptionHandler(InvalidImageException.class)
     public ResponseEntity<ApiErrorResponse> handleImageError(InvalidImageException ex) {
         return buildResponse(HttpStatus.BAD_REQUEST, ErrorCode.VALIDATION_ERROR, ex.getMessage());

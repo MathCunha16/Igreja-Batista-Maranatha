@@ -3,15 +3,17 @@ CREATE TYPE "user_role" AS ENUM (
     'MEMBER'
 );
 
-CREATE TYPE "payment_status" AS ENUM (
+CREATE TYPE "billing_status" AS ENUM (
     'PENDING',
     'PAID',
     'FAILED',
+    'REFUND_REQUESTED',
+    'PROCESSING_REFUND',
     'REFUNDED',
     'CANCELED'
 );
 
-CREATE TYPE "payment_method" AS ENUM (
+CREATE TYPE "billing_method" AS ENUM (
     'PIX',
     'CREDIT_CARD',
     'BOLT',

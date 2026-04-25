@@ -1,6 +1,7 @@
 package br.com.maranatha.adapter.in.web.culto.dto;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.UUID;
 
 public record CultoViewResponse(
@@ -12,6 +13,7 @@ public record CultoViewResponse(
         String documentUrl,
         String youtubeVideoId,
         String thumbnailUrl,
+        List<SetListItemResponse> setList,
         LocalDateTime createdAt
 ) {
 }

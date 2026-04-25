@@ -130,15 +130,64 @@ public class Culto extends BaseEntity {
             throw new ResourceAlreadyExistsException("Song", "songId", songId);
         }
 
+        // Shift positions if the new position is already occupied
+        this.setList.stream()
+                .filter(item -> item.getPosition() >= position)
+                .forEach(item -> item.setPosition(item.getPosition() + 1));
+
         CultoSetlistItem item = new CultoSetlistItem(this.id, songId, position);
         this.setList.add(item);
+    }
+
+    public void updateSetlist(List<CultoSetlistItem> newItems) {
+        if (this.setList == null) {
+            this.setList = new ArrayList<>();
+        }
+
+        if (newItems == null || newItems.isEmpty()) {
+            this.setList.clear();
+            return;
+        }
+
+        // Remove items not present in the new list
+        Set<UUID> newSongIds = new java.util.HashSet<>(newItems.stream()
+                .map(CultoSetlistItem::getSongId)
+                .toList());
+        
+        this.setList.removeIf(item -> !newSongIds.contains(item.getSongId()));
+
+        // Update existing items or add new ones
+        for (CultoSetlistItem newItem : newItems) {
+            Optional<CultoSetlistItem> existingItem = this.setList.stream()
+                    .filter(item -> item.getSongId().equals(newItem.getSongId()))
+                    .findFirst();
+
+            if (existingItem.isPresent()) {
+                existingItem.get().setPosition(newItem.getPosition());
+            } else {
+                this.setList.add(new CultoSetlistItem(this.id, newItem.getSongId(), newItem.getPosition()));
+            }
+        }
     }
 
     public void removeSong(UUID songId) {
         if (this.setList == null || this.setList.isEmpty()) {
             return;
         }
-        this.setList.removeIf(item -> item.getSongId().equals(songId));
+
+        Optional<CultoSetlistItem> itemToRemove = this.setList.stream()
+                .filter(item -> item.getSongId().equals(songId))
+                .findFirst();
+
+        if (itemToRemove.isPresent()) {
+            int removedPosition = itemToRemove.get().getPosition();
+            this.setList.remove(itemToRemove.get());
+
+            // Shift positions down (decrementing positions higher than the removed one)
+            this.setList.stream()
+                    .filter(item -> item.getPosition() > removedPosition)
+                    .forEach(item -> item.setPosition(item.getPosition() - 1));
+        }
     }
 
     public List<CultoSetlistItem> getOrderedSetlist() {

@@ -9,6 +9,8 @@ public enum ErrorCode {
     RESOURCE_ALREADY_EXISTS,
     BUSINESS_RULE_VIOLATION,
     FILE_UPLOAD_ERROR,
+    QR_CODE_GENERATION_ERROR,
+    EXTERNAL_SERVICE_ERROR,
     UNKNOWN_ERROR,
 
     // --- Auth / Security ---
