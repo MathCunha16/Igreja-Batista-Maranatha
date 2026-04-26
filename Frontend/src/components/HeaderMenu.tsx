@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { NavLink as RouterNavLink, useLocation } from "react-router-dom";
+import { Link as RouterNavLink, useLocation } from "@tanstack/react-router";
 import {
   IconLogout,
   IconSettings,
@@ -22,7 +22,7 @@ import { useDisclosure } from "@mantine/hooks";
 import classes from "./HeaderMenu.module.css";
 
 import { useAuthStore } from "../store/useAuthStore";
-import { useUserProfile } from "../api/useUserProfile";
+import { useUserProfile } from "@/features/users/hooks/useUserProfile";
 
 const links = [
   { link: "/", label: "Início" },
@@ -43,10 +43,10 @@ export function HeaderMenu() {
   
   const authStore = useAuthStore();
   
-  const { data: userProfile, isLoading } = useUserProfile();
+  const { data: userProfile } = useUserProfile();
   
   const isAuthenticated = !!authStore.accessToken;
-  const userName = isLoading ? "Carregando..." : (userProfile?.fullName || "Visitante");
+  const userName = userProfile?.fullName || "Visitante";
   const userRoleText = userProfile?.role === 'ADMIN' ? 'Administrador' : 'Membro da Igreja';
 
   useEffect(() => {
@@ -65,10 +65,9 @@ export function HeaderMenu() {
   const items = links.map((link) => (
     <RouterNavLink
       key={link.label}
-      to={link.link}
-      className={({ isActive }) =>
-        cx(classes.link, { [classes.linkActive]: isActive })
-      }
+      to={link.link as any}
+      className={classes.link}
+      activeProps={{ className: classes.linkActive }}
     >
       {link.label}
     </RouterNavLink>
@@ -77,10 +76,9 @@ export function HeaderMenu() {
   const mobileItems = links.map((link) => (
     <RouterNavLink
       key={link.label}
-      to={link.link}
-      className={({ isActive }) =>
-        cx(classes.mobileLink, { [classes.mobileLinkActive]: isActive })
-      }
+      to={link.link as any}
+      className={classes.mobileLink}
+      activeProps={{ className: classes.mobileLinkActive }}
     >
       {link.label}
     </RouterNavLink>
@@ -99,7 +97,7 @@ export function HeaderMenu() {
             className={classes.burger}
             size="sm"
           />
-          <RouterNavLink to="/" className={classes.logoWrapper} aria-label="Home">
+          <RouterNavLink to={"/" as any} className={classes.logoWrapper} aria-label="Home">
             <div className={classes.logo} />
           </RouterNavLink>
         </div>
@@ -169,14 +167,14 @@ export function HeaderMenu() {
                 <>
                   <Menu.Label>Acesso</Menu.Label>
                   <Menu.Item
-                    component={RouterNavLink}
+                    component={RouterNavLink as any}
                     to="/login"
                     leftSection={<IconUser size={16} stroke={1.5} />}
                   >
                     Fazer Login
                   </Menu.Item>
                   <Menu.Item
-                    component={RouterNavLink}
+                    component={RouterNavLink as any}
                     to="/register"
                     leftSection={<IconUserPlus size={16} stroke={1.5} />}
                   >

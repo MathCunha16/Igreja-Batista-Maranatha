@@ -1,6 +1,6 @@
 import { Container, Text, Title, Button } from '@mantine/core';
 import { IconCalendarEvent, IconArrowRight } from '@tabler/icons-react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@tanstack/react-router';
 import classes from './NextEvent.module.css';
 import jovens_background from '../assets/mock_encontro_resgate_background.jpg';
 
@@ -42,7 +42,7 @@ export function NextEvent() {
               size="lg"
               radius="md"
               rightSection={<IconArrowRight size={20} />}
-              onClick={() => navigate('/eventos')}
+              onClick={() => navigate({ to: '/eventos' as any })}
               style={{ color: 'var(--mantine-color-vibe-purple-9)', fontWeight: 700 }}
             >
               Ver todos os eventos

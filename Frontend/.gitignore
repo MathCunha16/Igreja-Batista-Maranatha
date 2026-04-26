@@ -22,3 +22,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+.skills
+
+# Api Documentation
+api-docs.json
