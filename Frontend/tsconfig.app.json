@@ -22,7 +22,14 @@
     "noUnusedParameters": true,
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true,
-    "noUncheckedSideEffectImports": true
+    "noUncheckedSideEffectImports": true,
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["src/*"],
+      "~types/*": ["src/types/*"],
+      "~components/*": ["src/components/*"],
+      "~features/*": ["src/features/*"]
+    }
   },
   "include": ["src"]
 }

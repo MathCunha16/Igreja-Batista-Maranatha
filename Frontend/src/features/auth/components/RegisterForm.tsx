@@ -9,11 +9,11 @@ import {
 } from "@mantine/core";
 import { useForm } from "@mantine/form";
 import { useMutation } from "@tanstack/react-query";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@tanstack/react-router";
 import { z } from "zod";
-import { api } from "../api/client";
+import { authApi } from "../api/authApi";
+import { ApiError } from "@/api/client";
 import classes from "./Register.module.css";
-import axios from "axios";
 
 const registerSchema = z.object({
   fullName: z.string().min(3, { message: "O nome completo deve ter pelo menos 3 caracteres" }),
@@ -23,7 +23,7 @@ const registerSchema = z.object({
     .min(6, { message: "A senha deve ter pelo menos 6 caracteres" }),
 });
 
-export function Register() {
+export function RegisterForm() {
   const navigate = useNavigate();
 
   const form = useForm({
@@ -51,43 +51,24 @@ export function Register() {
 
   const registerMutation = useMutation({
     mutationFn: async (valores: typeof form.values) => {
-      const resposta = await api.post("/users", {
-        fullName: valores.fullName,
-        email: valores.email,
-        password: valores.senha,
-      });
-      return resposta.data;
+      return await authApi.register(valores);
     },
     onSuccess: () => {
-      navigate("/login");
+      navigate({ to: "/login" });
     },
     onError: (erro) => {
       console.error("Falha no registro:", erro);
-
-      if (axios.isAxiosError(erro) && erro.response?.data) {
-        const mensagemErro = erro.response.data.message;
-        const statusCode = erro.response.status;
-
-        if (Array.isArray(mensagemErro)) {
-          // Erros de validação do class-validator
-          mensagemErro.forEach((msg: string) => {
-            if (msg.toLowerCase().includes("email")) {
-              form.setFieldError("email", msg);
-            } else if (msg.toLowerCase().includes("password") || msg.toLowerCase().includes("senha")) {
-              form.setFieldError("senha", msg);
-            }
-          });
-        } else if (typeof mensagemErro === "string") {
-          if (mensagemErro.toLowerCase().includes("email") || statusCode === 409) {
-            form.setFieldError("email", "Email já está em uso ou é inválido");
-          } else if (mensagemErro.toLowerCase().includes("password") || mensagemErro.toLowerCase().includes("senha")) {
-            form.setFieldError("senha", "Senha inválida");
-          } else {
-            form.setFieldError("email", "Ocorreu um erro ao registrar.");
-          }
+      if (erro instanceof ApiError) {
+        const mensagemErro = erro.message.toLowerCase();
+        if (mensagemErro.includes("email") || erro.status === 409) {
+          form.setFieldError("email", "Email já está em uso ou é inválido");
+        } else if (mensagemErro.includes("password") || mensagemErro.includes("senha")) {
+          form.setFieldError("senha", erro.message);
+        } else {
+          form.setFieldError("email", erro.message);
         }
       } else {
-        form.setFieldError("email", "Erro de conexão ao servidor");
+         form.setFieldError("email", "Erro de conexão ao servidor");
       }
     },
   });
@@ -142,7 +123,7 @@ export function Register() {
 
         <Text ta="center" mt="md">
           Já tem uma conta?{" "}
-          <Anchor onClick={() => navigate("/login")} fw={500} style={{ cursor: "pointer" }}>
+          <Anchor onClick={() => navigate({ to: "/login" })} fw={500} style={{ cursor: "pointer" }}>
             Faça login
           </Anchor>
         </Text>

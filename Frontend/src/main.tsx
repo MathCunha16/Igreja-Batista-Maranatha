@@ -14,7 +14,24 @@ import "@fontsource/plus-jakarta-sans/800.css";
 import "@mantine/core/styles.css";
 import "./global.css";
 
-import { AppRoutes } from "./routes/AppRoutes";
+import { RouterProvider, createRouter } from '@tanstack/react-router'
+
+// Import the generated route tree
+import { routeTree } from './routeTree.gen'
+import { NotFoundPage } from './components/NotFoundPage'
+
+// Create a new router instance
+const router = createRouter({ 
+  routeTree,
+  defaultNotFoundComponent: NotFoundPage,
+})
+
+// Register the router instance for type safety
+declare module '@tanstack/react-router' {
+  interface Register {
+    router: typeof router
+  }
+}
 
 const queryClient = new QueryClient();
 
@@ -71,8 +88,9 @@ createRoot(document.getElementById("root")!).render(
         withGlobalClasses
         withCssVariables
       >
-        <AppRoutes />
+        <RouterProvider router={router} />
       </MantineProvider>
     </QueryClientProvider>
   </StrictMode>,
 );
+

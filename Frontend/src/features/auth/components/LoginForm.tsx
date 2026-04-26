@@ -10,11 +10,12 @@ import {
 } from "@mantine/core";
 import { useForm } from "@mantine/form";
 import { useMutation } from "@tanstack/react-query";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@tanstack/react-router";
 import { z } from "zod";
-import { api } from "../api/client";
-import { useAuthStore } from "../store/useAuthStore";
+import { authApi } from "../api/authApi";
+import { useAuthStore } from "@/store/useAuthStore";
 import classes from "./Login.module.css";
+import { ApiError } from "@/api/client";
 
 const loginSchema = z.object({
   email: z.email({ message: "Digite um email válido" }),
@@ -24,7 +25,7 @@ const loginSchema = z.object({
   lembrarMe: z.boolean().default(false),
 });
 
-export function Login() {
+export function LoginForm() {
   const navigate = useNavigate();
   const setAuthData = useAuthStore((state) => state.setAuthData);
 
@@ -53,20 +54,20 @@ export function Login() {
 
   const loginMutation = useMutation({
     mutationFn: async (valores: typeof form.values) => {
-      const resposta = await api.post("/auth/login", {
-        email: valores.email,
-        password: valores.senha,
-      });
-      return resposta.data;
+      return await authApi.login({ email: valores.email, senha: valores.senha });
     },
     onSuccess: (dados) => {
       setAuthData(dados.accessToken, dados.refreshToken, dados.expiresIn);
-      navigate("/");
+      navigate({ to: "/" });
     },
     onError: (erro) => {
       console.error("Falha no login:", erro);
-      form.setFieldError("email", "E-mail ou senha incorretos");
-      form.setFieldError("senha", "E-mail ou senha incorretos");
+      if (erro instanceof ApiError) {
+         form.setFieldError("email", erro.message);
+      } else {
+         form.setFieldError("email", "E-mail ou senha incorretos");
+         form.setFieldError("senha", "E-mail ou senha incorretos");
+      }
     },
   });
 
@@ -118,7 +119,7 @@ export function Login() {
 
         <Text ta="center" mt="md">
           Não tem uma conta?{" "}
-          <Anchor onClick={() => navigate("/register")} fw={500} style={{ cursor: "pointer" }}>
+          <Anchor onClick={() => navigate({ to: "/register" })} fw={500} style={{ cursor: "pointer" }}>
             Crie uma conta
           </Anchor>
         </Text>

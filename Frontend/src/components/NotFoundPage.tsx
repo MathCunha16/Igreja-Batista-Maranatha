@@ -1,5 +1,5 @@
 import { Button, Container, Text, Title, Overlay } from '@mantine/core';
-import { Link } from 'react-router-dom';
+import { Link } from '@tanstack/react-router';
 import image from '../assets/404_page_background.png';
 import classes from './NotFoundPage.module.css';
 
@@ -12,7 +12,7 @@ export function NotFoundPage() {
         <Text size="lg" className={classes.description}>
           A página que você está tentando abrir não existe. Você pode ter digitado o endereço incorretamente ou a página foi movida para outro URL. Se você acha que isso é um erro, entre em contato com o suporte.
         </Text>
-        <Button component={Link} to="/" variant="white" size="md" mt="xl" className={classes.control}>
+        <Button component={Link as any} to="/" variant="white" size="md" mt="xl" className={classes.control}>
           Voltar para a página inicial
         </Button>
       </Container>
