@@ -1,10 +1,16 @@
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { cultosApi } from "../api/cultosApi";
 
-export function useCultos(page = 0, size = 10) {
-  return useSuspenseQuery({
-    queryKey: ["cultos", { page, size }],
-    queryFn: () => cultosApi.getAll(page, size),
+export function useCultos(page = 0, size = 10, query = "") {
+  return useQuery({
+    queryKey: ["cultos", { page, size, query }],
+    queryFn: () => {
+      if (query && query.trim().length > 0) {
+        return cultosApi.search(query, page, size);
+      }
+      return cultosApi.getAll(page, size);
+    },
+    placeholderData: keepPreviousData,
   });
 }
 

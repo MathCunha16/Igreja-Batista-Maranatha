@@ -55,8 +55,8 @@ export const cultosApi = {
     return response.data;
   },
 
-  delete: async (id: string): Promise<void> => {
-    await api.delete(`/cultos/${id}`);
+  delete: async (id: string, deleteAlbum: boolean = false): Promise<void> => {
+    await api.delete(`/cultos/${id}`, { data: deleteAlbum });
   },
 
   addSong: async (id: string, request: AddSongRequest): Promise<void> => {

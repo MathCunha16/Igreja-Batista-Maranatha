@@ -19,6 +19,8 @@ function AdminMusicasPage() {
   const [editingSong, setEditingSong] = useState<SongResponse | null>(null);
   
   const [opened, { open, close }] = useDisclosure(false);
+  const [deleteModalOpened, { open: openDeleteModal, close: closeDeleteModal }] = useDisclosure(false);
+  const [songToDelete, setSongToDelete] = useState<SongResponse | null>(null);
 
   const { data: pagedSongs, isLoading } = useQuery({
     queryKey: ['songs', activePage],
@@ -85,6 +87,7 @@ function AdminMusicasPage() {
         color: 'green',
       });
       queryClient.invalidateQueries({ queryKey: ['songs'] });
+      closeDeleteModal();
     },
     onError: () => {
       notifications.show({
@@ -95,10 +98,9 @@ function AdminMusicasPage() {
     },
   });
 
-  const handleDelete = (song: SongResponse) => {
-    if (window.confirm(`Tem certeza que deseja remover a música "${song.title}"?`)) {
-      deleteMutation.mutate(song.id);
-    }
+  const handleDeleteClick = (song: SongResponse) => {
+    setSongToDelete(song);
+    openDeleteModal();
   };
 
   return (
@@ -143,8 +145,8 @@ function AdminMusicasPage() {
                           <ActionIcon
                             variant="subtle"
                             color="red"
-                            onClick={() => handleDelete(song)}
-                            loading={deleteMutation.isPending && deleteMutation.variables === song.id}
+                            onClick={() => handleDeleteClick(song)}
+                            loading={deleteMutation.isPending && songToDelete?.id === song.id}
                           >
                             <IconTrash size={16} />
                           </ActionIcon>
@@ -199,6 +201,29 @@ function AdminMusicasPage() {
             </Group>
           </Stack>
         </form>
+      </Modal>
+
+      <Modal 
+        opened={deleteModalOpened} 
+        onClose={closeDeleteModal} 
+        title={<Text fw={600} size="lg" c="red">Confirmar Exclusão</Text>}
+        centered
+      >
+        <Text>
+          Tem certeza que deseja remover a música <b>"{songToDelete?.title}"</b>? Essa ação não pode ser desfeita.
+        </Text>
+        <Group justify="flex-end" mt="xl">
+          <Button variant="subtle" color="gray" onClick={closeDeleteModal} disabled={deleteMutation.isPending}>
+            Cancelar
+          </Button>
+          <Button 
+            color="red" 
+            onClick={() => songToDelete && deleteMutation.mutate(songToDelete.id)} 
+            loading={deleteMutation.isPending}
+          >
+            Remover
+          </Button>
+        </Group>
       </Modal>
     </>
   );

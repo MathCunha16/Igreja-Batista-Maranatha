@@ -82,7 +82,7 @@ api.interceptors.response.use(
 
       try {
         // Try to refresh token
-        const { data } = await axios.post("http://localhost:8080/api/v1/auth/refresh", { refreshToken });
+        const { data } = await axios.post("http://localhost:8080/api/v1/auth/refresh-token", { refreshToken });
         
         const newAccessToken = data.accessToken;
         const newRefreshToken = data.refreshToken;

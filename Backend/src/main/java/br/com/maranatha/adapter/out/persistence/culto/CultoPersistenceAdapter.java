@@ -36,7 +36,7 @@ public class CultoPersistenceAdapter implements CultoRepositoryPort {
 
     @Override
     public Page<Culto> findAll(int page, int size) {
-        Pageable pageable = PageRequest.of(page, size).withSort(Sort.by("createdAt").descending());
+        Pageable pageable = PageRequest.of(page, size).withSort(Sort.by("date").descending());
         Page<CultoEntity> pageResult = springDataCultoRepository.findAll(pageable);
         return pageResult.map(mapper::toDomain);
     }

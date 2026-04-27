@@ -1,4 +1,5 @@
 import { createLazyFileRoute, Link, useNavigate } from '@tanstack/react-router';
+import { useState } from 'react';
 import { Title, Group, Button, Paper, TextInput, Textarea, FileInput, Stack } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { IconArrowLeft, IconUpload } from '@tabler/icons-react';
@@ -7,6 +8,7 @@ import { cultosApi } from '@/features/cultos/api/cultosApi';
 import { notifications } from '@mantine/notifications';
 import type { CreateCultoRequest } from '@/features/cultos/types';
 import { SetListInput, type SetListItemLocal } from '@/features/cultos/components/SetListInput';
+import { ImageCropperModal } from '@/components/ImageCropperModal';
 
 export const Route = createLazyFileRoute('/admin/cultos/novo')({
   component: AdminCultosNovoPage,
@@ -15,6 +17,10 @@ export const Route = createLazyFileRoute('/admin/cultos/novo')({
 function AdminCultosNovoPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+
+  const [cropperOpened, setCropperOpened] = useState(false);
+  const [imageToCrop, setImageToCrop] = useState<string | null>(null);
+  const [originalFileName, setOriginalFileName] = useState('');
 
   const form = useForm({
     initialValues: {
@@ -75,6 +81,24 @@ function AdminCultosNovoPage() {
       });
     }
   });
+
+  const handleFileChange = (file: File | null) => {
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        setImageToCrop(e.target?.result as string);
+        setOriginalFileName(file.name);
+        setCropperOpened(true);
+      };
+      reader.readAsDataURL(file);
+    } else {
+      form.setFieldValue('file', null);
+    }
+  };
+
+  const handleCropComplete = (croppedFile: File) => {
+    form.setFieldValue('file', croppedFile);
+  };
 
   return (
     <div style={{ maxWidth: 800 }}>
@@ -148,7 +172,9 @@ function AdminCultosNovoPage() {
               leftSection={<IconUpload size={16} />}
               accept="image/png,image/jpeg"
               clearable
-              {...form.getInputProps('file')}
+              value={form.values.file}
+              onChange={handleFileChange}
+              error={form.errors.file}
             />
 
             <Group justify="flex-end" mt="xl">
@@ -163,6 +189,16 @@ function AdminCultosNovoPage() {
           </Stack>
         </form>
       </Paper>
+
+      {imageToCrop && (
+        <ImageCropperModal
+          opened={cropperOpened}
+          onClose={() => setCropperOpened(false)}
+          imageSrc={imageToCrop}
+          fileName={originalFileName}
+          onCropComplete={handleCropComplete}
+        />
+      )}
     </div>
   );
 }

@@ -1,11 +1,11 @@
 import { Card, Image, Text, Group, Badge, Button, ActionIcon } from "@mantine/core";
 import { IconCalendar, IconUser, IconPlayerPlayFilled } from "@tabler/icons-react";
 import { Link } from "@tanstack/react-router";
-import type { CultoViewResponse } from "../types";
+import type { CultoSummaryResponse } from "../types";
 import classes from "./CultoCard.module.css";
 
 interface CultoCardProps {
-  culto: CultoViewResponse;
+  culto: CultoSummaryResponse;
 }
 
 export function CultoCard({ culto }: CultoCardProps) {
@@ -16,27 +16,25 @@ export function CultoCard({ culto }: CultoCardProps) {
   });
 
   // Use a placeholder if there is no thumbnail
-  const imageSrc = culto.thumbnailUrl || (culto.youtubeVideoId ? `https://img.youtube.com/vi/${culto.youtubeVideoId}/maxresdefault.jpg` : 'https://placehold.co/600x400/1A1A1A/E3BFF7?text=Culto');
+  const imageSrc = culto.thumbnailUrl || 'https://placehold.co/600x400/1A1A1A/E3BFF7?text=Culto';
 
   return (
     <Card withBorder radius="md" p="md" className={classes.card}>
       <Card.Section className={classes.imageSection}>
         <Image src={imageSrc} alt={culto.title} height={180} />
-        {culto.youtubeVideoId && (
-          <div className={classes.playOverlay}>
-            <ActionIcon 
-              component={Link as any} 
-              to={`/cultos/${culto.id}`} 
-              variant="filled" 
-              color="vibe-purple" 
-              size="xl" 
-              radius="xl" 
-              className={classes.playButton}
-            >
-              <IconPlayerPlayFilled size={20} />
-            </ActionIcon>
-          </div>
-        )}
+        <div className={classes.playOverlay}>
+          <ActionIcon 
+            component={Link as any} 
+            to={`/cultos/${culto.id}`} 
+            variant="filled" 
+            color="vibe-purple" 
+            size="xl" 
+            radius="xl" 
+            className={classes.playButton}
+          >
+            <IconPlayerPlayFilled size={20} />
+          </ActionIcon>
+        </div>
       </Card.Section>
 
       <Card.Section className={classes.section} mt="md">

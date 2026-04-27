@@ -1,4 +1,5 @@
 import { createLazyFileRoute, Link, useNavigate, useParams } from '@tanstack/react-router';
+import { useState } from 'react';
 import { Title, Group, Button, Paper, TextInput, Textarea, FileInput, Stack, Center, Loader, Text } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { IconArrowLeft, IconUpload } from '@tabler/icons-react';
@@ -7,6 +8,7 @@ import { cultosApi } from '@/features/cultos/api/cultosApi';
 import { notifications } from '@mantine/notifications';
 import type { UpdateCultoRequest } from '@/features/cultos/types';
 import { SetListInput, type SetListItemLocal } from '@/features/cultos/components/SetListInput';
+import { ImageCropperModal } from '@/components/ImageCropperModal';
 import { useEffect } from 'react';
 
 export const Route = createLazyFileRoute('/admin/cultos/$cultoId/editar')({
@@ -17,6 +19,10 @@ function AdminCultosEditarPage() {
   const { cultoId } = Route.useParams();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+
+  const [cropperOpened, setCropperOpened] = useState(false);
+  const [imageToCrop, setImageToCrop] = useState<string | null>(null);
+  const [originalFileName, setOriginalFileName] = useState('');
 
   const { data: culto, isLoading, isError } = useQuery({
     queryKey: ['culto', cultoId],
@@ -102,6 +108,24 @@ function AdminCultosEditarPage() {
     }
   });
 
+  const handleFileChange = (file: File | null) => {
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        setImageToCrop(e.target?.result as string);
+        setOriginalFileName(file.name);
+        setCropperOpened(true);
+      };
+      reader.readAsDataURL(file);
+    } else {
+      form.setFieldValue('file', null);
+    }
+  };
+
+  const handleCropComplete = (croppedFile: File) => {
+    form.setFieldValue('file', croppedFile);
+  };
+
   if (isLoading) {
     return <Center py="xl"><Loader color="vibe-purple" /></Center>;
   }
@@ -183,7 +207,9 @@ function AdminCultosEditarPage() {
               leftSection={<IconUpload size={16} />}
               accept="image/png,image/jpeg"
               clearable
-              {...form.getInputProps('file')}
+              value={form.values.file}
+              onChange={handleFileChange}
+              error={form.errors.file}
             />
 
             <Group justify="flex-end" mt="xl">
@@ -198,6 +224,16 @@ function AdminCultosEditarPage() {
           </Stack>
         </form>
       </Paper>
+
+      {imageToCrop && (
+        <ImageCropperModal
+          opened={cropperOpened}
+          onClose={() => setCropperOpened(false)}
+          imageSrc={imageToCrop}
+          fileName={originalFileName}
+          onCropComplete={handleCropComplete}
+        />
+      )}
     </div>
   );
 }

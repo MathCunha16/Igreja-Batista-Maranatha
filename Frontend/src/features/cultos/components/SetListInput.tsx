@@ -205,7 +205,7 @@ export function SetListInput({ value, onChange }: SetListInputProps) {
 
       {/* Modal to Create Song */}
       <Modal opened={createModalOpened} onClose={closeCreate} title="Cadastrar Nova Música">
-        <form onSubmit={createForm.onSubmit((vals) => createSongMutation.mutate(vals))}>
+        <form onSubmit={(e) => { e.stopPropagation(); createForm.onSubmit((vals) => createSongMutation.mutate(vals))(e); }}>
           <Stack gap="md">
             <TextInput required label="Título" placeholder="Ex: Raridade" {...createForm.getInputProps("title")} data-autofocus />
             <TextInput required label="Artista / Banda" placeholder="Ex: Anderson Freire" {...createForm.getInputProps("artist")} />

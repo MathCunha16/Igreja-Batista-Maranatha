@@ -16,6 +16,16 @@ export interface CultoViewResponse {
   thumbnailUrl?: string;
   setList: SetListItem[];
   createdAt: string;
+  hasLinkedAlbum?: boolean;
+}
+
+export interface CultoSummaryResponse {
+  id: string;
+  title: string;
+  date: string;
+  description: string;
+  preacherName: string;
+  thumbnailUrl?: string;
 }
 
 export interface PageMetadata {
@@ -26,7 +36,7 @@ export interface PageMetadata {
 }
 
 export interface PagedCultoResponse {
-  content: CultoViewResponse[];
+  content: CultoSummaryResponse[];
   page: PageMetadata;
 }
 
