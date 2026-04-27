@@ -64,7 +64,7 @@ public class CultoController implements CultoApi{
 
     @GetMapping("/{id}")
     @Override
-    public ResponseEntity<CultoViewResponse> getById(@PathVariable UUID id){
+    public ResponseEntity<GetCultoByIdResponse> getById(@PathVariable UUID id){
         GetCultoByIdOutput culto = getCultoByIdUseCase.execute(id);
         return ResponseEntity.ok(cultoWebMapper.toResponseById(culto));
     }

@@ -39,7 +39,7 @@ public interface CultoWebMapper {
     @Mapping(target = "setList", expression = "java(toResponseList(output.culto().getOrderedSetlist()))")
     @Mapping(target = "createdAt", source = "culto.createdAt")
     @Mapping(target = "hasLinkedAlbum", source = "hasLinkedAlbum")
-    CultoViewResponse toResponseById(GetCultoByIdOutput output);
+    GetCultoByIdResponse toResponseById(GetCultoByIdOutput output);
 
     CultoListResponse toListResponse(Culto culto);
 

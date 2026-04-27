@@ -27,8 +27,6 @@ public record CultoViewResponse(
         @Schema(description = "Ordered setlist for the culto")
         List<SetListItemResponse> setList,
         @Schema(description = "Creation timestamp", example = "2026-04-20T14:30:00")
-        LocalDateTime createdAt,
-        @Schema(description = "Indicates whether the culto currently has an album linked to it", example = "true")
-        boolean hasLinkedAlbum
+        LocalDateTime createdAt
 ) {
 }

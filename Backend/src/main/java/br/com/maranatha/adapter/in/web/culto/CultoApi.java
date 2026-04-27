@@ -81,10 +81,10 @@ public interface CultoApi {
     );
 
     @Operation(summary = "Get worship service by ID",
-            description = "Retrieves detailed information about a specific worship service, including its setlist and whether there is an album currently linked to it.")
+            description = "Retrieves detailed information about a specific worship service, including its ordered setlist and whether there is currently an album linked to it.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Worship service found",
-                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = CultoViewResponse.class))),
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = GetCultoByIdResponse.class))),
 
             @ApiResponse(responseCode = "404", description = "Worship service not found",
                     content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class))),
@@ -96,7 +96,7 @@ public interface CultoApi {
                     content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class)))
     })
     @GetMapping("/{id}")
-    ResponseEntity<CultoViewResponse> getById(@PathVariable UUID id);
+    ResponseEntity<GetCultoByIdResponse> getById(@PathVariable UUID id);
 
     @Operation(summary = "List all worship services",
             description = "Retrieves a paginated list of worship services.")
