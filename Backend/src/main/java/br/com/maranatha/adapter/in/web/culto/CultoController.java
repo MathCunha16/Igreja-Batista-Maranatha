@@ -65,17 +65,17 @@ public class CultoController implements CultoApi{
     @GetMapping("/{id}")
     @Override
     public ResponseEntity<CultoViewResponse> getById(@PathVariable UUID id){
-        Culto culto = getCultoByIdUseCase.execute(id);
-        return ResponseEntity.ok(cultoWebMapper.toResponse(culto));
+        GetCultoByIdOutput culto = getCultoByIdUseCase.execute(id);
+        return ResponseEntity.ok(cultoWebMapper.toResponseById(culto));
     }
 
     @GetMapping
-    public ResponseEntity<Page<CultoViewResponse>> getAll(
+    public ResponseEntity<Page<CultoListResponse>> getAll(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size)
     {
         Page<Culto> cultos = getAllCultosUseCase.execute(page, size);
-        return ResponseEntity.ok(cultos.map(cultoWebMapper::toResponse));
+        return ResponseEntity.ok(cultos.map(cultoWebMapper::toListResponse));
     }
 
     @PatchMapping("/{id}")
@@ -93,20 +93,21 @@ public class CultoController implements CultoApi{
 
     @GetMapping("/search")
     @Override
-    public ResponseEntity<Page<CultoViewResponse>> search(
+    public ResponseEntity<Page<CultoListResponse>> search(
             @RequestParam(required = false) String query,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
     ){
         Page<Culto> cultos = searchCultosUseCase.execute(new SearchCultosQuery(query, page, size));
-        return ResponseEntity.ok(cultos.map(cultoWebMapper::toResponse));
+        return ResponseEntity.ok(cultos.map(cultoWebMapper::toListResponse));
     }
 
     @DeleteMapping("/{id}")
     @PreAuthorize("hasAuthority('SCOPE_ADMIN')")
-    @Override
-    public ResponseEntity<Void> deleteById(@PathVariable UUID id){
-        deleteCultoByIdUseCase.execute(new DeleteCultoCommand(id));
+    public ResponseEntity<Void> deleteById(@PathVariable UUID id,
+                                           @RequestBody boolean shouldDeleteAlbum
+    ){
+        deleteCultoByIdUseCase.execute(new DeleteCultoCommand(id, shouldDeleteAlbum));
         return ResponseEntity.noContent().build();
     }
 

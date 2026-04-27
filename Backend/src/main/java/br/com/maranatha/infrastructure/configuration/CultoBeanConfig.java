@@ -2,6 +2,7 @@ package br.com.maranatha.infrastructure.configuration;
 
 import br.com.maranatha.application.impl.culto.*;
 import br.com.maranatha.application.port.in.culto.*;
+import br.com.maranatha.application.port.out.persistence.AlbumRepositoryPort;
 import br.com.maranatha.application.port.out.persistence.CultoRepositoryPort;
 import br.com.maranatha.application.port.out.persistence.SongRepositoryPort;
 import br.com.maranatha.application.port.out.storage.FileStoragePort;
@@ -26,8 +27,10 @@ public class CultoBeanConfig {
     }
 
     @Bean
-    public GetCultoByIdUseCase getCultoByIdUseCase(CultoRepositoryPort cultoRepositoryPort) {
-        return new GetCultoByIdImpl(cultoRepositoryPort);
+    public GetCultoByIdUseCase getCultoByIdUseCase(CultoRepositoryPort cultoRepositoryPort, AlbumRepositoryPort albumRepositoryPort) {
+        return new GetCultoByIdImpl(
+                cultoRepositoryPort,
+                albumRepositoryPort);
     }
 
     @Bean
@@ -38,10 +41,12 @@ public class CultoBeanConfig {
     @Bean
     public DeleteCultoByIdUseCase deleteCultoByIdUseCase(
             CultoRepositoryPort cultoRepositoryPort,
+            AlbumRepositoryPort albumRepositoryPort,
             FileStoragePort fileStoragePort,
             FileStorageUtil fileStorageUtil) {
         return new DeleteCultoByIdImpl(
                 cultoRepositoryPort,
+                albumRepositoryPort,
                 fileStoragePort,
                 fileStorageUtil);
     }

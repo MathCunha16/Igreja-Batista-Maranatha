@@ -19,8 +19,12 @@ const IndexLazyRouteImport = createFileRoute('/')()
 const CultosIndexLazyRouteImport = createFileRoute('/cultos/')()
 const AdminIndexLazyRouteImport = createFileRoute('/admin/')()
 const CultosCultoIdLazyRouteImport = createFileRoute('/cultos/$cultoId')()
+const AdminMusicasIndexLazyRouteImport = createFileRoute('/admin/musicas/')()
 const AdminCultosIndexLazyRouteImport = createFileRoute('/admin/cultos/')()
 const AdminCultosNovoLazyRouteImport = createFileRoute('/admin/cultos/novo')()
+const AdminCultosCultoIdEditarLazyRouteImport = createFileRoute(
+  '/admin/cultos/$cultoId/editar',
+)()
 
 const RegisterLazyRoute = RegisterLazyRouteImport.update({
   id: '/register',
@@ -59,6 +63,13 @@ const CultosCultoIdLazyRoute = CultosCultoIdLazyRouteImport.update({
 } as any).lazy(() =>
   import('./routes/cultos/$cultoId.lazy').then((d) => d.Route),
 )
+const AdminMusicasIndexLazyRoute = AdminMusicasIndexLazyRouteImport.update({
+  id: '/musicas/',
+  path: '/musicas/',
+  getParentRoute: () => AdminRouteLazyRoute,
+} as any).lazy(() =>
+  import('./routes/admin/musicas/index.lazy').then((d) => d.Route),
+)
 const AdminCultosIndexLazyRoute = AdminCultosIndexLazyRouteImport.update({
   id: '/cultos/',
   path: '/cultos/',
@@ -73,6 +84,14 @@ const AdminCultosNovoLazyRoute = AdminCultosNovoLazyRouteImport.update({
 } as any).lazy(() =>
   import('./routes/admin/cultos/novo.lazy').then((d) => d.Route),
 )
+const AdminCultosCultoIdEditarLazyRoute =
+  AdminCultosCultoIdEditarLazyRouteImport.update({
+    id: '/cultos/$cultoId/editar',
+    path: '/cultos/$cultoId/editar',
+    getParentRoute: () => AdminRouteLazyRoute,
+  } as any).lazy(() =>
+    import('./routes/admin/cultos/$cultoId.editar.lazy').then((d) => d.Route),
+  )
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexLazyRoute
@@ -84,6 +103,8 @@ export interface FileRoutesByFullPath {
   '/cultos/': typeof CultosIndexLazyRoute
   '/admin/cultos/novo': typeof AdminCultosNovoLazyRoute
   '/admin/cultos/': typeof AdminCultosIndexLazyRoute
+  '/admin/musicas/': typeof AdminMusicasIndexLazyRoute
+  '/admin/cultos/$cultoId/editar': typeof AdminCultosCultoIdEditarLazyRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexLazyRoute
@@ -94,6 +115,8 @@ export interface FileRoutesByTo {
   '/cultos': typeof CultosIndexLazyRoute
   '/admin/cultos/novo': typeof AdminCultosNovoLazyRoute
   '/admin/cultos': typeof AdminCultosIndexLazyRoute
+  '/admin/musicas': typeof AdminMusicasIndexLazyRoute
+  '/admin/cultos/$cultoId/editar': typeof AdminCultosCultoIdEditarLazyRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -106,6 +129,8 @@ export interface FileRoutesById {
   '/cultos/': typeof CultosIndexLazyRoute
   '/admin/cultos/novo': typeof AdminCultosNovoLazyRoute
   '/admin/cultos/': typeof AdminCultosIndexLazyRoute
+  '/admin/musicas/': typeof AdminMusicasIndexLazyRoute
+  '/admin/cultos/$cultoId/editar': typeof AdminCultosCultoIdEditarLazyRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -119,6 +144,8 @@ export interface FileRouteTypes {
     | '/cultos/'
     | '/admin/cultos/novo'
     | '/admin/cultos/'
+    | '/admin/musicas/'
+    | '/admin/cultos/$cultoId/editar'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -129,6 +156,8 @@ export interface FileRouteTypes {
     | '/cultos'
     | '/admin/cultos/novo'
     | '/admin/cultos'
+    | '/admin/musicas'
+    | '/admin/cultos/$cultoId/editar'
   id:
     | '__root__'
     | '/'
@@ -140,6 +169,8 @@ export interface FileRouteTypes {
     | '/cultos/'
     | '/admin/cultos/novo'
     | '/admin/cultos/'
+    | '/admin/musicas/'
+    | '/admin/cultos/$cultoId/editar'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -202,6 +233,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CultosCultoIdLazyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/musicas/': {
+      id: '/admin/musicas/'
+      path: '/musicas'
+      fullPath: '/admin/musicas/'
+      preLoaderRoute: typeof AdminMusicasIndexLazyRouteImport
+      parentRoute: typeof AdminRouteLazyRoute
+    }
     '/admin/cultos/': {
       id: '/admin/cultos/'
       path: '/cultos'
@@ -216,6 +254,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminCultosNovoLazyRouteImport
       parentRoute: typeof AdminRouteLazyRoute
     }
+    '/admin/cultos/$cultoId/editar': {
+      id: '/admin/cultos/$cultoId/editar'
+      path: '/cultos/$cultoId/editar'
+      fullPath: '/admin/cultos/$cultoId/editar'
+      preLoaderRoute: typeof AdminCultosCultoIdEditarLazyRouteImport
+      parentRoute: typeof AdminRouteLazyRoute
+    }
   }
 }
 
@@ -223,12 +268,16 @@ interface AdminRouteLazyRouteChildren {
   AdminIndexLazyRoute: typeof AdminIndexLazyRoute
   AdminCultosNovoLazyRoute: typeof AdminCultosNovoLazyRoute
   AdminCultosIndexLazyRoute: typeof AdminCultosIndexLazyRoute
+  AdminMusicasIndexLazyRoute: typeof AdminMusicasIndexLazyRoute
+  AdminCultosCultoIdEditarLazyRoute: typeof AdminCultosCultoIdEditarLazyRoute
 }
 
 const AdminRouteLazyRouteChildren: AdminRouteLazyRouteChildren = {
   AdminIndexLazyRoute: AdminIndexLazyRoute,
   AdminCultosNovoLazyRoute: AdminCultosNovoLazyRoute,
   AdminCultosIndexLazyRoute: AdminCultosIndexLazyRoute,
+  AdminMusicasIndexLazyRoute: AdminMusicasIndexLazyRoute,
+  AdminCultosCultoIdEditarLazyRoute: AdminCultosCultoIdEditarLazyRoute,
 }
 
 const AdminRouteLazyRouteWithChildren = AdminRouteLazyRoute._addFileChildren(

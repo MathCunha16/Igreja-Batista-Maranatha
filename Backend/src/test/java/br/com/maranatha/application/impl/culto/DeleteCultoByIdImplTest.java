@@ -2,9 +2,11 @@ package br.com.maranatha.application.impl.culto;
 
 import br.com.maranatha.application.exception.ResourceNotFoundException;
 import br.com.maranatha.application.port.in.culto.DeleteCultoCommand;
+import br.com.maranatha.application.port.out.persistence.AlbumRepositoryPort;
 import br.com.maranatha.application.port.out.persistence.CultoRepositoryPort;
 import br.com.maranatha.application.port.out.storage.FileStoragePort;
 import br.com.maranatha.application.utils.FileStorageUtil;
+import br.com.maranatha.domain.model.Album;
 import br.com.maranatha.domain.model.Culto;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -16,6 +18,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.Optional;
 import java.util.UUID;
 
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
@@ -25,6 +28,9 @@ class DeleteCultoByIdImplTest {
 
     @Mock
     private CultoRepositoryPort cultoRepositoryPort;
+
+    @Mock
+    private AlbumRepositoryPort albumRepositoryPort;
 
     @Mock
     private FileStoragePort fileStoragePort;
@@ -43,7 +49,7 @@ class DeleteCultoByIdImplTest {
         String thumbnailUrl = "http://localhost:9000/maranatha-storage/cultos/thumb.jpg";
         String expectedFileKey = "cultos/thumb.jpg";
 
-        DeleteCultoCommand command = new DeleteCultoCommand(cultoId);
+        DeleteCultoCommand command = new DeleteCultoCommand(cultoId, false);
         Culto culto = new Culto();
         culto.setId(cultoId);
         culto.setThumbnailUrl(thumbnailUrl);
@@ -67,7 +73,7 @@ class DeleteCultoByIdImplTest {
         UUID cultoId = UUID.randomUUID();
         String youtubeThumbnail = "https://img.youtube.com/vi/abc123xyz/hqdefault.jpg";
 
-        DeleteCultoCommand command = new DeleteCultoCommand(cultoId);
+        DeleteCultoCommand command = new DeleteCultoCommand(cultoId, false);
         Culto culto = new Culto();
         culto.setId(cultoId);
         culto.setThumbnailUrl(youtubeThumbnail);
@@ -88,7 +94,7 @@ class DeleteCultoByIdImplTest {
     void shouldDeleteCultoSuccessfullyWhenThumbnailNull() {
         // ARRANGE
         UUID cultoId = UUID.randomUUID();
-        DeleteCultoCommand command = new DeleteCultoCommand(cultoId);
+        DeleteCultoCommand command = new DeleteCultoCommand(cultoId, false);
 
         Culto culto = new Culto();
         culto.setId(cultoId);
@@ -106,11 +112,62 @@ class DeleteCultoByIdImplTest {
     }
 
     @Test
+    @DisplayName("Should delete linked album when requested")
+    void shouldDeleteLinkedAlbumWhenRequested() {
+        UUID cultoId = UUID.randomUUID();
+        UUID albumId = UUID.randomUUID();
+        DeleteCultoCommand command = new DeleteCultoCommand(cultoId, true);
+
+        Culto culto = new Culto();
+        culto.setId(cultoId);
+        culto.setThumbnailUrl(null);
+
+        Album album = new Album();
+        album.setId(albumId);
+        album.setCultoId(cultoId);
+
+        when(cultoRepositoryPort.findById(cultoId)).thenReturn(Optional.of(culto));
+        when(albumRepositoryPort.findByCultoId(cultoId)).thenReturn(Optional.of(album));
+
+        useCase.execute(command);
+
+        verify(albumRepositoryPort).deleteById(albumId);
+        verify(albumRepositoryPort, never()).save(any());
+        verify(cultoRepositoryPort).deleteById(cultoId);
+    }
+
+    @Test
+    @DisplayName("Should unlink linked album when deletion is not requested")
+    void shouldUnlinkLinkedAlbumWhenDeletionIsNotRequested() {
+        UUID cultoId = UUID.randomUUID();
+        UUID albumId = UUID.randomUUID();
+        DeleteCultoCommand command = new DeleteCultoCommand(cultoId, false);
+
+        Culto culto = new Culto();
+        culto.setId(cultoId);
+        culto.setThumbnailUrl(null);
+
+        Album album = new Album();
+        album.setId(albumId);
+        album.setCultoId(cultoId);
+
+        when(cultoRepositoryPort.findById(cultoId)).thenReturn(Optional.of(culto));
+        when(albumRepositoryPort.findByCultoId(cultoId)).thenReturn(Optional.of(album));
+
+        useCase.execute(command);
+
+        assertNull(album.getCultoId());
+        verify(albumRepositoryPort).save(album);
+        verify(albumRepositoryPort, never()).deleteById(any());
+        verify(cultoRepositoryPort).deleteById(cultoId);
+    }
+
+    @Test
     @DisplayName("Should throw ResourceNotFoundException when culto does not exist")
     void shouldThrowExceptionWhenCultoNotFound() {
         // ARRANGE
         UUID cultoId = UUID.randomUUID();
-        DeleteCultoCommand command = new DeleteCultoCommand(cultoId);
+        DeleteCultoCommand command = new DeleteCultoCommand(cultoId, false);
 
         when(cultoRepositoryPort.findById(cultoId)).thenReturn(Optional.empty());
 
@@ -119,6 +176,7 @@ class DeleteCultoByIdImplTest {
 
         verify(fileStorageUtil, never()).extractFileKeyFromUrl(anyString());
         verify(fileStorageUtil, never()).deleteSilently(any(), anyString());
+        verify(albumRepositoryPort, never()).findByCultoId(any());
         verify(cultoRepositoryPort, never()).deleteById(any());
     }
 }

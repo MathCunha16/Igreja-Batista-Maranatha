@@ -83,9 +83,11 @@ function CultosTable() {
       <Table.Td>
         <Group gap="xs" justify="flex-end">
           <ActionIcon 
+            component={Link as any}
+            to={`/admin/cultos/${culto.id}/editar`}
             variant="light" 
             color="blue" 
-            title="Editar Culto (Em breve)"
+            title="Editar Culto"
           >
             <IconEdit size={16} />
           </ActionIcon>

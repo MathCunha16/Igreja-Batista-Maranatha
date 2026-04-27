@@ -1,6 +1,8 @@
 package br.com.maranatha.adapter.in.web.culto;
 
 import br.com.maranatha.adapter.in.web.culto.dto.*;
+import br.com.maranatha.adapter.out.persistence.album.AlbumEntity;
+import br.com.maranatha.adapter.out.persistence.album.SpringDataAlbumRepository;
 import br.com.maranatha.adapter.out.persistence.culto.CultoEntity;
 import br.com.maranatha.adapter.out.persistence.culto.CultoSetListId;
 import br.com.maranatha.adapter.out.persistence.culto.CultoSetlistEntity;
@@ -46,6 +48,9 @@ class CultoControllerIT extends BaseIntegrationTest {
 
     @Autowired
     private SpringDataSongRepository jpaSongRepository;
+
+    @Autowired
+    private SpringDataAlbumRepository jpaAlbumRepository;
 
     @Autowired
     private UserRepositoryPort userRepositoryPort;
@@ -257,6 +262,8 @@ class CultoControllerIT extends BaseIntegrationTest {
 
         // ACT
         mockMvc.perform(delete("/api/v1/cultos/{id}", culto.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("false")
                         .with(jwt().jwt(builder -> builder
                                 .subject(admin.getId().toString())
                                 .claim("scope", "ADMIN"))))
@@ -277,6 +284,8 @@ class CultoControllerIT extends BaseIntegrationTest {
 
         // ACT & ASSERT
         mockMvc.perform(delete("/api/v1/cultos/{id}", culto.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("false")
                         .with(jwt().jwt(builder -> builder
                                 .subject(member.getId().toString())
                                 .claim("scope", "MEMBER"))))
@@ -291,6 +300,8 @@ class CultoControllerIT extends BaseIntegrationTest {
 
         // ACT & ASSERT
         mockMvc.perform(delete("/api/v1/cultos/{id}", UUID.randomUUID())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("false")
                         .with(jwt().jwt(builder -> builder
                                 .subject(admin.getId().toString())
                                 .claim("scope", "ADMIN"))))
@@ -300,8 +311,23 @@ class CultoControllerIT extends BaseIntegrationTest {
     @Test
     @DisplayName("Should return 401 Unauthorized when deleting without token")
     void shouldReturn401WhenDeletingWithoutToken() throws Exception {
-        mockMvc.perform(delete("/api/v1/cultos/{id}", UUID.randomUUID()))
+        mockMvc.perform(delete("/api/v1/cultos/{id}", UUID.randomUUID())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("false"))
                 .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @DisplayName("Should return hasLinkedAlbum true when culto has linked album")
+    void shouldReturnCultoByIdWithLinkedAlbumFlag() throws Exception {
+        CultoEntity culto = createAndSaveCultoEntity("Evening Worship", "A great service today", LocalDateTime.now(), "Pr. Smith");
+        createAndSaveAlbumEntity("Album do culto", culto);
+
+        mockMvc.perform(get("/api/v1/cultos/{id}", culto.getId())
+                        .with(jwt()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(culto.getId().toString()))
+                .andExpect(jsonPath("$.hasLinkedAlbum").value(true));
     }
 
     // ========== GET BY ID TESTS ==========
@@ -557,6 +583,16 @@ class CultoControllerIT extends BaseIntegrationTest {
         entity.setArtist(artist);
         entity.setCreatedAt(LocalDateTime.now());
         return jpaSongRepository.save(entity);
+    }
+
+    private AlbumEntity createAndSaveAlbumEntity(String title, CultoEntity culto) {
+        AlbumEntity entity = new AlbumEntity();
+        entity.setId(UUID.randomUUID());
+        entity.setTitle(title);
+        entity.setDescription("Album description");
+        entity.setCreatedAt(LocalDateTime.now());
+        entity.setCulto(culto);
+        return jpaAlbumRepository.save(entity);
     }
 
     private void addSongToSetlist(CultoEntity culto, SongEntity song, int position) {

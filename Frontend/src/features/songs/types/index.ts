@@ -17,3 +17,8 @@ export interface CreateSongRequest {
   title: string;
   artist: string;
 }
+
+export interface UpdateSongRequest {
+  title?: string;
+  artist?: string;
+}

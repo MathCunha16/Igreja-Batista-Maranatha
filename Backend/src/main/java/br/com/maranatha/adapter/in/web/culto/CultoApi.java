@@ -5,7 +5,9 @@ import br.com.maranatha.adapter.in.web.exception.ApiErrorResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -79,7 +81,7 @@ public interface CultoApi {
     );
 
     @Operation(summary = "Get worship service by ID",
-            description = "Retrieves detailed information about a specific worship service.")
+            description = "Retrieves detailed information about a specific worship service, including its setlist and whether there is an album currently linked to it.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Worship service found",
                     content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = CultoViewResponse.class))),
@@ -106,7 +108,7 @@ public interface CultoApi {
                     content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class)))
     })
     @GetMapping
-    ResponseEntity<Page<CultoViewResponse>> getAll(
+    ResponseEntity<Page<CultoListResponse>> getAll(
             @Parameter(description = "Page number (0-indexed)", example = "0")
             @RequestParam(defaultValue = "0") int page,
 
@@ -115,7 +117,7 @@ public interface CultoApi {
     );
 
     @Operation(summary = "Delete worship service by ID",
-            description = "Permanently deletes a worship service. If the service has an uploaded thumbnail, it will also be removed from storage. YouTube thumbnails are not affected.")
+            description = "Permanently deletes a worship service. If the service has an uploaded thumbnail, it will also be removed from storage. YouTube thumbnails are not affected. If there is an album linked to the service, the request body defines whether the album should also be deleted or only unlinked from the culto before deletion.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "204", description = "Worship service deleted successfully"),
 
@@ -132,7 +134,22 @@ public interface CultoApi {
                     content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class)))
     })
     @DeleteMapping("/{id}")
-    ResponseEntity<Void> deleteById(@PathVariable UUID id);
+    ResponseEntity<Void> deleteById(
+            @PathVariable UUID id,
+            @RequestBody(
+                    description = "If true, deletes the linked album together with the culto. If false, keeps the album and only removes its culto association.",
+                    required = true,
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(type = "boolean", example = "false"),
+                            examples = {
+                                    @ExampleObject(name = "Unlink linked album", value = "false"),
+                                    @ExampleObject(name = "Delete linked album", value = "true")
+                            }
+                    )
+            )
+            @org.springframework.web.bind.annotation.RequestBody boolean shouldDeleteAlbum
+    );
 
     @Operation(summary = "Search worship services",
             description = "Searches for worship services by title or preacher name. Returns a paginated list of matches.")
@@ -147,8 +164,8 @@ public interface CultoApi {
                     content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class)))
     })
     @GetMapping("/search")
-    ResponseEntity<Page<CultoViewResponse>> search(
-            @Parameter(description = "Search term (title or preacher name)", example = "Domingo")
+    ResponseEntity<Page<CultoListResponse>> search(
+            @Parameter(description = "Search term (title or preacher name). If omitted, returns the same result as the paginated list endpoint.", example = "Domingo")
             @RequestParam(required = false) String query,
 
             @Parameter(description = "Page number (0-indexed)", example = "0")
@@ -162,8 +179,16 @@ public interface CultoApi {
             description = "Adds an existing song to the specified worship service setlist at a specific position.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "204", description = "Song added successfully"),
-            @ApiResponse(responseCode = "404", description = "Worship service or song not found"),
-            @ApiResponse(responseCode = "409", description = "Song already exists in this setlist")
+            @ApiResponse(responseCode = "400", description = "Invalid payload or position",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class))),
+            @ApiResponse(responseCode = "401", description = "Unauthorized",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class))),
+            @ApiResponse(responseCode = "403", description = "Access denied (Requires ADMIN role)",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class))),
+            @ApiResponse(responseCode = "404", description = "Worship service or song not found",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class))),
+            @ApiResponse(responseCode = "409", description = "Song already exists in this setlist",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class)))
     })
     @PostMapping("/{id}/songs")
     ResponseEntity<Void> addSong(@PathVariable UUID id, @RequestBody @Valid AddSongRequest request);
@@ -172,7 +197,12 @@ public interface CultoApi {
             description = "Removes a song from the specified worship service setlist.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "204", description = "Song removed successfully"),
-            @ApiResponse(responseCode = "404", description = "Worship service not found")
+            @ApiResponse(responseCode = "401", description = "Unauthorized",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class))),
+            @ApiResponse(responseCode = "403", description = "Access denied (Requires ADMIN role)",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class))),
+            @ApiResponse(responseCode = "404", description = "Worship service not found",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class)))
     })
     @DeleteMapping("/{id}/songs/{songId}")
     ResponseEntity<Void> removeSong(@PathVariable UUID id, @PathVariable UUID songId);
@@ -181,8 +211,16 @@ public interface CultoApi {
             description = "Updates the positions of songs in the specified worship service setlist.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "204", description = "Setlist reordered successfully"),
-            @ApiResponse(responseCode = "404", description = "Worship service or song not found")
+            @ApiResponse(responseCode = "400", description = "Invalid payload or empty setlist",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class))),
+            @ApiResponse(responseCode = "401", description = "Unauthorized",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class))),
+            @ApiResponse(responseCode = "403", description = "Access denied (Requires ADMIN role)",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class))),
+            @ApiResponse(responseCode = "404", description = "Worship service or song not found",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class)))
     })
     @PatchMapping("/{id}/songs/reorder")
     ResponseEntity<Void> reorderSetlist(@PathVariable UUID id, @RequestBody @Valid ReorderSetlistRequest request);
+
 }

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Stack, Group, Text, ActionIcon, Button, Modal, TextInput, Paper, Divider, Loader } from "@mantine/core";
-import { IconTrash, IconPlus, IconSearch, IconMusic } from "@tabler/icons-react";
+import { IconTrash, IconPlus, IconSearch, IconMusic, IconGripVertical } from "@tabler/icons-react";
+import { DragDropContext, Droppable, Draggable, DropResult } from "@hello-pangea/dnd";
 import { useDisclosure } from "@mantine/hooks";
 import { useForm } from "@mantine/form";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -38,8 +39,12 @@ export function SetListInput({ value, onChange }: SetListInputProps) {
 
   const { data: searchResults, isFetching } = useQuery({
     queryKey: ["songs", "search", debouncedQuery],
-    queryFn: () => songsApi.search(debouncedQuery, 0, 10),
-    enabled: debouncedQuery.length > 1,
+    queryFn: () => {
+      if (debouncedQuery.length > 1) {
+        return songsApi.search(debouncedQuery, 0, 10);
+      }
+      return songsApi.getAll(0, 10);
+    },
   });
 
   const createSongMutation = useMutation({
@@ -74,8 +79,29 @@ export function SetListInput({ value, onChange }: SetListInputProps) {
   const handleRemoveSong = (songId: string) => {
     const updated = value
       .filter((s) => s.songId !== songId)
+      .sort((a, b) => a.position - b.position)
       .map((s, idx) => ({ ...s, position: idx + 1 })); // Recalculate positions
     onChange(updated);
+  };
+
+  const handleDragEnd = (result: DropResult) => {
+    if (!result.destination) return;
+
+    const sourceIndex = result.source.index;
+    const destinationIndex = result.destination.index;
+
+    if (sourceIndex === destinationIndex) return;
+
+    const newItems = [...value].sort((a, b) => a.position - b.position);
+    const [reorderedItem] = newItems.splice(sourceIndex, 1);
+    newItems.splice(destinationIndex, 0, reorderedItem);
+
+    const updatedPositions = newItems.map((item, index) => ({
+      ...item,
+      position: index + 1
+    }));
+
+    onChange(updatedPositions);
   };
 
   return (
@@ -93,22 +119,48 @@ export function SetListInput({ value, onChange }: SetListInputProps) {
       {value.length === 0 ? (
         <Text c="dimmed" size="sm" ta="center" py="xl">Nenhuma música adicionada ao setlist ainda.</Text>
       ) : (
-        <Stack gap="xs">
-          {value.sort((a, b) => a.position - b.position).map((item) => (
-            <Group key={item.songId} justify="space-between" p="sm" style={{ border: "1px solid var(--mantine-color-dark-6)", borderRadius: "var(--mantine-radius-sm)" }}>
-              <Group gap="sm">
-                <Text fw={700} c="dimmed" w={20}>{item.position}.</Text>
-                <div>
-                  <Text fw={500} size="sm">{item.title}</Text>
-                  <Text size="xs" c="dimmed">{item.artist}</Text>
-                </div>
-              </Group>
-              <ActionIcon color="red" variant="subtle" onClick={() => handleRemoveSong(item.songId)}>
-                <IconTrash size={16} />
-              </ActionIcon>
-            </Group>
-          ))}
-        </Stack>
+        <DragDropContext onDragEnd={handleDragEnd}>
+          <Droppable droppableId="setlist">
+            {(provided) => (
+              <Stack gap="xs" {...provided.droppableProps} ref={provided.innerRef}>
+                {value.sort((a, b) => a.position - b.position).map((item, index) => (
+                  <Draggable key={item.songId} draggableId={item.songId} index={index}>
+                    {(provided, snapshot) => (
+                      <Group 
+                        ref={provided.innerRef}
+                        {...provided.draggableProps}
+                        justify="space-between" 
+                        p="sm" 
+                        style={{ 
+                          ...provided.draggableProps.style,
+                          border: "1px solid var(--mantine-color-dark-6)", 
+                          borderRadius: "var(--mantine-radius-sm)",
+                          backgroundColor: snapshot.isDragging ? 'var(--mantine-color-dark-7)' : 'transparent',
+                          boxShadow: snapshot.isDragging ? '0 4px 12px rgba(0,0,0,0.5)' : 'none'
+                        }}
+                      >
+                        <Group gap="sm">
+                          <div {...provided.dragHandleProps} style={{ display: 'flex', alignItems: 'center', cursor: 'grab' }}>
+                            <IconGripVertical size={16} color="var(--mantine-color-dark-3)" />
+                          </div>
+                          <Text fw={700} c="dimmed" w={20}>{item.position}.</Text>
+                          <div>
+                            <Text fw={500} size="sm">{item.title}</Text>
+                            <Text size="xs" c="dimmed">{item.artist}</Text>
+                          </div>
+                        </Group>
+                        <ActionIcon color="red" variant="subtle" onClick={() => handleRemoveSong(item.songId)}>
+                          <IconTrash size={16} />
+                        </ActionIcon>
+                      </Group>
+                    )}
+                  </Draggable>
+                ))}
+                {provided.placeholder}
+              </Stack>
+            )}
+          </Droppable>
+        </DragDropContext>
       )}
 
       {/* Modal to Search Songs */}
@@ -136,9 +188,9 @@ export function SetListInput({ value, onChange }: SetListInputProps) {
               </Group>
             ))
           ) : debouncedQuery.length > 1 ? (
-            <Text ta="center" mt="md" c="dimmed">Nenhuma música encontrada.</Text>
+            <Text ta="center" mt="md" c="dimmed">Nenhuma música encontrada para "{searchQuery}".</Text>
           ) : (
-            <Text ta="center" mt="md" c="dimmed">Digite para buscar...</Text>
+            <Text ta="center" mt="md" c="dimmed">Nenhuma música cadastrada no sistema ainda.</Text>
           )}
         </Stack>
 
