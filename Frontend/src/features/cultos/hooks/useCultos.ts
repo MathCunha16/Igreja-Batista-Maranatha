@@ -1,4 +1,4 @@
-import { useQuery, keepPreviousData } from "@tanstack/react-query";
+import { useQuery, keepPreviousData, useSuspenseQuery } from "@tanstack/react-query";
 import { cultosApi } from "../api/cultosApi";
 
 export function useCultos(page = 0, size = 10, query = "") {

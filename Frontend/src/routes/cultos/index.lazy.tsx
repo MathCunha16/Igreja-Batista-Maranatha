@@ -2,7 +2,7 @@ import { createLazyFileRoute } from '@tanstack/react-router';
 import { lazy, Suspense } from 'react';
 import { HeaderMenu } from '@/components/HeaderMenu';
 import { Footer } from '@/components/Footer';
-import { Center, Loader, Space } from '@mantine/core';
+import { Center, Loader } from '@mantine/core';
 
 // Lazy load the feature component
 const CultosGrid = lazy(() => import('@/features/cultos/components/CultosGrid').then(m => ({ default: m.CultosGrid })));

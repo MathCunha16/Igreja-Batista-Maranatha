@@ -1,5 +1,5 @@
 import { api } from "@/api/client";
-import type { SongResponse, PagedSongResponse, CreateSongRequest } from "../types";
+import type { SongResponse, PagedSongResponse, CreateSongRequest, UpdateSongRequest } from "../types";
 
 export const songsApi = {
   getAll: async (page = 0, size = 10): Promise<PagedSongResponse> => {

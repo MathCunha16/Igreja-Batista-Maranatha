@@ -123,7 +123,7 @@ export function SetListInput({ value, onChange }: SetListInputProps) {
           <Droppable droppableId="setlist">
             {(provided) => (
               <Stack gap="xs" {...provided.droppableProps} ref={provided.innerRef}>
-                {value.sort((a, b) => a.position - b.position).map((item, index) => (
+                {[...value].sort((a, b) => a.position - b.position).map((item, index) => (
                   <Draggable key={item.songId} draggableId={item.songId} index={index}>
                     {(provided, snapshot) => (
                       <Group 

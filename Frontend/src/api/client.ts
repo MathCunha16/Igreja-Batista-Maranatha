@@ -81,8 +81,8 @@ api.interceptors.response.use(
       }
 
       try {
-        // Try to refresh token
-        const { data } = await axios.post("http://localhost:8080/api/v1/auth/refresh-token", { refreshToken });
+        // Try to refresh token - use same base URL as the rest of the client
+        const { data } = await axios.post(`${api.defaults.baseURL}/auth/refresh-token`, { refreshToken });
         
         const newAccessToken = data.accessToken;
         const newRefreshToken = data.refreshToken;
