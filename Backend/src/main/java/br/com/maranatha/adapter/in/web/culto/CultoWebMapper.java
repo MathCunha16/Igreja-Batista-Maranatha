@@ -3,6 +3,7 @@ package br.com.maranatha.adapter.in.web.culto;
 import br.com.maranatha.adapter.in.web.culto.dto.*;
 import br.com.maranatha.application.exception.FileUploadException;
 import br.com.maranatha.application.port.in.culto.CreateCultoCommand;
+import br.com.maranatha.application.port.in.culto.GetCultoByIdOutput;
 import br.com.maranatha.application.port.in.culto.SetListItemCommand;
 import br.com.maranatha.application.port.in.culto.UpdateCultoCommand;
 import br.com.maranatha.domain.model.Culto;
@@ -26,6 +27,21 @@ public interface CultoWebMapper {
 
     @Mapping(target = "setList", expression = "java(toResponseList(culto.getOrderedSetlist()))")
     CultoViewResponse toResponse(Culto culto);
+
+    @Mapping(target = "id", source = "culto.id")
+    @Mapping(target = "title", source = "culto.title")
+    @Mapping(target = "date", source = "culto.date")
+    @Mapping(target = "description", source = "culto.description")
+    @Mapping(target = "preacherName", source = "culto.preacherName")
+    @Mapping(target = "documentUrl", source = "culto.documentUrl")
+    @Mapping(target = "youtubeVideoId", source = "culto.youtubeVideoId")
+    @Mapping(target = "thumbnailUrl", source = "culto.thumbnailUrl")
+    @Mapping(target = "setList", expression = "java(toResponseList(output.culto().getOrderedSetlist()))")
+    @Mapping(target = "createdAt", source = "culto.createdAt")
+    @Mapping(target = "hasLinkedAlbum", source = "hasLinkedAlbum")
+    GetCultoByIdResponse toResponseById(GetCultoByIdOutput output);
+
+    CultoListResponse toListResponse(Culto culto);
 
     @Mapping(target = "songId", source = "songId")
     @Mapping(target = "title", source = "song.title")

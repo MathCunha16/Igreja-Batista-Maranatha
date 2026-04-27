@@ -1,0 +1,104 @@
+import { AppShell, Burger, Group, NavLink, Title, UnstyledButton, Text, Avatar, Button } from '@mantine/core';
+import { useDisclosure } from '@mantine/hooks';
+import { Link, Outlet, useLocation } from '@tanstack/react-router';
+import { IconVideo, IconLayoutDashboard, IconLogout, IconArrowLeft, IconMusic } from '@tabler/icons-react';
+import { useUserProfile } from '@/features/users/hooks/useUserProfile';
+import { useAuthStore } from '@/store/useAuthStore';
+
+const navData = [
+  { icon: IconLayoutDashboard, label: 'Dashboard', to: '/admin' },
+  { icon: IconVideo, label: 'Cultos', to: '/admin/cultos' },
+  { icon: IconMusic, label: 'Músicas', to: '/admin/musicas' },
+  // Future endpoints
+  // { icon: IconCalendarEvent, label: 'Eventos', to: '/admin/eventos' },
+  // { icon: IconUsers, label: 'Ministérios', to: '/admin/ministerios' },
+];
+
+export function AdminLayout() {
+  const [opened, { toggle }] = useDisclosure();
+  const { data: user } = useUserProfile();
+  const logout = useAuthStore(state => state.logout);
+  const location = useLocation();
+
+  if (!user || user.role !== 'ADMIN') {
+    return null; // The router beforeLoad handles the actual redirect
+  }
+
+  return (
+    <AppShell
+      header={{ height: 60 }}
+      navbar={{
+        width: 280,
+        breakpoint: 'sm',
+        collapsed: { mobile: !opened },
+      }}
+      padding="md"
+    >
+      <AppShell.Header>
+        <Group h="100%" px="md" justify="space-between">
+          <Group>
+            <Burger opened={opened} onClick={toggle} hiddenFrom="sm" size="sm" />
+            <Title order={3} c="vibe-purple">Maranatha Admin</Title>
+          </Group>
+          <Button 
+            component={Link as any} 
+            to="/" 
+            variant="subtle" 
+            color="gray" 
+            leftSection={<IconArrowLeft size={16} />}
+            visibleFrom="sm"
+          >
+            Voltar ao Site
+          </Button>
+        </Group>
+      </AppShell.Header>
+
+      <AppShell.Navbar p="md">
+        <AppShell.Section grow>
+          {navData.map((item) => (
+            <NavLink
+              component={Link as any}
+              key={item.label}
+              to={item.to}
+              label={item.label}
+              leftSection={<item.icon size="1.2rem" stroke={1.5} />}
+              active={location.pathname === item.to || location.pathname.startsWith(`${item.to}/`)}
+              color="vibe-purple"
+              variant="light"
+              style={{ borderRadius: 'var(--mantine-radius-md)', marginBottom: 4 }}
+            />
+          ))}
+        </AppShell.Section>
+        
+        <AppShell.Section>
+          <Group p="md" mt="xl" style={{ borderTop: '1px solid var(--mantine-color-dark-6)' }}>
+            <Avatar src={user.profileImageUrl} radius="xl" color="vibe-purple" />
+            <div style={{ flex: 1 }}>
+              <Text size="sm" fw={500}>{user.fullName}</Text>
+              <Text c="dimmed" size="xs">Administrador</Text>
+            </div>
+          </Group>
+          <UnstyledButton 
+            onClick={logout}
+            style={{ 
+              width: '100%', 
+              padding: '10px 16px', 
+              borderRadius: 'var(--mantine-radius-md)',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 12,
+              color: 'var(--mantine-color-red-6)'
+            }}
+          >
+            <IconLogout size="1.2rem" />
+            <Text size="sm" fw={500}>Sair do Painel</Text>
+          </UnstyledButton>
+        </AppShell.Section>
+      </AppShell.Navbar>
+
+      <AppShell.Main bg="dark.8">
+        <Outlet />
+      </AppShell.Main>
+    </AppShell>
+  );
+}

@@ -5,6 +5,7 @@ import br.com.maranatha.domain.model.Song;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
@@ -35,7 +36,7 @@ public class SongPersistenceAdapter implements SongRepositoryPort {
 
     @Override
     public Page<Song> findAll(int page, int size) {
-        Pageable pageable = PageRequest.of(page, size);
+        Pageable pageable = PageRequest.of(page, size).withSort(Sort.by("createdAt").descending());
         return springDataSongRepository.findAll(pageable).map(mapper::toDomain);
     }
 

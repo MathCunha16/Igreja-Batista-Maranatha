@@ -1,6 +1,8 @@
 package br.com.maranatha.application.impl.culto;
 
 import br.com.maranatha.application.exception.ResourceNotFoundException;
+import br.com.maranatha.application.port.in.culto.GetCultoByIdOutput;
+import br.com.maranatha.application.port.out.persistence.AlbumRepositoryPort;
 import br.com.maranatha.application.port.out.persistence.CultoRepositoryPort;
 import br.com.maranatha.domain.model.Culto;
 import org.junit.jupiter.api.DisplayName;
@@ -23,11 +25,14 @@ class GetCultoByIdImplTest {
     @Mock
     private CultoRepositoryPort cultoRepositoryPort;
 
+    @Mock
+    private AlbumRepositoryPort albumRepositoryPort;
+
     @InjectMocks
     private GetCultoByIdImpl useCase;
 
     @Test
-    @DisplayName("Should return culto when it exists")
+    @DisplayName("Should return culto output with linked album flag when it exists")
     void shouldReturnCultoWhenFound() {
         // ARRANGE
         UUID id = UUID.randomUUID();
@@ -39,17 +44,20 @@ class GetCultoByIdImplTest {
         expectedCulto.setThumbnailUrl("https://img.youtube.com/vi/abc123/hqdefault.jpg");
 
         when(cultoRepositoryPort.findById(id)).thenReturn(Optional.of(expectedCulto));
+        when(albumRepositoryPort.existsByCultoId(id)).thenReturn(true);
 
         // ACT
-        Culto result = useCase.execute(id);
+        GetCultoByIdOutput result = useCase.execute(id);
 
         // ASSERT
         assertNotNull(result);
-        assertEquals(id, result.getId());
-        assertEquals("Culto de Domingo", result.getTitle());
-        assertEquals("Pr. Joao", result.getPreacherName());
+        assertEquals(id, result.culto().getId());
+        assertEquals("Culto de Domingo", result.culto().getTitle());
+        assertEquals("Pr. Joao", result.culto().getPreacherName());
+        assertTrue(result.hasLinkedAlbum());
 
         verify(cultoRepositoryPort, times(1)).findById(id);
+        verify(albumRepositoryPort, times(1)).existsByCultoId(id);
     }
 
     @Test
@@ -63,5 +71,6 @@ class GetCultoByIdImplTest {
         assertThrows(ResourceNotFoundException.class, () -> useCase.execute(id));
 
         verify(cultoRepositoryPort, times(1)).findById(id);
+        verify(albumRepositoryPort, never()).existsByCultoId(any());
     }
 }

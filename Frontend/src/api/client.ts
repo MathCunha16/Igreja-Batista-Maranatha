@@ -31,15 +31,92 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+// Logic for Refresh Token concurrency
+let isRefreshing = false;
+let failedQueue: any[] = [];
+
+const processQueue = (error: any, token: string | null = null) => {
+  failedQueue.forEach(prom => {
+    if (error) {
+      prom.reject(error);
+    } else {
+      prom.resolve(token);
+    }
+  });
+  failedQueue = [];
+};
+
 api.interceptors.response.use(
   (response) => response,
-  (error) => {
+  async (error) => {
+    const originalRequest = error.config;
+
+    if (error.response?.status === 401 && !originalRequest._retry) {
+      if (isRefreshing) {
+        return new Promise(function(resolve, reject) {
+          failedQueue.push({ resolve, reject });
+        }).then(token => {
+          originalRequest.headers['Authorization'] = 'Bearer ' + token;
+          return api(originalRequest);
+        }).catch(err => {
+          return Promise.reject(err);
+        });
+      }
+
+      originalRequest._retry = true;
+      isRefreshing = true;
+
+      const authStorageStr = localStorage.getItem('auth-storage');
+      const authState = authStorageStr ? JSON.parse(authStorageStr) : null;
+      const refreshToken = authState?.state?.refreshToken;
+
+      if (!refreshToken) {
+        // No refresh token available, force logout
+        localStorage.removeItem('auth-storage');
+        isRefreshing = false;
+        
+        // Reload to clean up state. This avoids breaking public pages!
+        window.location.reload(); 
+        return Promise.reject(error);
+      }
+
+      try {
+        // Try to refresh token - use same base URL as the rest of the client
+        const { data } = await axios.post(`${api.defaults.baseURL}/auth/refresh-token`, { refreshToken });
+        
+        const newAccessToken = data.accessToken;
+        const newRefreshToken = data.refreshToken;
+        
+        // Update local storage manually
+        if (authState && authState.state) {
+          authState.state.accessToken = newAccessToken;
+          authState.state.refreshToken = newRefreshToken;
+          localStorage.setItem('auth-storage', JSON.stringify(authState));
+        }
+
+        processQueue(null, newAccessToken);
+        isRefreshing = false;
+
+        originalRequest.headers['Authorization'] = 'Bearer ' + newAccessToken;
+        return api(originalRequest);
+      } catch (err) {
+        processQueue(err, null);
+        isRefreshing = false;
+        
+        // Refresh token failed/expired! Clear auth state
+        localStorage.removeItem('auth-storage');
+        
+        // If we are already on a public page, this reload will make it work again without auth
+        window.location.reload();
+        return Promise.reject(err);
+      }
+    }
+
     if (axios.isAxiosError(error)) {
       const status = error.response?.status || 500;
       const payload = error.response?.data || null;
       let message = payload?.message || error.message || "Request failed";
 
-      // Flatten class-validator arrays or specific errors if needed
       if (Array.isArray(message)) {
         message = message.join(", ");
       }
