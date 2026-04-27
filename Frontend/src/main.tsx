@@ -79,6 +79,9 @@ const theme = createTheme({
   },
 });
 
+import { Notifications } from "@mantine/notifications";
+import "@mantine/notifications/styles.css";
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
@@ -88,6 +91,7 @@ createRoot(document.getElementById("root")!).render(
         withGlobalClasses
         withCssVariables
       >
+        <Notifications />
         <RouterProvider router={router} />
       </MantineProvider>
     </QueryClientProvider>

@@ -5,6 +5,7 @@ import br.com.maranatha.domain.model.Culto;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
@@ -35,7 +36,7 @@ public class CultoPersistenceAdapter implements CultoRepositoryPort {
 
     @Override
     public Page<Culto> findAll(int page, int size) {
-        Pageable pageable = PageRequest.of(page, size);
+        Pageable pageable = PageRequest.of(page, size).withSort(Sort.by("createdAt").descending());
         Page<CultoEntity> pageResult = springDataCultoRepository.findAll(pageable);
         return pageResult.map(mapper::toDomain);
     }

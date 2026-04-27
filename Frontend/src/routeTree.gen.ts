@@ -14,7 +14,13 @@ import { Route as rootRouteImport } from './routes/__root'
 
 const RegisterLazyRouteImport = createFileRoute('/register')()
 const LoginLazyRouteImport = createFileRoute('/login')()
+const AdminRouteLazyRouteImport = createFileRoute('/admin')()
 const IndexLazyRouteImport = createFileRoute('/')()
+const CultosIndexLazyRouteImport = createFileRoute('/cultos/')()
+const AdminIndexLazyRouteImport = createFileRoute('/admin/')()
+const CultosCultoIdLazyRouteImport = createFileRoute('/cultos/$cultoId')()
+const AdminCultosIndexLazyRouteImport = createFileRoute('/admin/cultos/')()
+const AdminCultosNovoLazyRouteImport = createFileRoute('/admin/cultos/novo')()
 
 const RegisterLazyRoute = RegisterLazyRouteImport.update({
   id: '/register',
@@ -26,40 +32,123 @@ const LoginLazyRoute = LoginLazyRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() => import('./routes/login.lazy').then((d) => d.Route))
+const AdminRouteLazyRoute = AdminRouteLazyRouteImport.update({
+  id: '/admin',
+  path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() => import('./routes/admin/route.lazy').then((d) => d.Route))
 const IndexLazyRoute = IndexLazyRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() => import('./routes/index.lazy').then((d) => d.Route))
+const CultosIndexLazyRoute = CultosIndexLazyRouteImport.update({
+  id: '/cultos/',
+  path: '/cultos/',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() => import('./routes/cultos/index.lazy').then((d) => d.Route))
+const AdminIndexLazyRoute = AdminIndexLazyRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRouteLazyRoute,
+} as any).lazy(() => import('./routes/admin/index.lazy').then((d) => d.Route))
+const CultosCultoIdLazyRoute = CultosCultoIdLazyRouteImport.update({
+  id: '/cultos/$cultoId',
+  path: '/cultos/$cultoId',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() =>
+  import('./routes/cultos/$cultoId.lazy').then((d) => d.Route),
+)
+const AdminCultosIndexLazyRoute = AdminCultosIndexLazyRouteImport.update({
+  id: '/cultos/',
+  path: '/cultos/',
+  getParentRoute: () => AdminRouteLazyRoute,
+} as any).lazy(() =>
+  import('./routes/admin/cultos/index.lazy').then((d) => d.Route),
+)
+const AdminCultosNovoLazyRoute = AdminCultosNovoLazyRouteImport.update({
+  id: '/cultos/novo',
+  path: '/cultos/novo',
+  getParentRoute: () => AdminRouteLazyRoute,
+} as any).lazy(() =>
+  import('./routes/admin/cultos/novo.lazy').then((d) => d.Route),
+)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexLazyRoute
+  '/admin': typeof AdminRouteLazyRouteWithChildren
   '/login': typeof LoginLazyRoute
   '/register': typeof RegisterLazyRoute
+  '/cultos/$cultoId': typeof CultosCultoIdLazyRoute
+  '/admin/': typeof AdminIndexLazyRoute
+  '/cultos/': typeof CultosIndexLazyRoute
+  '/admin/cultos/novo': typeof AdminCultosNovoLazyRoute
+  '/admin/cultos/': typeof AdminCultosIndexLazyRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexLazyRoute
   '/login': typeof LoginLazyRoute
   '/register': typeof RegisterLazyRoute
+  '/cultos/$cultoId': typeof CultosCultoIdLazyRoute
+  '/admin': typeof AdminIndexLazyRoute
+  '/cultos': typeof CultosIndexLazyRoute
+  '/admin/cultos/novo': typeof AdminCultosNovoLazyRoute
+  '/admin/cultos': typeof AdminCultosIndexLazyRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexLazyRoute
+  '/admin': typeof AdminRouteLazyRouteWithChildren
   '/login': typeof LoginLazyRoute
   '/register': typeof RegisterLazyRoute
+  '/cultos/$cultoId': typeof CultosCultoIdLazyRoute
+  '/admin/': typeof AdminIndexLazyRoute
+  '/cultos/': typeof CultosIndexLazyRoute
+  '/admin/cultos/novo': typeof AdminCultosNovoLazyRoute
+  '/admin/cultos/': typeof AdminCultosIndexLazyRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login' | '/register'
+  fullPaths:
+    | '/'
+    | '/admin'
+    | '/login'
+    | '/register'
+    | '/cultos/$cultoId'
+    | '/admin/'
+    | '/cultos/'
+    | '/admin/cultos/novo'
+    | '/admin/cultos/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/login' | '/register'
-  id: '__root__' | '/' | '/login' | '/register'
+  to:
+    | '/'
+    | '/login'
+    | '/register'
+    | '/cultos/$cultoId'
+    | '/admin'
+    | '/cultos'
+    | '/admin/cultos/novo'
+    | '/admin/cultos'
+  id:
+    | '__root__'
+    | '/'
+    | '/admin'
+    | '/login'
+    | '/register'
+    | '/cultos/$cultoId'
+    | '/admin/'
+    | '/cultos/'
+    | '/admin/cultos/novo'
+    | '/admin/cultos/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexLazyRoute: typeof IndexLazyRoute
+  AdminRouteLazyRoute: typeof AdminRouteLazyRouteWithChildren
   LoginLazyRoute: typeof LoginLazyRoute
   RegisterLazyRoute: typeof RegisterLazyRoute
+  CultosCultoIdLazyRoute: typeof CultosCultoIdLazyRoute
+  CultosIndexLazyRoute: typeof CultosIndexLazyRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -78,6 +167,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginLazyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin': {
+      id: '/admin'
+      path: '/admin'
+      fullPath: '/admin'
+      preLoaderRoute: typeof AdminRouteLazyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -85,13 +181,67 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexLazyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/cultos/': {
+      id: '/cultos/'
+      path: '/cultos'
+      fullPath: '/cultos/'
+      preLoaderRoute: typeof CultosIndexLazyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexLazyRouteImport
+      parentRoute: typeof AdminRouteLazyRoute
+    }
+    '/cultos/$cultoId': {
+      id: '/cultos/$cultoId'
+      path: '/cultos/$cultoId'
+      fullPath: '/cultos/$cultoId'
+      preLoaderRoute: typeof CultosCultoIdLazyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/cultos/': {
+      id: '/admin/cultos/'
+      path: '/cultos'
+      fullPath: '/admin/cultos/'
+      preLoaderRoute: typeof AdminCultosIndexLazyRouteImport
+      parentRoute: typeof AdminRouteLazyRoute
+    }
+    '/admin/cultos/novo': {
+      id: '/admin/cultos/novo'
+      path: '/cultos/novo'
+      fullPath: '/admin/cultos/novo'
+      preLoaderRoute: typeof AdminCultosNovoLazyRouteImport
+      parentRoute: typeof AdminRouteLazyRoute
+    }
   }
 }
 
+interface AdminRouteLazyRouteChildren {
+  AdminIndexLazyRoute: typeof AdminIndexLazyRoute
+  AdminCultosNovoLazyRoute: typeof AdminCultosNovoLazyRoute
+  AdminCultosIndexLazyRoute: typeof AdminCultosIndexLazyRoute
+}
+
+const AdminRouteLazyRouteChildren: AdminRouteLazyRouteChildren = {
+  AdminIndexLazyRoute: AdminIndexLazyRoute,
+  AdminCultosNovoLazyRoute: AdminCultosNovoLazyRoute,
+  AdminCultosIndexLazyRoute: AdminCultosIndexLazyRoute,
+}
+
+const AdminRouteLazyRouteWithChildren = AdminRouteLazyRoute._addFileChildren(
+  AdminRouteLazyRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexLazyRoute: IndexLazyRoute,
+  AdminRouteLazyRoute: AdminRouteLazyRouteWithChildren,
   LoginLazyRoute: LoginLazyRoute,
   RegisterLazyRoute: RegisterLazyRoute,
+  CultosCultoIdLazyRoute: CultosCultoIdLazyRoute,
+  CultosIndexLazyRoute: CultosIndexLazyRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

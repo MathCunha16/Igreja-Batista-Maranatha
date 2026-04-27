@@ -6,6 +6,7 @@ import {
   IconUser,
   IconChevronDown,
   IconUserPlus,
+  IconLayoutDashboard,
 } from "@tabler/icons-react";
 import cx from "clsx";
 import {
@@ -149,6 +150,16 @@ export function HeaderMenu() {
                   <Menu.Item leftSection={<IconUser size={16} stroke={1.5} />}>
                     Meu Perfil
                   </Menu.Item>
+                  {userProfile?.role === 'ADMIN' && (
+                    <Menu.Item
+                      component={RouterNavLink as any}
+                      to="/admin"
+                      leftSection={<IconLayoutDashboard size={16} stroke={1.5} />}
+                      color="vibe-purple"
+                    >
+                      Painel Admin
+                    </Menu.Item>
+                  )}
                   <Menu.Item
                     leftSection={<IconSettings size={16} stroke={1.5} />}
                   >
