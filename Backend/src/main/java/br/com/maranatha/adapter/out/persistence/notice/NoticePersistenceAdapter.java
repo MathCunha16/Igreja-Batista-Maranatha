@@ -5,6 +5,7 @@ import br.com.maranatha.domain.model.Notice;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
@@ -33,7 +34,14 @@ public class NoticePersistenceAdapter implements NoticeRepositoryPort {
     }
     @Override
     public Page<Notice> findAll(int page, int size) {
-        Pageable pageable = PageRequest.of(page, size);
+        Pageable pageable = PageRequest.of(
+                page,
+                size,
+                Sort.by(
+                        Sort.Order.desc("isHighlighted"),
+                        Sort.Order.desc("createdAt")
+                )
+        );
         Page<NoticeEntity> entities = springDataNoticeRepository.findAll(pageable);
         return entities.map(noticeMapper::toDomain);
     }

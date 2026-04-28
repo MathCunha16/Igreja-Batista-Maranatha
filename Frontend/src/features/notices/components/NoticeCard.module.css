@@ -1,0 +1,243 @@
+/* ═══════════════════════════════════════════════════════
+   HERO CARD — Highlighted + Image
+   Full-width cinematic card with image on the right
+═══════════════════════════════════════════════════════ */
+
+.heroCard {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  /* Maintains a cinematic 16:7 ratio — tall enough to feel editorial */
+  aspect-ratio: 16 / 7;
+  min-height: 340px;
+  display: flex;
+  align-items: stretch;
+  cursor: default;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.heroCard:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 20px 60px rgba(172, 88, 233, 0.25);
+}
+
+/* Blurred bg */
+.heroBackground {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  filter: blur(40px) saturate(1.2);
+  transform: scale(1.2);
+  opacity: 0.25;
+}
+
+/* Dark gradient overlay */
+.heroOverlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(10, 10, 15, 0.97) 0%,
+    rgba(10, 10, 15, 0.85) 50%,
+    rgba(10, 10, 15, 0.3) 100%
+  );
+  border: 1px solid rgba(172, 88, 233, 0.3);
+  border-radius: 20px;
+}
+
+/* Actual image — right side */
+.heroImage {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 55%;
+  height: 100%;
+  /* contain: shows exact crop without zoom; background fills letterbox gaps */
+  object-fit: cover;
+  object-position: center;
+  mask-image: linear-gradient(to left, rgba(0,0,0,1) 50%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to left, rgba(0,0,0,1) 50%, transparent 100%);
+  border-radius: 0 20px 20px 0;
+}
+
+/* Content — left side */
+.heroContent {
+  position: relative;
+  z-index: 1;
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 55%;
+  width: 100%;
+  align-self: flex-end; /* always sits at bottom of card */
+}
+
+.heroTitle {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 1.85rem;
+  font-weight: 800;
+  line-height: 1.2;
+  color: white;
+  letter-spacing: -0.02em;
+}
+
+.heroExcerpt {
+  font-size: 0.9rem;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+/* ═══════════════════════════════════════════════════════
+   HIGHLIGHTED TEXT CARD — no image
+   Bold accent-left card for important announcements
+═══════════════════════════════════════════════════════ */
+
+.highlightCard {
+  display: flex;
+  border-radius: 16px;
+  overflow: hidden;
+  background: linear-gradient(135deg, rgba(172, 88, 233, 0.08) 0%, rgba(10,10,15,0.6) 100%);
+  border: 1px solid rgba(172, 88, 233, 0.25);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.highlightCard:hover {
+  border-color: rgba(172, 88, 233, 0.5);
+  box-shadow: 0 0 0 1px rgba(172, 88, 233, 0.2), 0 8px 30px rgba(172, 88, 233, 0.1);
+}
+
+.highlightAccent {
+  width: 5px;
+  flex-shrink: 0;
+  background: linear-gradient(180deg, #ac58e9 0%, #6a1aa5 100%);
+  border-radius: 16px 0 0 16px;
+}
+
+.highlightContent {
+  padding: 24px 28px;
+  flex: 1;
+}
+
+.highlightTitle {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: white;
+  line-height: 1.35;
+}
+
+/* ═══════════════════════════════════════════════════════
+   FEED CARD — timeline-style regular notice
+═══════════════════════════════════════════════════════ */
+
+.feedCard {
+  display: flex;
+  gap: 16px;
+  padding: 20px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+.feedCard:last-child {
+  border-bottom: none;
+}
+
+.feedAvatar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.feedLine {
+  width: 2px;
+  flex: 1;
+  margin-top: 8px;
+  background: linear-gradient(
+    to bottom,
+    rgba(172, 88, 233, 0.3),
+    transparent
+  );
+  min-height: 30px;
+}
+
+.feedBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.feedTitle {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: white;
+  line-height: 1.4;
+}
+
+.feedImage {
+  margin-top: 14px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.08);
+  /* Respect the 16:9 crop ratio — no forced zoom */
+  aspect-ratio: 16 / 9;
+  width: 100%;
+}
+
+.feedImage img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s ease;
+}
+
+.feedCard:hover .feedImage img {
+  transform: scale(1.02);
+}
+
+/* ═══════════════════════════════════════════════════════
+   Responsive
+═══════════════════════════════════════════════════════ */
+
+@media (max-width: 768px) {
+  /* On mobile: switch to vertical stack */
+  .heroCard {
+    flex-direction: column;
+    align-items: stretch;
+    aspect-ratio: unset;
+    min-height: unset;
+  }
+
+  /* Move image to top, full-width */
+  .heroImage {
+    position: relative;
+    width: 100%;
+    height: 220px;
+    flex-shrink: 0;
+    border-radius: 20px 20px 0 0;
+    mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 60%, transparent 100%);
+    -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,1) 60%, transparent 100%);
+  }
+
+  /* Gradient needs to go top-down on mobile */
+  .heroOverlay {
+    background: linear-gradient(
+      to top,
+      rgba(10, 10, 15, 0.98) 0%,
+      rgba(10, 10, 15, 0.5) 50%,
+      transparent 100%
+    );
+  }
+
+  .heroContent {
+    max-width: 100%;
+    padding: 24px;
+    align-self: auto;
+  }
+
+  .heroTitle {
+    font-size: 1.35rem;
+  }
+}
