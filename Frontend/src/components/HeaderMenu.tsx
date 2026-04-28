@@ -30,7 +30,7 @@ const links = [
   { link: "/cultos", label: "Cultos" },
   { link: "/ministerios", label: "Ministérios" },
   { link: "/eventos", label: "Eventos" },
-  { link: "/pedidos-oracao", label: "Pedidos de Oração" },
+  { link: "/oracao", label: "Pedidos de Oração" },
   { link: "/avisos", label: "Avisos" },
   { link: "/galeria", label: "Galeria" },
   { link: "/sobre", label: "Sobre" },

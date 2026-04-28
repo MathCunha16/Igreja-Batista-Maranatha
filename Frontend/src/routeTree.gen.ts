@@ -11,14 +11,17 @@
 import { createFileRoute } from '@tanstack/react-router'
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as OracaoRouteRouteImport } from './routes/oracao/route'
+import { Route as AdminRouteRouteImport } from './routes/admin/route'
 
 const RegisterLazyRouteImport = createFileRoute('/register')()
 const LoginLazyRouteImport = createFileRoute('/login')()
-const AdminRouteLazyRouteImport = createFileRoute('/admin')()
 const IndexLazyRouteImport = createFileRoute('/')()
+const OracaoIndexLazyRouteImport = createFileRoute('/oracao/')()
 const CultosIndexLazyRouteImport = createFileRoute('/cultos/')()
 const AdminIndexLazyRouteImport = createFileRoute('/admin/')()
 const CultosCultoIdLazyRouteImport = createFileRoute('/cultos/$cultoId')()
+const AdminOracaoIndexLazyRouteImport = createFileRoute('/admin/oracao/')()
 const AdminMusicasIndexLazyRouteImport = createFileRoute('/admin/musicas/')()
 const AdminCultosIndexLazyRouteImport = createFileRoute('/admin/cultos/')()
 const AdminCultosNovoLazyRouteImport = createFileRoute('/admin/cultos/novo')()
@@ -36,7 +39,12 @@ const LoginLazyRoute = LoginLazyRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() => import('./routes/login.lazy').then((d) => d.Route))
-const AdminRouteLazyRoute = AdminRouteLazyRouteImport.update({
+const OracaoRouteRoute = OracaoRouteRouteImport.update({
+  id: '/oracao',
+  path: '/oracao',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminRouteRoute = AdminRouteRouteImport.update({
   id: '/admin',
   path: '/admin',
   getParentRoute: () => rootRouteImport,
@@ -46,6 +54,11 @@ const IndexLazyRoute = IndexLazyRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() => import('./routes/index.lazy').then((d) => d.Route))
+const OracaoIndexLazyRoute = OracaoIndexLazyRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => OracaoRouteRoute,
+} as any).lazy(() => import('./routes/oracao/index.lazy').then((d) => d.Route))
 const CultosIndexLazyRoute = CultosIndexLazyRouteImport.update({
   id: '/cultos/',
   path: '/cultos/',
@@ -54,7 +67,7 @@ const CultosIndexLazyRoute = CultosIndexLazyRouteImport.update({
 const AdminIndexLazyRoute = AdminIndexLazyRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => AdminRouteLazyRoute,
+  getParentRoute: () => AdminRouteRoute,
 } as any).lazy(() => import('./routes/admin/index.lazy').then((d) => d.Route))
 const CultosCultoIdLazyRoute = CultosCultoIdLazyRouteImport.update({
   id: '/cultos/$cultoId',
@@ -63,24 +76,31 @@ const CultosCultoIdLazyRoute = CultosCultoIdLazyRouteImport.update({
 } as any).lazy(() =>
   import('./routes/cultos/$cultoId.lazy').then((d) => d.Route),
 )
+const AdminOracaoIndexLazyRoute = AdminOracaoIndexLazyRouteImport.update({
+  id: '/oracao/',
+  path: '/oracao/',
+  getParentRoute: () => AdminRouteRoute,
+} as any).lazy(() =>
+  import('./routes/admin/oracao/index.lazy').then((d) => d.Route),
+)
 const AdminMusicasIndexLazyRoute = AdminMusicasIndexLazyRouteImport.update({
   id: '/musicas/',
   path: '/musicas/',
-  getParentRoute: () => AdminRouteLazyRoute,
+  getParentRoute: () => AdminRouteRoute,
 } as any).lazy(() =>
   import('./routes/admin/musicas/index.lazy').then((d) => d.Route),
 )
 const AdminCultosIndexLazyRoute = AdminCultosIndexLazyRouteImport.update({
   id: '/cultos/',
   path: '/cultos/',
-  getParentRoute: () => AdminRouteLazyRoute,
+  getParentRoute: () => AdminRouteRoute,
 } as any).lazy(() =>
   import('./routes/admin/cultos/index.lazy').then((d) => d.Route),
 )
 const AdminCultosNovoLazyRoute = AdminCultosNovoLazyRouteImport.update({
   id: '/cultos/novo',
   path: '/cultos/novo',
-  getParentRoute: () => AdminRouteLazyRoute,
+  getParentRoute: () => AdminRouteRoute,
 } as any).lazy(() =>
   import('./routes/admin/cultos/novo.lazy').then((d) => d.Route),
 )
@@ -88,22 +108,25 @@ const AdminCultosCultoIdEditarLazyRoute =
   AdminCultosCultoIdEditarLazyRouteImport.update({
     id: '/cultos/$cultoId/editar',
     path: '/cultos/$cultoId/editar',
-    getParentRoute: () => AdminRouteLazyRoute,
+    getParentRoute: () => AdminRouteRoute,
   } as any).lazy(() =>
     import('./routes/admin/cultos/$cultoId.editar.lazy').then((d) => d.Route),
   )
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexLazyRoute
-  '/admin': typeof AdminRouteLazyRouteWithChildren
+  '/admin': typeof AdminRouteRouteWithChildren
+  '/oracao': typeof OracaoRouteRouteWithChildren
   '/login': typeof LoginLazyRoute
   '/register': typeof RegisterLazyRoute
   '/cultos/$cultoId': typeof CultosCultoIdLazyRoute
   '/admin/': typeof AdminIndexLazyRoute
   '/cultos/': typeof CultosIndexLazyRoute
+  '/oracao/': typeof OracaoIndexLazyRoute
   '/admin/cultos/novo': typeof AdminCultosNovoLazyRoute
   '/admin/cultos/': typeof AdminCultosIndexLazyRoute
   '/admin/musicas/': typeof AdminMusicasIndexLazyRoute
+  '/admin/oracao/': typeof AdminOracaoIndexLazyRoute
   '/admin/cultos/$cultoId/editar': typeof AdminCultosCultoIdEditarLazyRoute
 }
 export interface FileRoutesByTo {
@@ -113,23 +136,28 @@ export interface FileRoutesByTo {
   '/cultos/$cultoId': typeof CultosCultoIdLazyRoute
   '/admin': typeof AdminIndexLazyRoute
   '/cultos': typeof CultosIndexLazyRoute
+  '/oracao': typeof OracaoIndexLazyRoute
   '/admin/cultos/novo': typeof AdminCultosNovoLazyRoute
   '/admin/cultos': typeof AdminCultosIndexLazyRoute
   '/admin/musicas': typeof AdminMusicasIndexLazyRoute
+  '/admin/oracao': typeof AdminOracaoIndexLazyRoute
   '/admin/cultos/$cultoId/editar': typeof AdminCultosCultoIdEditarLazyRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexLazyRoute
-  '/admin': typeof AdminRouteLazyRouteWithChildren
+  '/admin': typeof AdminRouteRouteWithChildren
+  '/oracao': typeof OracaoRouteRouteWithChildren
   '/login': typeof LoginLazyRoute
   '/register': typeof RegisterLazyRoute
   '/cultos/$cultoId': typeof CultosCultoIdLazyRoute
   '/admin/': typeof AdminIndexLazyRoute
   '/cultos/': typeof CultosIndexLazyRoute
+  '/oracao/': typeof OracaoIndexLazyRoute
   '/admin/cultos/novo': typeof AdminCultosNovoLazyRoute
   '/admin/cultos/': typeof AdminCultosIndexLazyRoute
   '/admin/musicas/': typeof AdminMusicasIndexLazyRoute
+  '/admin/oracao/': typeof AdminOracaoIndexLazyRoute
   '/admin/cultos/$cultoId/editar': typeof AdminCultosCultoIdEditarLazyRoute
 }
 export interface FileRouteTypes {
@@ -137,14 +165,17 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/oracao'
     | '/login'
     | '/register'
     | '/cultos/$cultoId'
     | '/admin/'
     | '/cultos/'
+    | '/oracao/'
     | '/admin/cultos/novo'
     | '/admin/cultos/'
     | '/admin/musicas/'
+    | '/admin/oracao/'
     | '/admin/cultos/$cultoId/editar'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -154,28 +185,34 @@ export interface FileRouteTypes {
     | '/cultos/$cultoId'
     | '/admin'
     | '/cultos'
+    | '/oracao'
     | '/admin/cultos/novo'
     | '/admin/cultos'
     | '/admin/musicas'
+    | '/admin/oracao'
     | '/admin/cultos/$cultoId/editar'
   id:
     | '__root__'
     | '/'
     | '/admin'
+    | '/oracao'
     | '/login'
     | '/register'
     | '/cultos/$cultoId'
     | '/admin/'
     | '/cultos/'
+    | '/oracao/'
     | '/admin/cultos/novo'
     | '/admin/cultos/'
     | '/admin/musicas/'
+    | '/admin/oracao/'
     | '/admin/cultos/$cultoId/editar'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexLazyRoute: typeof IndexLazyRoute
-  AdminRouteLazyRoute: typeof AdminRouteLazyRouteWithChildren
+  AdminRouteRoute: typeof AdminRouteRouteWithChildren
+  OracaoRouteRoute: typeof OracaoRouteRouteWithChildren
   LoginLazyRoute: typeof LoginLazyRoute
   RegisterLazyRoute: typeof RegisterLazyRoute
   CultosCultoIdLazyRoute: typeof CultosCultoIdLazyRoute
@@ -198,11 +235,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginLazyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/oracao': {
+      id: '/oracao'
+      path: '/oracao'
+      fullPath: '/oracao'
+      preLoaderRoute: typeof OracaoRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin': {
       id: '/admin'
       path: '/admin'
       fullPath: '/admin'
-      preLoaderRoute: typeof AdminRouteLazyRouteImport
+      preLoaderRoute: typeof AdminRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/': {
@@ -211,6 +255,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof IndexLazyRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/oracao/': {
+      id: '/oracao/'
+      path: '/'
+      fullPath: '/oracao/'
+      preLoaderRoute: typeof OracaoIndexLazyRouteImport
+      parentRoute: typeof OracaoRouteRoute
     }
     '/cultos/': {
       id: '/cultos/'
@@ -224,7 +275,7 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/admin/'
       preLoaderRoute: typeof AdminIndexLazyRouteImport
-      parentRoute: typeof AdminRouteLazyRoute
+      parentRoute: typeof AdminRouteRoute
     }
     '/cultos/$cultoId': {
       id: '/cultos/$cultoId'
@@ -233,60 +284,82 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CultosCultoIdLazyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/oracao/': {
+      id: '/admin/oracao/'
+      path: '/oracao'
+      fullPath: '/admin/oracao/'
+      preLoaderRoute: typeof AdminOracaoIndexLazyRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
     '/admin/musicas/': {
       id: '/admin/musicas/'
       path: '/musicas'
       fullPath: '/admin/musicas/'
       preLoaderRoute: typeof AdminMusicasIndexLazyRouteImport
-      parentRoute: typeof AdminRouteLazyRoute
+      parentRoute: typeof AdminRouteRoute
     }
     '/admin/cultos/': {
       id: '/admin/cultos/'
       path: '/cultos'
       fullPath: '/admin/cultos/'
       preLoaderRoute: typeof AdminCultosIndexLazyRouteImport
-      parentRoute: typeof AdminRouteLazyRoute
+      parentRoute: typeof AdminRouteRoute
     }
     '/admin/cultos/novo': {
       id: '/admin/cultos/novo'
       path: '/cultos/novo'
       fullPath: '/admin/cultos/novo'
       preLoaderRoute: typeof AdminCultosNovoLazyRouteImport
-      parentRoute: typeof AdminRouteLazyRoute
+      parentRoute: typeof AdminRouteRoute
     }
     '/admin/cultos/$cultoId/editar': {
       id: '/admin/cultos/$cultoId/editar'
       path: '/cultos/$cultoId/editar'
       fullPath: '/admin/cultos/$cultoId/editar'
       preLoaderRoute: typeof AdminCultosCultoIdEditarLazyRouteImport
-      parentRoute: typeof AdminRouteLazyRoute
+      parentRoute: typeof AdminRouteRoute
     }
   }
 }
 
-interface AdminRouteLazyRouteChildren {
+interface AdminRouteRouteChildren {
   AdminIndexLazyRoute: typeof AdminIndexLazyRoute
   AdminCultosNovoLazyRoute: typeof AdminCultosNovoLazyRoute
   AdminCultosIndexLazyRoute: typeof AdminCultosIndexLazyRoute
   AdminMusicasIndexLazyRoute: typeof AdminMusicasIndexLazyRoute
+  AdminOracaoIndexLazyRoute: typeof AdminOracaoIndexLazyRoute
   AdminCultosCultoIdEditarLazyRoute: typeof AdminCultosCultoIdEditarLazyRoute
 }
 
-const AdminRouteLazyRouteChildren: AdminRouteLazyRouteChildren = {
+const AdminRouteRouteChildren: AdminRouteRouteChildren = {
   AdminIndexLazyRoute: AdminIndexLazyRoute,
   AdminCultosNovoLazyRoute: AdminCultosNovoLazyRoute,
   AdminCultosIndexLazyRoute: AdminCultosIndexLazyRoute,
   AdminMusicasIndexLazyRoute: AdminMusicasIndexLazyRoute,
+  AdminOracaoIndexLazyRoute: AdminOracaoIndexLazyRoute,
   AdminCultosCultoIdEditarLazyRoute: AdminCultosCultoIdEditarLazyRoute,
 }
 
-const AdminRouteLazyRouteWithChildren = AdminRouteLazyRoute._addFileChildren(
-  AdminRouteLazyRouteChildren,
+const AdminRouteRouteWithChildren = AdminRouteRoute._addFileChildren(
+  AdminRouteRouteChildren,
+)
+
+interface OracaoRouteRouteChildren {
+  OracaoIndexLazyRoute: typeof OracaoIndexLazyRoute
+}
+
+const OracaoRouteRouteChildren: OracaoRouteRouteChildren = {
+  OracaoIndexLazyRoute: OracaoIndexLazyRoute,
+}
+
+const OracaoRouteRouteWithChildren = OracaoRouteRoute._addFileChildren(
+  OracaoRouteRouteChildren,
 )
 
 const rootRouteChildren: RootRouteChildren = {
   IndexLazyRoute: IndexLazyRoute,
-  AdminRouteLazyRoute: AdminRouteLazyRouteWithChildren,
+  AdminRouteRoute: AdminRouteRouteWithChildren,
+  OracaoRouteRoute: OracaoRouteRouteWithChildren,
   LoginLazyRoute: LoginLazyRoute,
   RegisterLazyRoute: RegisterLazyRoute,
   CultosCultoIdLazyRoute: CultosCultoIdLazyRoute,
