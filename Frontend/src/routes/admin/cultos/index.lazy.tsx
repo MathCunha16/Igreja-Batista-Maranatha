@@ -39,7 +39,7 @@ function CultosTable() {
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedQuery] = useDebouncedValue(searchQuery, 300);
 
-  const { data } = useCultos(0, 50, debouncedQuery); // Fetching 50 for admin table to simplify pagination for now
+  const { data, isLoading } = useCultos(0, 50, debouncedQuery);
   const queryClient = useQueryClient();
 
   const [deleteModalOpened, { open: openDeleteModal, close: closeDeleteModal }] = useDisclosure(false);
@@ -85,7 +85,12 @@ function CultosTable() {
     openDeleteModal();
   };
 
-  const rows = data.content.map((culto) => (
+  // Guard while data is loading - placed after all hooks
+  if (isLoading) {
+    return <Center py="xl"><Loader color="vibe-purple" /></Center>;
+  }
+
+  const rows = (data?.content ?? []).map((culto) => (
     <Table.Tr key={culto.id}>
       <Table.Td>
         <Text fw={500}>{culto.title}</Text>

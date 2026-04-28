@@ -1,5 +1,6 @@
 import { Button, Container, Text, Title, Group, Badge } from '@mantine/core';
 import { IconClock, IconMapPin, IconCalendarEvent } from '@tabler/icons-react';
+import { Link } from '@tanstack/react-router';
 import classes from './HeroHeader.module.css';
 
 import videoSrc from '../assets/video_hero_header.mp4';
@@ -31,6 +32,8 @@ export function HeroHeader() {
 
           <Group className={classes.controls} mt="xl">
             <Button
+              component={Link as any}
+              to="/sobre"
               size="xl"
               radius="xl"
               className={classes.primaryButton}
@@ -38,6 +41,8 @@ export function HeroHeader() {
               Sobre Nossa Igreja
             </Button>
             <Button
+              component={Link as any}
+              to="/cultos"
               size="xl"
               radius="xl"
               variant="outline"
