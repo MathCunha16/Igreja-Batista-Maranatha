@@ -19,6 +19,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.greaterThanOrEqualTo;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
@@ -41,25 +42,20 @@ class UserControllerIT extends BaseIntegrationTest {
     @Test
     @DisplayName("Should create a user successfully and persist in database")
     void shouldCreateUser() throws Exception {
-        // ARRANGE
         CreateUserRequest request = new CreateUserRequest(
                 "Matheus Dev",
                 "matheus@gmail.com",
                 "Password123"
         );
 
-        // ACT
         mockMvc.perform(post("/api/v1/users")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(jsonMapper.writeValueAsString(request)))
-
-                // ASSERT HTTP (Verifies if API answers correctly)
                 .andExpect(status().isCreated())
                 .andExpect(header().exists("Location"))
                 .andExpect(jsonPath("$.id").isNotEmpty())
                 .andExpect(jsonPath("$.profileImageUrl", containsString("defaults/user-avatar.png")));
 
-        // ASSERT DATABASE
         Optional<User> savedUserOpt = userRepositoryPort.findByEmail(request.email());
 
         assertTrue(savedUserOpt.isPresent(), "User should be persisted in container database");
@@ -69,20 +65,17 @@ class UserControllerIT extends BaseIntegrationTest {
         assertEquals("defaults/user-avatar.png", user.getProfileImageKey());
         assertNotEquals(request.password(), user.getHashedPassword());
         assertTrue(passwordEncoderPort.matches(request.password(), user.getHashedPassword()));
-
     }
 
     @Test
     @DisplayName("Should return 400 Bad Request when creating user with invalid data")
     void shouldReturnBadRequestWhenDataIsInvalid() throws Exception {
-        // ARRANGE
         CreateUserRequest invalidRequest = new CreateUserRequest(
                 "",
                 "invalid-email",
                 "123"
         );
 
-        // ACT & ASSERT
         mockMvc.perform(post("/api/v1/users")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(jsonMapper.writeValueAsString(invalidRequest)))
@@ -91,8 +84,7 @@ class UserControllerIT extends BaseIntegrationTest {
 
     @Test
     @DisplayName("Should return 409 Conflict if the e-mail already exists")
-    void shouldReturnAConflictStatusCode () throws Exception{
-        // ARRANGE
+    void shouldReturnAConflictStatusCode() throws Exception {
         createAndSaveUser("Existing User", "email@proton.com");
 
         CreateUserRequest request = new CreateUserRequest(
@@ -101,26 +93,19 @@ class UserControllerIT extends BaseIntegrationTest {
                 "Password123"
         );
 
-        // ACT & ASSERT
         mockMvc.perform(post("/api/v1/users")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(jsonMapper.writeValueAsString(request)))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(jsonMapper.writeValueAsString(request)))
                 .andExpect(status().isConflict());
-
-
     }
 
     @Test
     @DisplayName("Should return summary of the authenticated user")
     void shouldGetAuthenticatedUserSummary() throws Exception {
-        // ARRANGE
         User savedUser = createAndSaveUser("Matheus Dev", "doesnotmatter@email.com");
 
-        // ACT
         mockMvc.perform(get("/api/v1/users/me")
                         .with(jwt().jwt(builder -> builder.subject(savedUser.getId().toString()))))
-
-                // ASSERT
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(savedUser.getId().toString()))
                 .andExpect(jsonPath("$.fullName").value("Matheus Dev"))
@@ -131,7 +116,6 @@ class UserControllerIT extends BaseIntegrationTest {
     @Test
     @DisplayName("Should throw 401 Unauthorized when request has no token")
     void shouldReturnUnauthorizedWhenNoToken() throws Exception {
-        // ACT & ASSERT
         mockMvc.perform(get("/api/v1/users/me").contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isUnauthorized());
     }
@@ -139,10 +123,8 @@ class UserControllerIT extends BaseIntegrationTest {
     @Test
     @DisplayName("Should return 404 when token subject is a valid UUID but user does not exist")
     void shouldReturnNotFoundWhenUserDoesNotExist() throws Exception {
-        // ARRANGE
         String nonExistentId = UUID.randomUUID().toString();
 
-        // ACT & ASSERT
         mockMvc.perform(get("/api/v1/users/me")
                         .with(jwt().jwt(builder -> builder.subject(nonExistentId))))
                 .andExpect(status().isNotFound());
@@ -151,7 +133,6 @@ class UserControllerIT extends BaseIntegrationTest {
     @Test
     @DisplayName("Should upload user photo successfully")
     void shouldUploadUserPhotoSuccessfully() throws Exception {
-        // ARRANGE
         User savedUser = createAndSaveUser("Matheus User", "ilovejava@gmail.com");
 
         MockMultipartFile file = new MockMultipartFile(
@@ -161,15 +142,13 @@ class UserControllerIT extends BaseIntegrationTest {
                 "content".getBytes()
         );
 
-        // ACT
         mockMvc.perform(multipart("/api/v1/users/{userId}/photo", savedUser.getId())
                         .file(file)
                         .with(request -> {
                             request.setMethod("PATCH");
                             return request;
-                        }) // Forces patch
+                        })
                         .with(jwt().jwt(builder -> builder.subject(savedUser.getId().toString()))))
-                // ASSERT
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.profilePictureUrl").value(containsString("http")));
     }
@@ -177,20 +156,21 @@ class UserControllerIT extends BaseIntegrationTest {
     @Test
     @DisplayName("Should return 400 Bad Request when uploading an empty file")
     void shouldReturnBadRequestWhenFileIsEmpty() throws Exception {
-        // ARRANGE
         User savedUser = createAndSaveUser("Matheus Empty", "empty@email.com");
 
         MockMultipartFile emptyFile = new MockMultipartFile(
                 "file",
                 "empty.jpg",
                 "image/jpeg",
-                new byte[0] // <--- 0 bytes
+                new byte[0]
         );
 
-        // ACT & ASSERT
         mockMvc.perform(multipart("/api/v1/users/{userId}/photo", savedUser.getId())
                         .file(emptyFile)
-                        .with(request -> { request.setMethod("PATCH"); return request; })
+                        .with(request -> {
+                            request.setMethod("PATCH");
+                            return request;
+                        })
                         .with(jwt().jwt(builder -> builder.subject(savedUser.getId().toString()))))
                 .andExpect(status().isBadRequest());
     }
@@ -198,29 +178,31 @@ class UserControllerIT extends BaseIntegrationTest {
     @Test
     @DisplayName("Should return 403 Forbidden when trying to upload photo for another user")
     void shouldReturnForbiddenWhenUploadingForAnotherUser() throws Exception {
-        // ARRANGE
         User victimUser = createAndSaveUser("victim", "victim@email.com");
-        String attackerId = UUID.randomUUID().toString(); // Hacker
+        String attackerId = UUID.randomUUID().toString();
 
         MockMultipartFile file = new MockMultipartFile("file", "hacked.jpg", "image/jpeg", "bytes".getBytes());
 
-        // ACT & ASSERT
         mockMvc.perform(multipart("/api/v1/users/{userId}/photo", victimUser.getId())
                         .file(file)
-                        .with(request -> { request.setMethod("PATCH"); return request; })
-                        .with(jwt().jwt(builder -> builder.subject(attackerId)))) // Different token
+                        .with(request -> {
+                            request.setMethod("PATCH");
+                            return request;
+                        })
+                        .with(jwt().jwt(builder -> builder.subject(attackerId))))
                 .andExpect(status().isForbidden());
     }
 
     @Test
     @DisplayName("Should return 400 Bad Request when no file is provided in upload")
     void shouldReturnBadRequestWhenNoFileProvided() throws Exception {
-        // ARRANGE
         User savedUser = createAndSaveUser("No Filer Guy", "nofile@gmail.com");
 
-        // ACT & ASSERT (Without .file())
         mockMvc.perform(multipart("/api/v1/users/{userId}/photo", savedUser.getId())
-                        .with(request -> { request.setMethod("PATCH"); return request; })
+                        .with(request -> {
+                            request.setMethod("PATCH");
+                            return request;
+                        })
                         .with(jwt().jwt(builder -> builder.subject(savedUser.getId().toString()))))
                 .andExpect(status().isBadRequest());
     }
@@ -228,7 +210,6 @@ class UserControllerIT extends BaseIntegrationTest {
     @Test
     @DisplayName("Should return 400 Bad Request when file type is not allowed")
     void shouldReturnBadRequestWhenFileTypeInvalid() throws Exception {
-        // ARRANGE
         User savedUser = createAndSaveUser("User Who Loves GIF", "gif@email.com");
 
         MockMultipartFile invalidFile = new MockMultipartFile(
@@ -238,10 +219,12 @@ class UserControllerIT extends BaseIntegrationTest {
                 "bytes".getBytes()
         );
 
-        // ACT & ASSERT
         mockMvc.perform(multipart("/api/v1/users/{userId}/photo", savedUser.getId())
                         .file(invalidFile)
-                        .with(request -> { request.setMethod("PATCH"); return request; })
+                        .with(request -> {
+                            request.setMethod("PATCH");
+                            return request;
+                        })
                         .with(jwt().jwt(builder -> builder.subject(savedUser.getId().toString()))))
                 .andExpect(status().isBadRequest());
     }
@@ -249,11 +232,8 @@ class UserControllerIT extends BaseIntegrationTest {
     @Test
     @DisplayName("Should return 400 Bad Request when file size exceeds maximum allowed size")
     void shouldReturnBadRequestWhenFileSizeExceedsLimit() throws Exception {
-        // ARRANGE
         User savedUser = createAndSaveUser("User With Large File", "largefile@email.com");
-
-        // Create a file larger than 5MB (5MB = 5 * 1024 * 1024 bytes)
-        byte[] largeContent = new byte[6 * 1024 * 1024]; // 6MB
+        byte[] largeContent = new byte[6 * 1024 * 1024];
         MockMultipartFile largeFile = new MockMultipartFile(
                 "file",
                 "large-image.jpg",
@@ -261,35 +241,32 @@ class UserControllerIT extends BaseIntegrationTest {
                 largeContent
         );
 
-        // ACT & ASSERT
         mockMvc.perform(multipart("/api/v1/users/{userId}/photo", savedUser.getId())
                         .file(largeFile)
-                        .with(request -> { request.setMethod("PATCH"); return request; })
+                        .with(request -> {
+                            request.setMethod("PATCH");
+                            return request;
+                        })
                         .with(jwt().jwt(builder -> builder.subject(savedUser.getId().toString()))))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
-                .andExpect(jsonPath("$.message").value(org.hamcrest.Matchers.containsString("File size exceeds")));
-
+                .andExpect(jsonPath("$.message").value(containsString("File size exceeds")));
     }
 
     @Test
     @DisplayName("Should return a paginated list of users when searching by name (Admin Only)")
     void shouldSearchUsersByNameSuccessfully() throws Exception {
-        // ARRANGE
         String uniquePrefix = "SearchTarget";
 
         createAndSaveUser(uniquePrefix + " Admin", "target.admin@maranatha.com", UserRole.ADMIN);
         createAndSaveUser("Lucas Member", "lucas.target@email.com", UserRole.MEMBER);
         createAndSaveUser(uniquePrefix + " User", "target.user@email.com", UserRole.MEMBER);
 
-        // ACT
         mockMvc.perform(get("/api/v1/users/search")
                         .param("query", uniquePrefix)
                         .param("page", "0")
                         .param("size", "10")
                         .with(jwt().jwt(builder -> builder.claim("scope", "ADMIN"))))
-
-                // ASSERT
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content").isArray())
                 .andExpect(jsonPath("$.content.length()").value(2))
@@ -301,24 +278,18 @@ class UserControllerIT extends BaseIntegrationTest {
     @Test
     @DisplayName("Should return all users when search query is empty (Admin Only)")
     void shouldReturnAllUsersWhenQueryIsEmpty() throws Exception {
-        // ARRANGE
         createAndSaveUser("User One", "one@email.com", UserRole.MEMBER);
         createAndSaveUser("User Two", "two@email.com", UserRole.MEMBER);
 
-        // ACT
         mockMvc.perform(get("/api/v1/users/search")
-                        // Sem query param
                         .with(jwt().jwt(builder -> builder.claim("scope", "ADMIN"))))
-
-                // ASSERT
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.page.totalElements").value(org.hamcrest.Matchers.greaterThanOrEqualTo(2)));
+                .andExpect(jsonPath("$.page.totalElements").value(greaterThanOrEqualTo(2)));
     }
 
     @Test
     @DisplayName("Should return empty page when no user matches the search query")
     void shouldReturnEmptyPageWhenNoMatch() throws Exception {
-        // ACT & ASSERT
         mockMvc.perform(get("/api/v1/users/search")
                         .param("query", "XyzNonExistentUniqueName123")
                         .with(jwt().jwt(builder -> builder.claim("scope", "ADMIN"))))
@@ -330,10 +301,8 @@ class UserControllerIT extends BaseIntegrationTest {
     @Test
     @DisplayName("Should return 403 Forbidden when non-admin user tries to search")
     void shouldReturnForbiddenWhenNonAdminSearches() throws Exception {
-        // ARRANGE
         User member = createAndSaveUser("Member User", "member.search@email.com", UserRole.MEMBER);
 
-        // ACT & ASSERT
         mockMvc.perform(get("/api/v1/users/search")
                         .param("query", "Matheus")
                         .with(jwt().jwt(builder -> builder.subject(member.getId().toString())
@@ -344,14 +313,85 @@ class UserControllerIT extends BaseIntegrationTest {
     @Test
     @DisplayName("Should return 401 Unauthorized when searching without token")
     void shouldReturnUnauthorizedWhenSearchingWithoutToken() throws Exception {
-        // ACT & ASSERT
         mockMvc.perform(get("/api/v1/users/search")
                         .param("query", "Matheus")
-                        .contentType(MediaType.APPLICATION_JSON)) // No JWT provided
+                        .contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isUnauthorized());
     }
 
-    // Helper Methods
+    @Test
+    @DisplayName("Should return all users paginated for admin")
+    void shouldReturnAllUsersPaginatedForAdmin() throws Exception {
+        createAndSaveUser("All Users Admin", "all.admin@email.com", UserRole.ADMIN);
+        createAndSaveUser("All Users Member", "all.member@email.com", UserRole.MEMBER);
+
+        mockMvc.perform(get("/api/v1/users")
+                        .param("page", "0")
+                        .param("size", "10")
+                        .with(jwt().jwt(builder -> builder.claim("scope", "ADMIN"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content").isArray())
+                .andExpect(jsonPath("$.page.totalElements").value(greaterThanOrEqualTo(2)));
+    }
+
+    @Test
+    @DisplayName("Should return 403 Forbidden when non-admin user tries to list all users")
+    void shouldReturnForbiddenWhenNonAdminListsAllUsers() throws Exception {
+        User member = createAndSaveUser("Member User List", "member.list@email.com", UserRole.MEMBER);
+
+        mockMvc.perform(get("/api/v1/users")
+                        .with(jwt().jwt(builder -> builder.subject(member.getId().toString())
+                                .claim("scope", "MEMBER"))))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @DisplayName("Should return public user summary by id")
+    void shouldReturnPublicUserSummaryById() throws Exception {
+        User savedUser = createAndSaveUser("Public User", "public.user@email.com");
+
+        mockMvc.perform(get("/api/v1/users/{userId}", savedUser.getId())
+                        .with(jwt()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(savedUser.getId().toString()))
+                .andExpect(jsonPath("$.fullName").value("Public User"))
+                .andExpect(jsonPath("$.profileImageUrl", containsString("defaults/user-avatar.png")));
+    }
+
+    @Test
+    @DisplayName("Should return 404 when public user summary id does not exist")
+    void shouldReturnNotFoundWhenPublicUserSummaryIdDoesNotExist() throws Exception {
+        mockMvc.perform(get("/api/v1/users/{userId}", UUID.randomUUID())
+                        .with(jwt()))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @DisplayName("Should return detailed user data by id for admin")
+    void shouldReturnDetailedUserDataByIdForAdmin() throws Exception {
+        User savedUser = createAndSaveUser("Detail User", "detail.user@email.com");
+        savedUser.setCpf("12345678901");
+        userRepositoryPort.save(savedUser);
+
+        mockMvc.perform(get("/api/v1/users/details/{userId}", savedUser.getId())
+                        .with(jwt().jwt(builder -> builder.claim("scope", "ADMIN"))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(savedUser.getId().toString()))
+                .andExpect(jsonPath("$.fullName").value("Detail User"))
+                .andExpect(jsonPath("$.cpf").value("***.***.789-**"));
+    }
+
+    @Test
+    @DisplayName("Should return 403 when non-admin requests detailed user data by id")
+    void shouldReturnForbiddenWhenNonAdminRequestsDetailedUserDataById() throws Exception {
+        User savedUser = createAndSaveUser("Detail Forbidden", "detail.forbidden@email.com");
+        User member = createAndSaveUser("Member Detail", "member.detail@email.com", UserRole.MEMBER);
+
+        mockMvc.perform(get("/api/v1/users/details/{userId}", savedUser.getId())
+                        .with(jwt().jwt(builder -> builder.subject(member.getId().toString())
+                                .claim("scope", "MEMBER"))))
+                .andExpect(status().isForbidden());
+    }
 
     private User createAndSaveUser(String name, String email, UserRole role) {
         User user = new User();
@@ -368,5 +408,4 @@ class UserControllerIT extends BaseIntegrationTest {
     private User createAndSaveUser(String name, String email) {
         return createAndSaveUser(name, email, UserRole.MEMBER);
     }
-
 }

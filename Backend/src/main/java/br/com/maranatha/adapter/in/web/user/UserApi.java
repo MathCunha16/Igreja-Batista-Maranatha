@@ -4,6 +4,7 @@ import br.com.maranatha.adapter.in.web.exception.ApiErrorResponse;
 import br.com.maranatha.adapter.in.web.user.dto.CreateUserRequest;
 import br.com.maranatha.adapter.in.web.user.dto.CreateUserResponse;
 import br.com.maranatha.adapter.in.web.user.dto.UploadPhotoResponse;
+import br.com.maranatha.adapter.in.web.user.dto.UserDetailResponse;
 import br.com.maranatha.adapter.in.web.user.dto.UserSummaryResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -22,10 +23,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.util.UriComponentsBuilder;
 
-import java.io.IOException;
 import java.util.UUID;
 
-@Tag(name = "User Management", description = "Endpoints for user registration, profile retrieval, and photo upload.")
+@Tag(name = "User Management", description = "Endpoints for user registration, profile retrieval, photo upload, listing, and admin user details.")
 @SuppressWarnings("unused")
 public interface UserApi {
 
@@ -52,7 +52,7 @@ public interface UserApi {
     ResponseEntity<UserSummaryResponse> getMe(@Parameter(hidden = true) Jwt jwt);
 
     @Operation(summary = "Upload profile photo",
-            description = "Uploads a profile picture for the user. Allowed formats: JPEG, PNG. Max size is configured in application properties.")
+            description = "Uploads a profile picture for the user. Allowed formats: JPEG, PNG and JPG. Maximum size is 5 MB.")
     @SecurityRequirement(name = "bearer-jwt")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Photo uploaded successfully"),
@@ -67,7 +67,7 @@ public interface UserApi {
     ResponseEntity<UploadPhotoResponse> uploadPhoto(
             @Parameter(description = "UUID of the user") UUID userId,
             @Parameter(description = "Image file (JPEG/PNG)", content = @Content(mediaType = MediaType.MULTIPART_FORM_DATA_VALUE)) MultipartFile file
-    ) throws IOException;
+    );
 
     @Operation(
             summary = "Search users (Admin only)",
@@ -91,5 +91,52 @@ public interface UserApi {
 
             @Parameter(description = "Items per page", example = "10")
             @RequestParam(defaultValue = "10") int size
+    );
+
+    @Operation(
+            summary = "List all users (Admin only)",
+            description = "Returns a paginated list with all registered users. **Restricted to Administrators.**"
+    )
+    @SecurityRequirement(name = "bearer-jwt")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Page retrieved successfully"),
+            @ApiResponse(responseCode = "401", description = "Unauthorized (Invalid token)", content = @Content),
+            @ApiResponse(responseCode = "403", description = "Forbidden (User is not an Admin)", content = @Content)
+    })
+    ResponseEntity<Page<UserSummaryResponse>> getAllUsers(
+            @Parameter(description = "Page number (0..N)", example = "0")
+            @RequestParam(defaultValue = "0") int page,
+
+            @Parameter(description = "Items per page", example = "10")
+            @RequestParam(defaultValue = "10") int size
+    );
+
+    @Operation(
+            summary = "Get user summary by ID",
+            description = "Returns the public summary information of a user by ID."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "User found successfully"),
+            @ApiResponse(responseCode = "404", description = "User not found",
+                    content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
+    })
+    ResponseEntity<UserSummaryResponse> getUserById(
+            @Parameter(description = "UUID of the user") UUID userId
+    );
+
+    @Operation(
+            summary = "Get user details by ID (Admin only)",
+            description = "Returns detailed user information, including masked CPF. **Restricted to Administrators.**"
+    )
+    @SecurityRequirement(name = "bearer-jwt")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "User found successfully"),
+            @ApiResponse(responseCode = "401", description = "Unauthorized (Invalid token)", content = @Content),
+            @ApiResponse(responseCode = "403", description = "Forbidden (User is not an Admin)", content = @Content),
+            @ApiResponse(responseCode = "404", description = "User not found",
+                    content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
+    })
+    ResponseEntity<UserDetailResponse> getUserByIdAdminsOnly(
+            @Parameter(description = "UUID of the user") UUID userId
     );
 }

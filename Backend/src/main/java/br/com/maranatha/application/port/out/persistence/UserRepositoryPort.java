@@ -15,6 +15,8 @@ public interface UserRepositoryPort {
 
     List<User> findAllById(List<UUID> ids);
 
+    Page<User> findAll(int page, int size);
+
     Optional<User> findByEmail(String email);
 
     boolean existsByEmail(String email);

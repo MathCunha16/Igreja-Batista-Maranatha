@@ -1,18 +1,18 @@
 package br.com.maranatha.application.impl.user;
 
 import br.com.maranatha.application.exception.ResourceNotFoundException;
-import br.com.maranatha.application.port.in.user.GetUserSummaryUseCase;
+import br.com.maranatha.application.port.in.user.GetUserByIdUseCase;
 import br.com.maranatha.application.port.out.persistence.UserRepositoryPort;
 import br.com.maranatha.domain.model.User;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 
-public class GetUserSummaryImpl implements GetUserSummaryUseCase {
+public class GetUserByIdImpl implements GetUserByIdUseCase {
 
     private final UserRepositoryPort userRepositoryPort;
 
-    public GetUserSummaryImpl(UserRepositoryPort userRepositoryPort) {
+    public GetUserByIdImpl(UserRepositoryPort userRepositoryPort) {
         this.userRepositoryPort = userRepositoryPort;
     }
 
