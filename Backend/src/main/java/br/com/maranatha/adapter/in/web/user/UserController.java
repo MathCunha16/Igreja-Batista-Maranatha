@@ -16,6 +16,7 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.net.URI;
+import java.util.Arrays;
 import java.util.UUID;
 
 @RestController
@@ -27,19 +28,22 @@ public class UserController implements UserApi{
     private final UploadUserPhotoUseCase uploadUserPhotoUseCase;
     private final SearchUsersUseCase searchUsersUseCase;
     private final GetAllUsersUseCase getAllUsersUseCase;
+    private final GetUserDetailsUseCase getUserDetailsUseCase;
+    private final UpdateUserUseCase updateUserUseCase;
     private final UserWebMapper userWebMapper;
     private final UriLocationBuilderHelper uriLocationBuilderHelper;
 
-    public UserController(CreateUserUseCase createUserUseCase, GetUserByIdUseCase getUserByIdUseCase, UploadUserPhotoUseCase uploadUserPhotoUseCase, SearchUsersUseCase searchUsersUseCase, GetAllUsersUseCase getAllUsersUseCase, UserWebMapper userWebMapper, UriLocationBuilderHelper uriLocationBuilderHelper) {
+    public UserController(CreateUserUseCase createUserUseCase, GetUserByIdUseCase getUserByIdUseCase, UploadUserPhotoUseCase uploadUserPhotoUseCase, SearchUsersUseCase searchUsersUseCase, GetAllUsersUseCase getAllUsersUseCase, GetUserDetailsUseCase getUserDetailsUseCase, UpdateUserUseCase updateUserUseCase, UserWebMapper userWebMapper, UriLocationBuilderHelper uriLocationBuilderHelper) {
         this.createUserUseCase = createUserUseCase;
         this.getUserByIdUseCase = getUserByIdUseCase;
         this.uploadUserPhotoUseCase = uploadUserPhotoUseCase;
         this.searchUsersUseCase = searchUsersUseCase;
         this.getAllUsersUseCase = getAllUsersUseCase;
+        this.getUserDetailsUseCase = getUserDetailsUseCase;
+        this.updateUserUseCase = updateUserUseCase;
         this.userWebMapper = userWebMapper;
         this.uriLocationBuilderHelper = uriLocationBuilderHelper;
     }
-
 
     @PostMapping
     @Override
@@ -105,9 +109,35 @@ public class UserController implements UserApi{
     }
 
     @GetMapping("details/{userId}")
-    @PreAuthorize("hasAuthority('SCOPE_ADMIN')")
-    public ResponseEntity<UserDetailResponse> getUserByIdAdminsOnly(@PathVariable UUID userId) {
-        User user = getUserByIdUseCase.execute(userId);
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<UserDetailResponse> getUserDetails(
+            @PathVariable UUID userId,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+        UUID requesterId = UUID.fromString(jwt.getClaimAsString("sub"));
+        boolean isAdmin = isAdmin(jwt);
+        User user = getUserDetailsUseCase.execute(requesterId, userId, isAdmin);
         return ResponseEntity.ok(userWebMapper.toDetailResponse(user));
+    }
+
+    @PatchMapping("/me")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<UserDetailResponse> updateUser(
+            @AuthenticationPrincipal Jwt jwt,
+            @RequestBody @Valid UpdateUserRequest request
+    ){
+        UUID requesterId = UUID.fromString(jwt.getClaimAsString("sub"));
+        UpdateUserCommand command = userWebMapper.toUpdateCommand(request, requesterId);
+        User updatedUser = updateUserUseCase.execute(command);
+        return ResponseEntity.ok(userWebMapper.toDetailResponse(updatedUser));
+    }
+
+    private boolean isAdmin(Jwt jwt) {
+        String scope = jwt.getClaimAsString("scope");
+        if (scope == null || scope.isBlank()) {
+            return false;
+        }
+
+        return Arrays.asList(scope.split("\\s+")).contains("ADMIN");
     }
 }

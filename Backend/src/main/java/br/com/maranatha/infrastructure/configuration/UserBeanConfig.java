@@ -48,4 +48,14 @@ public class UserBeanConfig {
     public GetAllUsersUseCase getAllUsersUseCase(UserRepositoryPort userRepositoryPort) {
         return new GetAllUsersImpl(userRepositoryPort);
     }
+
+    @Bean
+    public GetUserDetailsUseCase getUserDetailsUseCase(UserRepositoryPort userRepositoryPort){
+        return new GetUserDetailsImpl(userRepositoryPort);
+    }
+
+    @Bean
+    public UpdateUserUseCase updateUserUseCase(UserRepositoryPort userRepositoryPort, PasswordEncoderPort passwordEncoderPort){
+        return new UpdateUserImpl(userRepositoryPort, passwordEncoderPort);
+    }
 }

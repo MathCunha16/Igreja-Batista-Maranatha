@@ -1,7 +1,7 @@
 import { AppShell, Burger, Group, NavLink, Title, UnstyledButton, Text, Avatar, Button } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { Link, Outlet, useLocation } from '@tanstack/react-router';
-import { IconVideo, IconLayoutDashboard, IconLogout, IconArrowLeft, IconMusic, IconHeartHandshake, IconBell } from '@tabler/icons-react';
+import { IconVideo, IconLayoutDashboard, IconLogout, IconArrowLeft, IconMusic, IconHeartHandshake, IconBell, IconUsersGroup } from '@tabler/icons-react';
 import { useUserProfile } from '@/features/users/hooks/useUserProfile';
 import { useAuthStore } from '@/store/useAuthStore';
 
@@ -11,6 +11,7 @@ const navData = [
   { icon: IconMusic, label: 'Músicas', to: '/admin/musicas' },
   { icon: IconBell, label: 'Avisos', to: '/admin/avisos' },
   { icon: IconHeartHandshake, label: 'Orações', to: '/admin/oracao' },
+  { icon: IconUsersGroup, label: 'Usuários', to: '/admin/usuarios' },
   // Future endpoints
   // { icon: IconCalendarEvent, label: 'Eventos', to: '/admin/eventos' },
   // { icon: IconUsers, label: 'Ministérios', to: '/admin/ministerios' },
@@ -19,7 +20,6 @@ const navData = [
 export function AdminLayout() {
   const [opened, { toggle }] = useDisclosure();
   const { data: user } = useUserProfile();
-  const logout = useAuthStore(state => state.logout);
   const location = useLocation();
 
   if (!user || user.role !== 'ADMIN') {
@@ -81,7 +81,8 @@ export function AdminLayout() {
             </div>
           </Group>
           <UnstyledButton 
-            onClick={logout}
+            component={Link as any}
+            to="/"
             style={{ 
               width: '100%', 
               padding: '10px 16px', 
