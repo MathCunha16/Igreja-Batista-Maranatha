@@ -5,6 +5,7 @@ import br.com.maranatha.domain.model.User;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -37,6 +38,13 @@ public class UserPersistenceAdapter implements UserRepositoryPort {
     @Override
     public List<User> findAllById(List<UUID> ids) {
         return springDataUserRepository.findAllById(ids).stream().map(userMapper::toDomain).toList();
+    }
+
+    @Override
+    public Page<User> findAll(int page, int size) {
+        Pageable pageable = PageRequest.of(page, size).withSort(Sort.by("createdAt").descending());
+        Page<UserEntity> entities = springDataUserRepository.findAll(pageable);
+        return entities.map(userMapper::toDomain);
     }
 
     @Override

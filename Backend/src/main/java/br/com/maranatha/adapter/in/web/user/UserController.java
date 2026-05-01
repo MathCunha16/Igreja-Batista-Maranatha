@@ -1,17 +1,11 @@
 package br.com.maranatha.adapter.in.web.user;
 
-import br.com.maranatha.adapter.in.web.user.dto.CreateUserRequest;
-import br.com.maranatha.adapter.in.web.user.dto.CreateUserResponse;
-import br.com.maranatha.adapter.in.web.user.dto.UploadPhotoResponse;
-import br.com.maranatha.adapter.in.web.user.dto.UserSummaryResponse;
+import br.com.maranatha.adapter.in.web.user.dto.*;
 import br.com.maranatha.adapter.in.web.util.UriLocationBuilderHelper;
-import br.com.maranatha.application.exception.InvalidImageException;
 import br.com.maranatha.application.port.in.user.*;
 import br.com.maranatha.domain.model.User;
-import br.com.maranatha.infrastructure.configuration.properties.StorageProperties;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -19,12 +13,10 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.util.UriComponentsBuilder;
 
-import java.io.IOException;
 import java.net.URI;
-import java.util.List;
+import java.util.Arrays;
 import java.util.UUID;
 
 @RestController
@@ -32,24 +24,23 @@ import java.util.UUID;
 public class UserController implements UserApi{
 
     private final CreateUserUseCase createUserUseCase;
-    private final GetUserSummaryUseCase getUserSummaryUseCase;
+    private final GetUserByIdUseCase getUserByIdUseCase;
     private final UploadUserPhotoUseCase uploadUserPhotoUseCase;
     private final SearchUsersUseCase searchUsersUseCase;
-    private final StorageProperties storageProperties;
+    private final GetAllUsersUseCase getAllUsersUseCase;
+    private final GetUserDetailsUseCase getUserDetailsUseCase;
+    private final UpdateUserUseCase updateUserUseCase;
     private final UserWebMapper userWebMapper;
     private final UriLocationBuilderHelper uriLocationBuilderHelper;
 
-    // defining allowed types of images for user profile pictures
-    private static final List<String> ALLOWED_TYPES = List.of("image/jpeg", "image/png", "image/jpg");
-    // maximum file size allowed for user profile pictures (5MB)
-    private static final long MAX_FILE_SIZE = 5L * 1024L * 1024L; // 5MB in bytes
-
-    public UserController(CreateUserUseCase createUserUseCase, GetUserSummaryUseCase getUserSummaryUseCase, UploadUserPhotoUseCase uploadUserPhotoUseCase, SearchUsersUseCase searchUsersUseCase, StorageProperties storageProperties, UserWebMapper userWebMapper, UriLocationBuilderHelper uriLocationBuilderHelper) {
+    public UserController(CreateUserUseCase createUserUseCase, GetUserByIdUseCase getUserByIdUseCase, UploadUserPhotoUseCase uploadUserPhotoUseCase, SearchUsersUseCase searchUsersUseCase, GetAllUsersUseCase getAllUsersUseCase, GetUserDetailsUseCase getUserDetailsUseCase, UpdateUserUseCase updateUserUseCase, UserWebMapper userWebMapper, UriLocationBuilderHelper uriLocationBuilderHelper) {
         this.createUserUseCase = createUserUseCase;
-        this.getUserSummaryUseCase = getUserSummaryUseCase;
+        this.getUserByIdUseCase = getUserByIdUseCase;
         this.uploadUserPhotoUseCase = uploadUserPhotoUseCase;
         this.searchUsersUseCase = searchUsersUseCase;
-        this.storageProperties = storageProperties;
+        this.getAllUsersUseCase = getAllUsersUseCase;
+        this.getUserDetailsUseCase = getUserDetailsUseCase;
+        this.updateUserUseCase = updateUserUseCase;
         this.userWebMapper = userWebMapper;
         this.uriLocationBuilderHelper = uriLocationBuilderHelper;
     }
@@ -72,7 +63,7 @@ public class UserController implements UserApi{
     @Override
     public ResponseEntity<UserSummaryResponse> getMe(@AuthenticationPrincipal Jwt jwt) {
         UUID userId = UUID.fromString(jwt.getSubject());
-        User user = getUserSummaryUseCase.execute(userId);
+        User user = getUserByIdUseCase.execute(userId);
         UserSummaryResponse response = userWebMapper.toSummaryResponse(user);
         return ResponseEntity.ok(response);
     }
@@ -82,35 +73,10 @@ public class UserController implements UserApi{
     @Override
     public ResponseEntity<UploadPhotoResponse> uploadPhoto(@PathVariable UUID userId,
                                                            @RequestParam("file") MultipartFile file
-    ) throws IOException {
-
-        if (file == null || file.isEmpty()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "File cannot be empty");
-        }
-
-        if (file.getSize() > MAX_FILE_SIZE) {
-            throw new InvalidImageException(String.format("File size exceeds maximum allowed size of %d MB",
-                    MAX_FILE_SIZE / (1024 * 1024)));
-        }
-
-        String contentType = file.getContentType();
-        if (contentType == null || !ALLOWED_TYPES.contains(contentType)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unsupported media type");
-        }
-
-        String objectKey = uploadUserPhotoUseCase.execute(
-                userId,
-                file.getInputStream(),
-                file.getContentType(),
-                file.getOriginalFilename()
-        );
-
-        String baseUrl = storageProperties.getPublicUrl();
-        if (baseUrl.endsWith("/")) { // Clean a possible solitary '/' at the end of the url
-            baseUrl = baseUrl.substring(0, baseUrl.length() - 1);
-        }
-
-        return ResponseEntity.ok(new UploadPhotoResponse(baseUrl + "/" + objectKey));
+    ) {
+        UploadUserPhotoCommand command = new UploadUserPhotoCommand(userId, file);
+        UploadUserPhotoResult result = uploadUserPhotoUseCase.execute(command);
+        return ResponseEntity.ok(userWebMapper.toUploadPhotoResponse(result));
     }
 
     @GetMapping("/search")
@@ -124,5 +90,54 @@ public class UserController implements UserApi{
         SearchUsersQuery searchQuery = new SearchUsersQuery(query, page, size);
         Page<User> users = searchUsersUseCase.execute(searchQuery);
         return ResponseEntity.ok(users.map(userWebMapper::toSummaryResponse));
+    }
+
+    @GetMapping
+    @PreAuthorize("hasAuthority('SCOPE_ADMIN')")
+    public ResponseEntity<Page<UserSummaryResponse>> getAllUsers(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size)
+    {
+        Page<User> users = getAllUsersUseCase.execute(page, size);
+        return ResponseEntity.ok(users.map(userWebMapper::toSummaryResponse));
+    }
+
+    @GetMapping("/{userId}")
+    public ResponseEntity<UserSummaryResponse> getUserById(@PathVariable UUID userId) {
+        User user = getUserByIdUseCase.execute(userId);
+        return ResponseEntity.ok(userWebMapper.toSummaryResponse(user));
+    }
+
+    @GetMapping("details/{userId}")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<UserDetailResponse> getUserDetails(
+            @PathVariable UUID userId,
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+        UUID requesterId = UUID.fromString(jwt.getClaimAsString("sub"));
+        boolean isAdmin = isAdmin(jwt);
+        User user = getUserDetailsUseCase.execute(requesterId, userId, isAdmin);
+        return ResponseEntity.ok(userWebMapper.toDetailResponse(user));
+    }
+
+    @PatchMapping("/me")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<UserDetailResponse> updateUser(
+            @AuthenticationPrincipal Jwt jwt,
+            @RequestBody @Valid UpdateUserRequest request
+    ){
+        UUID requesterId = UUID.fromString(jwt.getClaimAsString("sub"));
+        UpdateUserCommand command = userWebMapper.toUpdateCommand(request, requesterId);
+        User updatedUser = updateUserUseCase.execute(command);
+        return ResponseEntity.ok(userWebMapper.toDetailResponse(updatedUser));
+    }
+
+    private boolean isAdmin(Jwt jwt) {
+        String scope = jwt.getClaimAsString("scope");
+        if (scope == null || scope.isBlank()) {
+            return false;
+        }
+
+        return Arrays.asList(scope.split("\\s+")).contains("ADMIN");
     }
 }

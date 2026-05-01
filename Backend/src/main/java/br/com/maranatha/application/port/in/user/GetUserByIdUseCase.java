@@ -4,6 +4,6 @@ import br.com.maranatha.domain.model.User;
 
 import java.util.UUID;
 
-public interface GetUserSummaryUseCase {
+public interface GetUserByIdUseCase {
     User execute(UUID userId);
 }

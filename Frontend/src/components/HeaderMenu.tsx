@@ -24,6 +24,7 @@ import classes from "./HeaderMenu.module.css";
 
 import { useAuthStore } from "../store/useAuthStore";
 import { useUserProfile } from "@/features/users/hooks/useUserProfile";
+import { useQueryClient } from "@tanstack/react-query";
 
 const links = [
   { link: "/", label: "Início" },
@@ -41,6 +42,7 @@ export function HeaderMenu() {
   const [userMenuOpened, setUserMenuOpened] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
+  const queryClient = useQueryClient();
   
   const authStore = useAuthStore();
   
@@ -147,7 +149,11 @@ export function HeaderMenu() {
               {isAuthenticated ? (
                 <>
                   <Menu.Label>Conta</Menu.Label>
-                  <Menu.Item leftSection={<IconUser size={16} stroke={1.5} />}>
+                  <Menu.Item
+                    component={RouterNavLink as any}
+                    to="/perfil"
+                    leftSection={<IconUser size={16} stroke={1.5} />}
+                  >
                     Meu Perfil
                   </Menu.Item>
                   {userProfile?.role === 'ADMIN' && (
@@ -169,7 +175,10 @@ export function HeaderMenu() {
                   <Menu.Item
                     color="red"
                     leftSection={<IconLogout size={16} stroke={1.5} />}
-                    onClick={() => authStore.logout()}
+                    onClick={() => {
+                      authStore.logout();
+                      queryClient.clear();
+                    }}
                   >
                     Sair
                   </Menu.Item>

@@ -1,15 +1,16 @@
 package br.com.maranatha.adapter.in.web.user;
 
-import br.com.maranatha.adapter.in.web.user.dto.CreateUserRequest;
-import br.com.maranatha.adapter.in.web.user.dto.CreateUserResponse;
-import br.com.maranatha.adapter.in.web.user.dto.UserDetailResponse;
-import br.com.maranatha.adapter.in.web.user.dto.UserSummaryResponse;
 import br.com.maranatha.adapter.in.web.UrlMapperConfig;
+import br.com.maranatha.adapter.in.web.user.dto.*;
 import br.com.maranatha.application.port.in.user.CreateUserCommand;
+import br.com.maranatha.application.port.in.user.UpdateUserCommand;
+import br.com.maranatha.application.port.in.user.UploadUserPhotoResult;
 import br.com.maranatha.domain.model.User;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.Named;
+
+import java.util.UUID;
 
 @Mapper(componentModel = "spring", uses = UrlMapperConfig.class)
 public abstract class UserWebMapper {
@@ -25,6 +26,12 @@ public abstract class UserWebMapper {
 
     @Mapping(target = "profileImageUrl", source = "profileImageKey", qualifiedByName = "fullUrl")
     public abstract UserSummaryResponse toSummaryResponse(User user);
+
+    @Mapping(target = "profilePictureUrl", source = "photoUrl", qualifiedByName = "fullUrl")
+    public abstract UploadPhotoResponse toUploadPhotoResponse(UploadUserPhotoResult result);
+
+    @Mapping(target = "requesterId", source = "requesterId")
+    public abstract UpdateUserCommand toUpdateCommand(UpdateUserRequest request, UUID requesterId);
 
     // ---- Mask CPF ----
     @Named("maskCpf")

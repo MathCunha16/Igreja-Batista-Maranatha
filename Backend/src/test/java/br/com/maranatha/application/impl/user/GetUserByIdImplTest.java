@@ -17,13 +17,13 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-class GetUserSummaryImplTest {
+class GetUserByIdImplTest {
 
     @Mock
     UserRepositoryPort userRepositoryPort;
 
     @InjectMocks
-    private GetUserSummaryImpl useCase;
+    private GetUserByIdImpl useCase;
 
     @Test
     @DisplayName("Should Return user successfully when user exists")
