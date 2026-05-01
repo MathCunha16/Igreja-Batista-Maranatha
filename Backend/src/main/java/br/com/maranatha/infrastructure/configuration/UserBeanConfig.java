@@ -27,7 +27,7 @@ public class UserBeanConfig {
     }
 
     @Bean
-    public GetUserByIdUseCase getUserSummaryUseCase(UserRepositoryPort userRepositoryPort) {
+    public GetUserByIdUseCase getUserByIdUseCase(UserRepositoryPort userRepositoryPort) {
         return new GetUserByIdImpl(userRepositoryPort);
     }
 

@@ -1,9 +1,8 @@
-import { createLazyFileRoute, redirect } from '@tanstack/react-router';
+import { createLazyFileRoute } from '@tanstack/react-router';
 import { lazy, Suspense } from 'react';
 import { HeaderMenu } from '@/components/HeaderMenu';
 import { Footer } from '@/components/Footer';
 import { Container, Title, Center, Loader, Text } from '@mantine/core';
-import { IconUser } from '@tabler/icons-react';
 import classes from './perfil.module.css';
 
 export const Route = createLazyFileRoute('/perfil/')({
