@@ -7,7 +7,7 @@ import java.util.UUID;
 public record MinistryMemberOutput(
         UUID userId,
         String fullName,
-        String profileImageKey,
+        String profileImageUrl,
         MinistryRole role,
         LocalDateTime joinedAt
 ) {}

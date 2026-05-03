@@ -7,6 +7,7 @@ import {
   IconChevronDown,
   IconUserPlus,
   IconLayoutDashboard,
+  IconBuildingChurch,
 } from "@tabler/icons-react";
 import cx from "clsx";
 import {
@@ -155,6 +156,13 @@ export function HeaderMenu() {
                     leftSection={<IconUser size={16} stroke={1.5} />}
                   >
                     Meu Perfil
+                  </Menu.Item>
+                  <Menu.Item
+                    component={RouterNavLink as any}
+                    to="/perfil/ministerios"
+                    leftSection={<IconBuildingChurch size={16} stroke={1.5} />}
+                  >
+                    Meus Ministérios
                   </Menu.Item>
                   {userProfile?.role === 'ADMIN' && (
                     <Menu.Item

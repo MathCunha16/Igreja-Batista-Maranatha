@@ -75,8 +75,9 @@ api.interceptors.response.use(
         localStorage.removeItem('auth-storage');
         isRefreshing = false;
         
-        // Reload to clean up state. This avoids breaking public pages!
-        window.location.reload(); 
+        // If we originally sent a token, we might want to let the app know it expired.
+        // However, we shouldn't force a reload because it causes infinite loops 
+        // when unauthenticated users hit protected endpoints by accident.
         return Promise.reject(error);
       }
 
@@ -106,9 +107,15 @@ api.interceptors.response.use(
         // Refresh token failed/expired! Clear auth state
         localStorage.removeItem('auth-storage');
         
-        // If we are already on a public page, this reload will make it work again without auth
-        window.location.reload();
+        // Dispatch custom event if we want the app to handle logout gracefully
+        window.dispatchEvent(new Event('auth-expired'));
         return Promise.reject(err);
+      }
+    }
+
+    if (error.code === 'ERR_NETWORK' || error.response?.status === 503) {
+      if (typeof window !== 'undefined' && window.location.pathname !== '/503') {
+        window.location.href = '/503';
       }
     }
 

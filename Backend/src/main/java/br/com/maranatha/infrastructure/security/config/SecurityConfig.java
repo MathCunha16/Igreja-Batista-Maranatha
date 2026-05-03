@@ -61,6 +61,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/v1/users").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/prayer-requests").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/albums/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/ministries/my-ministries").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/ministries/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/notices/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/events/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/cultos/**").permitAll()

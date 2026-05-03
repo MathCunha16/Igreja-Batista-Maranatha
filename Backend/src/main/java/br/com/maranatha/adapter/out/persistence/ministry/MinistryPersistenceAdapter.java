@@ -1,5 +1,6 @@
 package br.com.maranatha.adapter.out.persistence.ministry;
 
+import br.com.maranatha.adapter.in.web.UrlMapperConfig;
 import br.com.maranatha.application.port.in.ministry.MinistryMemberOutput;
 import br.com.maranatha.application.port.out.persistence.MinistryRepositoryPort;
 import br.com.maranatha.domain.model.Ministry;
@@ -17,10 +18,16 @@ public class MinistryPersistenceAdapter implements MinistryRepositoryPort {
 
     private final SpringDataMinistryRepository springDataMinistryRepository;
     private final MinistryMapper mapper;
+    private final UrlMapperConfig urlMapperConfig;
 
-    public MinistryPersistenceAdapter(SpringDataMinistryRepository springDataMinistryRepository, MinistryMapper mapper) {
+    public MinistryPersistenceAdapter(
+            SpringDataMinistryRepository springDataMinistryRepository,
+            MinistryMapper mapper,
+            UrlMapperConfig urlMapperConfig
+    ) {
         this.springDataMinistryRepository = springDataMinistryRepository;
         this.mapper = mapper;
+        this.urlMapperConfig = urlMapperConfig;
     }
 
     @Override
@@ -51,8 +58,21 @@ public class MinistryPersistenceAdapter implements MinistryRepositoryPort {
 
     @Override
     public Page<MinistryMemberOutput> findMembersByMinistryId(UUID ministryId, int page, int size) {
-        Pageable pageable = PageRequest.of(page, size, Sort.by("joinedAt").descending());
-        return springDataMinistryRepository.findMembersByMinistryId(ministryId, pageable);
+        Pageable pageable = PageRequest.of(
+                page,
+                size,
+                Sort.by(
+                        Sort.Order.asc("role")
+                )
+        );
+        return springDataMinistryRepository.findMembersByMinistryId(ministryId, pageable)
+                .map(member -> new MinistryMemberOutput(
+                        member.userId(),
+                        member.fullName(),
+                        urlMapperConfig.getFullUrl(member.profileImageUrl()),
+                        member.role(),
+                        member.joinedAt()
+                ));
     }
 
     @Override
