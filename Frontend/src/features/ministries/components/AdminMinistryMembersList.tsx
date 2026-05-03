@@ -17,10 +17,10 @@ const MemberRow = ({ member, ministry, handleRemoveMember, handleUpdateRole, rem
   const { data: userSummary } = useQuery({
     queryKey: ['user-summary', userId],
     queryFn: () => usersApi.getById(userId),
-    enabled: !member.profileImageUrl && !member.profilePictureUrl,
+    enabled: !member.profileImageUrl && !member.profilePictureUrl && !member.profileImageKey,
   });
 
-  const photo = member.profileImageUrl || member.profilePictureUrl || userSummary?.profileImageUrl;
+  const photo = member.profileImageUrl || member.profilePictureUrl || member.profileImageKey || userSummary?.profileImageUrl;
 
   return (
     <Table.Tr>
