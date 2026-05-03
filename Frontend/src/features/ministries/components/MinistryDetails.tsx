@@ -1,6 +1,8 @@
 import React from 'react';
-import { Container, Title, Text, Avatar, Badge } from '@mantine/core';
+import { Container, Title, Text, Avatar, Badge, ActionIcon, Group } from '@mantine/core';
 import { useMinistry, useMinistryMembers } from '../hooks/useMinistries';
+import { IconArrowLeft } from '@tabler/icons-react';
+import { Link } from '@tanstack/react-router';
 import classes from './MinistryDetails.module.css';
 
 interface MinistryDetailsProps {
@@ -11,18 +13,19 @@ import { usersApi } from '@/features/users/api/usersApi';
 import { useQuery } from '@tanstack/react-query';
 
 const MemberItem = ({ member }: { member: any }) => {
-  const userId = member.userId || member.id;
-  const isAuthenticated = !!localStorage.getItem('auth-storage')?.includes('accessToken":"'); // Fast check without using hook inside map
+  const userId = member.userId;
+  const authStorageStr = typeof window !== 'undefined' ? localStorage.getItem('auth-storage') : null;
+  const isAuthenticated = !!(authStorageStr ? JSON.parse(authStorageStr)?.state?.accessToken : null);
 
   // Try to load user summary if photo is missing AND user is authenticated (users API is protected)
   const { data: userSummary } = useQuery({
     queryKey: ['user-summary', userId],
     queryFn: () => usersApi.getById(userId),
-    enabled: !member.profileImageUrl && !member.profilePictureUrl && isAuthenticated,
+    enabled: !member.profileImageUrl && isAuthenticated,
     retry: false,
   });
 
-  const photo = member.profileImageUrl || member.profilePictureUrl || userSummary?.profileImageUrl;
+  const photo = member.profileImageUrl || userSummary?.profileImageUrl;
 
   return (
     <div className={classes.memberCard}>
@@ -56,7 +59,19 @@ export const MinistryDetails: React.FC<MinistryDetailsProps> = ({ ministryId }) 
           style={{ backgroundImage: `url(${ministry.imageUrl || '/placeholder-ministry.jpg'})` }}
         />
         <div className={classes.overlay} />
-        <Container size="lg" className={classes.content}>
+        <Container size="lg" className={classes.content} style={{ width: '100%' }}>
+          <Group mb="xl">
+            <ActionIcon
+              component={Link}
+              to="/ministerios"
+              variant="white"
+              color="dark"
+              size="lg"
+              radius="xl"
+            >
+              <IconArrowLeft size={20} />
+            </ActionIcon>
+          </Group>
           <Text className={classes.label}>MINISTÉRIO</Text>
           <Title className={classes.title}>{ministry.name}</Title>
         </Container>
@@ -70,9 +85,10 @@ export const MinistryDetails: React.FC<MinistryDetailsProps> = ({ ministryId }) 
         </div>
 
         <Title className={classes.sectionTitle}>Membros do Ministério</Title>
+        
         <div className={classes.membersGrid}>
-          {membersData.content.map(member => (
-            <MemberItem key={member.id} member={member} />
+          {membersData.content.map((member: any) => (
+            <MemberItem key={member.userId} member={member} />
           ))}
           {membersData.content.length === 0 && (
             <Text c="dimmed">Nenhum membro listado neste ministério no momento.</Text>

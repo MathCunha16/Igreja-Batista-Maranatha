@@ -28,7 +28,7 @@ export const MinistryCard: React.FC<MinistryCardProps> = ({ ministry }) => {
         </Text>
         
         <div className={classes.footer}>
-          Conheça o ministério <IconArrowRight size={16} stroke={2.5} />
+          Ver mais informações <IconArrowRight size={16} stroke={2.5} />
         </div>
       </div>
     </Link>

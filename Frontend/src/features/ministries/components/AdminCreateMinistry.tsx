@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
-import { TextInput, Textarea, Button, Group, Title, Paper, FileInput, Select, Image } from '@mantine/core';
+import React, { useState, useMemo } from 'react';
+import { TextInput, Textarea, Button, Group, Title, Paper, FileInput, Select, Image, Avatar, Text, Loader } from '@mantine/core';
 import { useForm } from '@mantine/form';
+import { useDebouncedValue } from '@mantine/hooks';
 import { useNavigate } from '@tanstack/react-router';
 import { notifications } from '@mantine/notifications';
 import { useCreateMinistry } from '../hooks/useMinistries';
-import { useSuspenseQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { usersApi } from '@/features/users/api/usersApi';
 import { MinistryCropModal } from './MinistryCropModal';
 
@@ -17,16 +18,22 @@ export const AdminCreateMinistry: React.FC = () => {
   const [cropModalOpened, setCropModalOpened] = useState(false);
   const [selectedImageSrc, setSelectedImageSrc] = useState<string | null>(null);
 
-  // We need to fetch users to allow selecting a leader
-  const { data: usersData } = useSuspenseQuery({
-    queryKey: ['users', 0, 1000],
-    queryFn: () => usersApi.getAll(0, 1000)
+  const [search, setSearch] = useState('');
+  const [debouncedSearch] = useDebouncedValue(search, 300);
+
+  // Fetch users based on search
+  const { data: searchResults, isLoading: isSearching } = useQuery({
+    queryKey: ['users-search', debouncedSearch],
+    queryFn: () => usersApi.search(debouncedSearch, 0, 20),
+    enabled: debouncedSearch.length > 0,
   });
 
-  const usersOptions = usersData?.content.map(u => ({
-    value: u.id,
-    label: u.fullName
-  })) || [];
+  const usersOptions = useMemo(() => {
+    return (searchResults?.content || []).map(u => ({
+      value: u.id,
+      label: u.fullName
+    }));
+  }, [searchResults]);
 
   const form = useForm({
     initialValues: {
@@ -108,11 +115,25 @@ export const AdminCreateMinistry: React.FC = () => {
         
         <Select
           label="Líder do Ministério"
-          placeholder="Selecione o líder"
+          placeholder="Digite para buscar o líder..."
           data={usersOptions}
           mb="md"
           withAsterisk
           searchable
+          searchValue={search}
+          onSearchChange={setSearch}
+          rightSection={isSearching ? <Loader size="xs" /> : null}
+          nothingFoundMessage={search.length > 0 ? "Nenhum usuário encontrado" : "Digite para buscar..."}
+          filter={({ options }) => options} 
+          renderOption={({ option }) => {
+            const user = searchResults?.content.find(u => u.id === option.value);
+            return (
+              <Group gap="sm">
+                <Avatar src={user?.profileImageUrl} size="sm" radius="xl" />
+                <Text size="sm">{option.label}</Text>
+              </Group>
+            );
+          }}
           {...form.getInputProps('leaderId')}
         />
         

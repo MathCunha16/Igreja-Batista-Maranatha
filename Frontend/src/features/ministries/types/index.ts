@@ -29,7 +29,7 @@ export interface PagedMinistryResponse {
 export type MinistryRole = 'MINISTRY_LEADER' | 'MINISTRY_MEMBER';
 
 export interface MinistryMemberView {
-  id: string;
+  userId: string;
   fullName: string;
   profileImageUrl?: string;
   role: MinistryRole;

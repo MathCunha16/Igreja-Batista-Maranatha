@@ -13,14 +13,14 @@ interface Props {
 }
 
 const MemberRow = ({ member, ministry, handleRemoveMember, handleUpdateRole, removeMutation, updateRoleMutation }: any) => {
-  const userId = member.userId || member.id;
+  const userId = member.userId;
   const { data: userSummary } = useQuery({
     queryKey: ['user-summary', userId],
     queryFn: () => usersApi.getById(userId),
-    enabled: !member.profileImageUrl && !member.profilePictureUrl && !member.profileImageKey,
+    enabled: !member.profileImageUrl,
   });
 
-  const photo = member.profileImageUrl || member.profilePictureUrl || member.profileImageKey || userSummary?.profileImageUrl;
+  const photo = member.profileImageUrl || userSummary?.profileImageUrl;
 
   return (
     <Table.Tr>
@@ -85,8 +85,11 @@ export const AdminMinistryMembersList: React.FC<Props> = ({ ministryId }) => {
     placeholderData: (prev) => prev
   });
 
+  const { data: allMembersData } = useMinistryMembers(ministryId, 0, 1000);
+  const exclusionList = allMembersData?.content || membersData?.content || [];
+
   const availableUsers = usersData?.content.filter(
-    u => !membersData.content.find(m => m.id === u.id || (m as any).userId === u.id)
+    u => !exclusionList.find((m: any) => m.userId === u.id)
   ) || [];
 
   const renderSelectOption = ({ option }: any) => {
@@ -193,14 +196,14 @@ export const AdminMinistryMembersList: React.FC<Props> = ({ ministryId }) => {
           </Table.Tr>
         </Table.Thead>
         <Table.Tbody>
-          {membersData.content.map((member) => (
+          {membersData.content.map((member: any) => (
             <MemberRow 
-              key={member.id} 
+              key={member.userId} 
               member={member} 
               ministry={ministry} 
               handleRemoveMember={setDeleteId}
               handleUpdateRole={handleUpdateRole}
-              removeMutation={{ isPending: removeMutation.isPending && deleteId === ((member as any).userId || member.id) }}
+              removeMutation={{ isPending: removeMutation.isPending && deleteId === member.userId }}
               updateRoleMutation={updateRoleMutation}
             />
           ))}

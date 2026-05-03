@@ -9,6 +9,13 @@ export function useMinistries(page = 0, size = 10) {
   });
 }
 
+export function useMyMinistries(page = 0, size = 10) {
+  return useSuspenseQuery({
+    queryKey: ['ministries', 'my-ministries', page, size],
+    queryFn: () => ministriesApi.getMyMinistries(page, size),
+  });
+}
+
 export function useMinistry(ministryId: string) {
   return useSuspenseQuery({
     queryKey: ['ministries', ministryId],

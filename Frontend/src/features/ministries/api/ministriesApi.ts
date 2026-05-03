@@ -21,6 +21,15 @@ export const ministriesApi = {
     return data;
   },
 
+  getMyMinistries: async (page = 0, size = 10): Promise<PagedMinistryResponse> => {
+    const { data } = await api.get('/ministries/my-ministries', {
+      params: { page, size }
+    });
+    return data;
+  },
+
+
+
   create: async (request: CreateMinistryRequest, file: File): Promise<MinistryViewResponse> => {
     const formData = new FormData();
     formData.append('request', new Blob([JSON.stringify(request)], {

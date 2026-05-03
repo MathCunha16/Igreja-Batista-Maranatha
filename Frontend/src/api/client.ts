@@ -113,6 +113,12 @@ api.interceptors.response.use(
       }
     }
 
+    if (error.code === 'ERR_NETWORK' || error.response?.status === 503) {
+      if (typeof window !== 'undefined' && window.location.pathname !== '/503') {
+        window.location.href = '/503';
+      }
+    }
+
     if (axios.isAxiosError(error)) {
       const status = error.response?.status || 500;
       const payload = error.response?.data || null;
