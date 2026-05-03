@@ -51,7 +51,13 @@ public class MinistryPersistenceAdapter implements MinistryRepositoryPort {
 
     @Override
     public Page<MinistryMemberOutput> findMembersByMinistryId(UUID ministryId, int page, int size) {
-        Pageable pageable = PageRequest.of(page, size, Sort.by("joinedAt").descending());
+        Pageable pageable = PageRequest.of(
+                page,
+                size,
+                Sort.by(
+                        Sort.Order.asc("role")
+                )
+        );
         return springDataMinistryRepository.findMembersByMinistryId(ministryId, pageable);
     }
 

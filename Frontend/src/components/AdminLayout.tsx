@@ -1,9 +1,9 @@
 import { AppShell, Burger, Group, NavLink, Title, UnstyledButton, Text, Avatar, Button } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { Link, Outlet, useLocation } from '@tanstack/react-router';
-import { IconVideo, IconLayoutDashboard, IconLogout, IconArrowLeft, IconMusic, IconHeartHandshake, IconBell, IconUsersGroup } from '@tabler/icons-react';
+import { IconVideo, IconLayoutDashboard, IconLogout, IconArrowLeft, IconMusic, IconHeartHandshake, IconBell, IconUsersGroup, IconBuildingChurch } from '@tabler/icons-react';
 import { useUserProfile } from '@/features/users/hooks/useUserProfile';
-import { useAuthStore } from '@/store/useAuthStore';
+
 
 const navData = [
   { icon: IconLayoutDashboard, label: 'Dashboard', to: '/admin' },
@@ -12,9 +12,9 @@ const navData = [
   { icon: IconBell, label: 'Avisos', to: '/admin/avisos' },
   { icon: IconHeartHandshake, label: 'Orações', to: '/admin/oracao' },
   { icon: IconUsersGroup, label: 'Usuários', to: '/admin/usuarios' },
+  { icon: IconBuildingChurch, label: 'Ministérios', to: '/admin/ministerios' },
   // Future endpoints
   // { icon: IconCalendarEvent, label: 'Eventos', to: '/admin/eventos' },
-  // { icon: IconUsers, label: 'Ministérios', to: '/admin/ministerios' },
 ];
 
 export function AdminLayout() {

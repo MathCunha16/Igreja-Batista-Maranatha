@@ -23,18 +23,34 @@ const LoginLazyRouteImport = createFileRoute('/login')()
 const IndexLazyRouteImport = createFileRoute('/')()
 const PerfilIndexLazyRouteImport = createFileRoute('/perfil/')()
 const OracaoIndexLazyRouteImport = createFileRoute('/oracao/')()
+const MinisteriosIndexLazyRouteImport = createFileRoute('/ministerios/')()
 const CultosIndexLazyRouteImport = createFileRoute('/cultos/')()
 const AvisosIndexLazyRouteImport = createFileRoute('/avisos/')()
 const AdminIndexLazyRouteImport = createFileRoute('/admin/')()
+const MinisteriosMinistryIdLazyRouteImport = createFileRoute(
+  '/ministerios/$ministryId',
+)()
 const CultosCultoIdLazyRouteImport = createFileRoute('/cultos/$cultoId')()
 const AdminUsuariosIndexLazyRouteImport = createFileRoute('/admin/usuarios/')()
 const AdminOracaoIndexLazyRouteImport = createFileRoute('/admin/oracao/')()
 const AdminMusicasIndexLazyRouteImport = createFileRoute('/admin/musicas/')()
+const AdminMinisteriosIndexLazyRouteImport = createFileRoute(
+  '/admin/ministerios/',
+)()
 const AdminCultosIndexLazyRouteImport = createFileRoute('/admin/cultos/')()
 const AdminAvisosIndexLazyRouteImport = createFileRoute('/admin/avisos/')()
+const AdminMinisteriosNovoLazyRouteImport = createFileRoute(
+  '/admin/ministerios/novo',
+)()
 const AdminCultosNovoLazyRouteImport = createFileRoute('/admin/cultos/novo')()
 const AdminUsuariosUserIdIndexLazyRouteImport = createFileRoute(
   '/admin/usuarios/$userId/',
+)()
+const AdminMinisteriosMinistryIdMembrosLazyRouteImport = createFileRoute(
+  '/admin/ministerios/$ministryId/membros',
+)()
+const AdminMinisteriosMinistryIdEditarLazyRouteImport = createFileRoute(
+  '/admin/ministerios/$ministryId/editar',
 )()
 const AdminCultosCultoIdEditarLazyRouteImport = createFileRoute(
   '/admin/cultos/$cultoId/editar',
@@ -85,6 +101,13 @@ const OracaoIndexLazyRoute = OracaoIndexLazyRouteImport.update({
   path: '/',
   getParentRoute: () => OracaoRouteRoute,
 } as any).lazy(() => import('./routes/oracao/index.lazy').then((d) => d.Route))
+const MinisteriosIndexLazyRoute = MinisteriosIndexLazyRouteImport.update({
+  id: '/ministerios/',
+  path: '/ministerios/',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() =>
+  import('./routes/ministerios/index.lazy').then((d) => d.Route),
+)
 const CultosIndexLazyRoute = CultosIndexLazyRouteImport.update({
   id: '/cultos/',
   path: '/cultos/',
@@ -100,6 +123,14 @@ const AdminIndexLazyRoute = AdminIndexLazyRouteImport.update({
   path: '/',
   getParentRoute: () => AdminRouteRoute,
 } as any).lazy(() => import('./routes/admin/index.lazy').then((d) => d.Route))
+const MinisteriosMinistryIdLazyRoute =
+  MinisteriosMinistryIdLazyRouteImport.update({
+    id: '/ministerios/$ministryId',
+    path: '/ministerios/$ministryId',
+    getParentRoute: () => rootRouteImport,
+  } as any).lazy(() =>
+    import('./routes/ministerios/$ministryId.lazy').then((d) => d.Route),
+  )
 const CultosCultoIdLazyRoute = CultosCultoIdLazyRouteImport.update({
   id: '/cultos/$cultoId',
   path: '/cultos/$cultoId',
@@ -133,6 +164,14 @@ const AdminMusicasIndexLazyRoute = AdminMusicasIndexLazyRouteImport.update({
 } as any).lazy(() =>
   import('./routes/admin/musicas/index.lazy').then((d) => d.Route),
 )
+const AdminMinisteriosIndexLazyRoute =
+  AdminMinisteriosIndexLazyRouteImport.update({
+    id: '/ministerios/',
+    path: '/ministerios/',
+    getParentRoute: () => AdminRouteRoute,
+  } as any).lazy(() =>
+    import('./routes/admin/ministerios/index.lazy').then((d) => d.Route),
+  )
 const AdminCultosIndexLazyRoute = AdminCultosIndexLazyRouteImport.update({
   id: '/cultos/',
   path: '/cultos/',
@@ -147,6 +186,14 @@ const AdminAvisosIndexLazyRoute = AdminAvisosIndexLazyRouteImport.update({
 } as any).lazy(() =>
   import('./routes/admin/avisos/index.lazy').then((d) => d.Route),
 )
+const AdminMinisteriosNovoLazyRoute =
+  AdminMinisteriosNovoLazyRouteImport.update({
+    id: '/ministerios/novo',
+    path: '/ministerios/novo',
+    getParentRoute: () => AdminRouteRoute,
+  } as any).lazy(() =>
+    import('./routes/admin/ministerios/novo.lazy').then((d) => d.Route),
+  )
 const AdminCultosNovoLazyRoute = AdminCultosNovoLazyRouteImport.update({
   id: '/cultos/novo',
   path: '/cultos/novo',
@@ -168,6 +215,26 @@ const AdminUsuariosUserIdIndexLazyRoute =
   } as any).lazy(() =>
     import('./routes/admin/usuarios/$userId/index.lazy').then((d) => d.Route),
   )
+const AdminMinisteriosMinistryIdMembrosLazyRoute =
+  AdminMinisteriosMinistryIdMembrosLazyRouteImport.update({
+    id: '/ministerios/$ministryId/membros',
+    path: '/ministerios/$ministryId/membros',
+    getParentRoute: () => AdminRouteRoute,
+  } as any).lazy(() =>
+    import('./routes/admin/ministerios/$ministryId.membros.lazy').then(
+      (d) => d.Route,
+    ),
+  )
+const AdminMinisteriosMinistryIdEditarLazyRoute =
+  AdminMinisteriosMinistryIdEditarLazyRouteImport.update({
+    id: '/ministerios/$ministryId/editar',
+    path: '/ministerios/$ministryId/editar',
+    getParentRoute: () => AdminRouteRoute,
+  } as any).lazy(() =>
+    import('./routes/admin/ministerios/$ministryId.editar.lazy').then(
+      (d) => d.Route,
+    ),
+  )
 const AdminCultosCultoIdEditarLazyRoute =
   AdminCultosCultoIdEditarLazyRouteImport.update({
     id: '/cultos/$cultoId/editar',
@@ -187,19 +254,25 @@ export interface FileRoutesByFullPath {
   '/register': typeof RegisterLazyRoute
   '/admin/usuarios': typeof AdminUsuariosRouteRouteWithChildren
   '/cultos/$cultoId': typeof CultosCultoIdLazyRoute
+  '/ministerios/$ministryId': typeof MinisteriosMinistryIdLazyRoute
   '/admin/': typeof AdminIndexLazyRoute
   '/avisos/': typeof AvisosIndexLazyRoute
   '/cultos/': typeof CultosIndexLazyRoute
+  '/ministerios/': typeof MinisteriosIndexLazyRoute
   '/oracao/': typeof OracaoIndexLazyRoute
   '/perfil/': typeof PerfilIndexLazyRoute
   '/admin/usuarios/$userId': typeof AdminUsuariosUserIdRouteRouteWithChildren
   '/admin/cultos/novo': typeof AdminCultosNovoLazyRoute
+  '/admin/ministerios/novo': typeof AdminMinisteriosNovoLazyRoute
   '/admin/avisos/': typeof AdminAvisosIndexLazyRoute
   '/admin/cultos/': typeof AdminCultosIndexLazyRoute
+  '/admin/ministerios/': typeof AdminMinisteriosIndexLazyRoute
   '/admin/musicas/': typeof AdminMusicasIndexLazyRoute
   '/admin/oracao/': typeof AdminOracaoIndexLazyRoute
   '/admin/usuarios/': typeof AdminUsuariosIndexLazyRoute
   '/admin/cultos/$cultoId/editar': typeof AdminCultosCultoIdEditarLazyRoute
+  '/admin/ministerios/$ministryId/editar': typeof AdminMinisteriosMinistryIdEditarLazyRoute
+  '/admin/ministerios/$ministryId/membros': typeof AdminMinisteriosMinistryIdMembrosLazyRoute
   '/admin/usuarios/$userId/': typeof AdminUsuariosUserIdIndexLazyRoute
 }
 export interface FileRoutesByTo {
@@ -207,18 +280,24 @@ export interface FileRoutesByTo {
   '/login': typeof LoginLazyRoute
   '/register': typeof RegisterLazyRoute
   '/cultos/$cultoId': typeof CultosCultoIdLazyRoute
+  '/ministerios/$ministryId': typeof MinisteriosMinistryIdLazyRoute
   '/admin': typeof AdminIndexLazyRoute
   '/avisos': typeof AvisosIndexLazyRoute
   '/cultos': typeof CultosIndexLazyRoute
+  '/ministerios': typeof MinisteriosIndexLazyRoute
   '/oracao': typeof OracaoIndexLazyRoute
   '/perfil': typeof PerfilIndexLazyRoute
   '/admin/cultos/novo': typeof AdminCultosNovoLazyRoute
+  '/admin/ministerios/novo': typeof AdminMinisteriosNovoLazyRoute
   '/admin/avisos': typeof AdminAvisosIndexLazyRoute
   '/admin/cultos': typeof AdminCultosIndexLazyRoute
+  '/admin/ministerios': typeof AdminMinisteriosIndexLazyRoute
   '/admin/musicas': typeof AdminMusicasIndexLazyRoute
   '/admin/oracao': typeof AdminOracaoIndexLazyRoute
   '/admin/usuarios': typeof AdminUsuariosIndexLazyRoute
   '/admin/cultos/$cultoId/editar': typeof AdminCultosCultoIdEditarLazyRoute
+  '/admin/ministerios/$ministryId/editar': typeof AdminMinisteriosMinistryIdEditarLazyRoute
+  '/admin/ministerios/$ministryId/membros': typeof AdminMinisteriosMinistryIdMembrosLazyRoute
   '/admin/usuarios/$userId': typeof AdminUsuariosUserIdIndexLazyRoute
 }
 export interface FileRoutesById {
@@ -232,19 +311,25 @@ export interface FileRoutesById {
   '/register': typeof RegisterLazyRoute
   '/admin/usuarios': typeof AdminUsuariosRouteRouteWithChildren
   '/cultos/$cultoId': typeof CultosCultoIdLazyRoute
+  '/ministerios/$ministryId': typeof MinisteriosMinistryIdLazyRoute
   '/admin/': typeof AdminIndexLazyRoute
   '/avisos/': typeof AvisosIndexLazyRoute
   '/cultos/': typeof CultosIndexLazyRoute
+  '/ministerios/': typeof MinisteriosIndexLazyRoute
   '/oracao/': typeof OracaoIndexLazyRoute
   '/perfil/': typeof PerfilIndexLazyRoute
   '/admin/usuarios/$userId': typeof AdminUsuariosUserIdRouteRouteWithChildren
   '/admin/cultos/novo': typeof AdminCultosNovoLazyRoute
+  '/admin/ministerios/novo': typeof AdminMinisteriosNovoLazyRoute
   '/admin/avisos/': typeof AdminAvisosIndexLazyRoute
   '/admin/cultos/': typeof AdminCultosIndexLazyRoute
+  '/admin/ministerios/': typeof AdminMinisteriosIndexLazyRoute
   '/admin/musicas/': typeof AdminMusicasIndexLazyRoute
   '/admin/oracao/': typeof AdminOracaoIndexLazyRoute
   '/admin/usuarios/': typeof AdminUsuariosIndexLazyRoute
   '/admin/cultos/$cultoId/editar': typeof AdminCultosCultoIdEditarLazyRoute
+  '/admin/ministerios/$ministryId/editar': typeof AdminMinisteriosMinistryIdEditarLazyRoute
+  '/admin/ministerios/$ministryId/membros': typeof AdminMinisteriosMinistryIdMembrosLazyRoute
   '/admin/usuarios/$userId/': typeof AdminUsuariosUserIdIndexLazyRoute
 }
 export interface FileRouteTypes {
@@ -259,19 +344,25 @@ export interface FileRouteTypes {
     | '/register'
     | '/admin/usuarios'
     | '/cultos/$cultoId'
+    | '/ministerios/$ministryId'
     | '/admin/'
     | '/avisos/'
     | '/cultos/'
+    | '/ministerios/'
     | '/oracao/'
     | '/perfil/'
     | '/admin/usuarios/$userId'
     | '/admin/cultos/novo'
+    | '/admin/ministerios/novo'
     | '/admin/avisos/'
     | '/admin/cultos/'
+    | '/admin/ministerios/'
     | '/admin/musicas/'
     | '/admin/oracao/'
     | '/admin/usuarios/'
     | '/admin/cultos/$cultoId/editar'
+    | '/admin/ministerios/$ministryId/editar'
+    | '/admin/ministerios/$ministryId/membros'
     | '/admin/usuarios/$userId/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -279,18 +370,24 @@ export interface FileRouteTypes {
     | '/login'
     | '/register'
     | '/cultos/$cultoId'
+    | '/ministerios/$ministryId'
     | '/admin'
     | '/avisos'
     | '/cultos'
+    | '/ministerios'
     | '/oracao'
     | '/perfil'
     | '/admin/cultos/novo'
+    | '/admin/ministerios/novo'
     | '/admin/avisos'
     | '/admin/cultos'
+    | '/admin/ministerios'
     | '/admin/musicas'
     | '/admin/oracao'
     | '/admin/usuarios'
     | '/admin/cultos/$cultoId/editar'
+    | '/admin/ministerios/$ministryId/editar'
+    | '/admin/ministerios/$ministryId/membros'
     | '/admin/usuarios/$userId'
   id:
     | '__root__'
@@ -303,19 +400,25 @@ export interface FileRouteTypes {
     | '/register'
     | '/admin/usuarios'
     | '/cultos/$cultoId'
+    | '/ministerios/$ministryId'
     | '/admin/'
     | '/avisos/'
     | '/cultos/'
+    | '/ministerios/'
     | '/oracao/'
     | '/perfil/'
     | '/admin/usuarios/$userId'
     | '/admin/cultos/novo'
+    | '/admin/ministerios/novo'
     | '/admin/avisos/'
     | '/admin/cultos/'
+    | '/admin/ministerios/'
     | '/admin/musicas/'
     | '/admin/oracao/'
     | '/admin/usuarios/'
     | '/admin/cultos/$cultoId/editar'
+    | '/admin/ministerios/$ministryId/editar'
+    | '/admin/ministerios/$ministryId/membros'
     | '/admin/usuarios/$userId/'
   fileRoutesById: FileRoutesById
 }
@@ -328,7 +431,9 @@ export interface RootRouteChildren {
   LoginLazyRoute: typeof LoginLazyRoute
   RegisterLazyRoute: typeof RegisterLazyRoute
   CultosCultoIdLazyRoute: typeof CultosCultoIdLazyRoute
+  MinisteriosMinistryIdLazyRoute: typeof MinisteriosMinistryIdLazyRoute
   CultosIndexLazyRoute: typeof CultosIndexLazyRoute
+  MinisteriosIndexLazyRoute: typeof MinisteriosIndexLazyRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -396,6 +501,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OracaoIndexLazyRouteImport
       parentRoute: typeof OracaoRouteRoute
     }
+    '/ministerios/': {
+      id: '/ministerios/'
+      path: '/ministerios'
+      fullPath: '/ministerios/'
+      preLoaderRoute: typeof MinisteriosIndexLazyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/cultos/': {
       id: '/cultos/'
       path: '/cultos'
@@ -416,6 +528,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/'
       preLoaderRoute: typeof AdminIndexLazyRouteImport
       parentRoute: typeof AdminRouteRoute
+    }
+    '/ministerios/$ministryId': {
+      id: '/ministerios/$ministryId'
+      path: '/ministerios/$ministryId'
+      fullPath: '/ministerios/$ministryId'
+      preLoaderRoute: typeof MinisteriosMinistryIdLazyRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/cultos/$cultoId': {
       id: '/cultos/$cultoId'
@@ -452,6 +571,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminMusicasIndexLazyRouteImport
       parentRoute: typeof AdminRouteRoute
     }
+    '/admin/ministerios/': {
+      id: '/admin/ministerios/'
+      path: '/ministerios'
+      fullPath: '/admin/ministerios/'
+      preLoaderRoute: typeof AdminMinisteriosIndexLazyRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
     '/admin/cultos/': {
       id: '/admin/cultos/'
       path: '/cultos'
@@ -464,6 +590,13 @@ declare module '@tanstack/react-router' {
       path: '/avisos'
       fullPath: '/admin/avisos/'
       preLoaderRoute: typeof AdminAvisosIndexLazyRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/ministerios/novo': {
+      id: '/admin/ministerios/novo'
+      path: '/ministerios/novo'
+      fullPath: '/admin/ministerios/novo'
+      preLoaderRoute: typeof AdminMinisteriosNovoLazyRouteImport
       parentRoute: typeof AdminRouteRoute
     }
     '/admin/cultos/novo': {
@@ -486,6 +619,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/usuarios/$userId/'
       preLoaderRoute: typeof AdminUsuariosUserIdIndexLazyRouteImport
       parentRoute: typeof AdminUsuariosUserIdRouteRoute
+    }
+    '/admin/ministerios/$ministryId/membros': {
+      id: '/admin/ministerios/$ministryId/membros'
+      path: '/ministerios/$ministryId/membros'
+      fullPath: '/admin/ministerios/$ministryId/membros'
+      preLoaderRoute: typeof AdminMinisteriosMinistryIdMembrosLazyRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/ministerios/$ministryId/editar': {
+      id: '/admin/ministerios/$ministryId/editar'
+      path: '/ministerios/$ministryId/editar'
+      fullPath: '/admin/ministerios/$ministryId/editar'
+      preLoaderRoute: typeof AdminMinisteriosMinistryIdEditarLazyRouteImport
+      parentRoute: typeof AdminRouteRoute
     }
     '/admin/cultos/$cultoId/editar': {
       id: '/admin/cultos/$cultoId/editar'
@@ -528,22 +675,32 @@ interface AdminRouteRouteChildren {
   AdminUsuariosRouteRoute: typeof AdminUsuariosRouteRouteWithChildren
   AdminIndexLazyRoute: typeof AdminIndexLazyRoute
   AdminCultosNovoLazyRoute: typeof AdminCultosNovoLazyRoute
+  AdminMinisteriosNovoLazyRoute: typeof AdminMinisteriosNovoLazyRoute
   AdminAvisosIndexLazyRoute: typeof AdminAvisosIndexLazyRoute
   AdminCultosIndexLazyRoute: typeof AdminCultosIndexLazyRoute
+  AdminMinisteriosIndexLazyRoute: typeof AdminMinisteriosIndexLazyRoute
   AdminMusicasIndexLazyRoute: typeof AdminMusicasIndexLazyRoute
   AdminOracaoIndexLazyRoute: typeof AdminOracaoIndexLazyRoute
   AdminCultosCultoIdEditarLazyRoute: typeof AdminCultosCultoIdEditarLazyRoute
+  AdminMinisteriosMinistryIdEditarLazyRoute: typeof AdminMinisteriosMinistryIdEditarLazyRoute
+  AdminMinisteriosMinistryIdMembrosLazyRoute: typeof AdminMinisteriosMinistryIdMembrosLazyRoute
 }
 
 const AdminRouteRouteChildren: AdminRouteRouteChildren = {
   AdminUsuariosRouteRoute: AdminUsuariosRouteRouteWithChildren,
   AdminIndexLazyRoute: AdminIndexLazyRoute,
   AdminCultosNovoLazyRoute: AdminCultosNovoLazyRoute,
+  AdminMinisteriosNovoLazyRoute: AdminMinisteriosNovoLazyRoute,
   AdminAvisosIndexLazyRoute: AdminAvisosIndexLazyRoute,
   AdminCultosIndexLazyRoute: AdminCultosIndexLazyRoute,
+  AdminMinisteriosIndexLazyRoute: AdminMinisteriosIndexLazyRoute,
   AdminMusicasIndexLazyRoute: AdminMusicasIndexLazyRoute,
   AdminOracaoIndexLazyRoute: AdminOracaoIndexLazyRoute,
   AdminCultosCultoIdEditarLazyRoute: AdminCultosCultoIdEditarLazyRoute,
+  AdminMinisteriosMinistryIdEditarLazyRoute:
+    AdminMinisteriosMinistryIdEditarLazyRoute,
+  AdminMinisteriosMinistryIdMembrosLazyRoute:
+    AdminMinisteriosMinistryIdMembrosLazyRoute,
 }
 
 const AdminRouteRouteWithChildren = AdminRouteRoute._addFileChildren(
@@ -595,7 +752,9 @@ const rootRouteChildren: RootRouteChildren = {
   LoginLazyRoute: LoginLazyRoute,
   RegisterLazyRoute: RegisterLazyRoute,
   CultosCultoIdLazyRoute: CultosCultoIdLazyRoute,
+  MinisteriosMinistryIdLazyRoute: MinisteriosMinistryIdLazyRoute,
   CultosIndexLazyRoute: CultosIndexLazyRoute,
+  MinisteriosIndexLazyRoute: MinisteriosIndexLazyRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
