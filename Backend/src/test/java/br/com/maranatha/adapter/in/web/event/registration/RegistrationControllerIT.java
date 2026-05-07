@@ -242,12 +242,20 @@ class RegistrationControllerIT extends BaseIntegrationTest {
     @DisplayName("Should list all registrations by event (Admin only)")
     void shouldListAllRegistrationsByEvent() throws Exception {
         UserEntity user1 = createAndSaveUser("User 1", "user1@test.com", UserRole.MEMBER);
+        user1.setProfileImageKey("profiles/user1.png");
+        jpaUserRepository.save(user1);
+
         UserEntity user2 = createAndSaveUser("User 2", "user2@test.com", UserRole.MEMBER);
+        user2.setProfileImageKey("profiles/user2.png");
+        jpaUserRepository.save(user2);
         EventEntity event = createAndSaveEvent("Big Event", "big-event");
         EventTicketEntity ticket = createAndSaveEventTicket(event, "General", BigDecimal.valueOf(50.00), 50);
 
-        createAndSaveRegistration(user1, event, ticket, BillingStatus.PENDING);
-        createAndSaveRegistration(user2, event, ticket, BillingStatus.PAID);
+        RegistrationEntity reg1 = createAndSaveRegistration(user1, event, ticket, BillingStatus.PENDING);
+        RegistrationEntity reg2 = createAndSaveRegistration(user2, event, ticket, BillingStatus.PAID);
+        
+        BillingEntity bill1 = createAndSaveBilling(reg1, BillingStatus.PENDING, "ext-1");
+        BillingEntity bill2 = createAndSaveBilling(reg2, BillingStatus.PAID, "ext-2");
 
         UserEntity admin = createAndSaveUser("Admin", "admin-reg@test.com", UserRole.ADMIN);
 
@@ -259,7 +267,10 @@ class RegistrationControllerIT extends BaseIntegrationTest {
                                 .claim("scope", "ADMIN"))))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content", hasSize(2)))
-                .andExpect(jsonPath("$.content[0].eventId").value(event.getId().toString()));
+                .andExpect(jsonPath("$.content[0].eventId").value(event.getId().toString()))
+                .andExpect(jsonPath("$.content[0].fullName").exists())
+                .andExpect(jsonPath("$.content[0].profileImageUrl").exists())
+                .andExpect(jsonPath("$.content[0].billingId").exists());
     }
 
     @Test
@@ -485,6 +496,24 @@ class RegistrationControllerIT extends BaseIntegrationTest {
         EventTicketEntity ticket = createAndSaveEventTicket(event, "Ticket", BigDecimal.valueOf(70.00), 10);
         RegistrationEntity registration = createAndSaveRegistration(user, event, ticket, BillingStatus.PENDING);
         createAndSaveBilling(registration, BillingStatus.PENDING, "ext-cancel-deadline");
+
+        mockMvc.perform(patch("/api/v1/registrations/{registrationId}/cancel", registration.getId())
+                        .with(jwt().jwt(builder -> builder
+                                .subject(user.getId().toString())
+                                .claim("scope", "MEMBER"))))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("Should return 400 when canceling registration after check-in")
+    void shouldReturn400WhenCancelingRegistrationAfterCheckIn() throws Exception {
+        UserEntity user = createAndSaveUser("User", "cancel-checkin@test.com", UserRole.MEMBER);
+        EventEntity event = createAndSaveEvent("Checked In Event", "checked-in-event");
+        EventTicketEntity ticket = createAndSaveEventTicket(event, "Ticket", BigDecimal.valueOf(70.00), 10);
+        RegistrationEntity registration = createAndSaveRegistration(user, event, ticket, BillingStatus.PAID);
+        registration.setCheckInTime(LocalDateTime.now().minusHours(1));
+        jpaRegistrationRepository.save(registration);
+        createAndSaveBilling(registration, BillingStatus.PAID, "ext-cancel-checkin");
 
         mockMvc.perform(patch("/api/v1/registrations/{registrationId}/cancel", registration.getId())
                         .with(jwt().jwt(builder -> builder

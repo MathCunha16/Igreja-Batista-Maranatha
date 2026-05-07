@@ -88,11 +88,18 @@ api.interceptors.response.use(
         const newAccessToken = data.accessToken;
         const newRefreshToken = data.refreshToken;
         
-        // Update local storage manually
+        // Update local storage manually and sync Zustand store
         if (authState && authState.state) {
           authState.state.accessToken = newAccessToken;
           authState.state.refreshToken = newRefreshToken;
           localStorage.setItem('auth-storage', JSON.stringify(authState));
+          
+          try {
+            const { useAuthStore } = await import('@/store/useAuthStore');
+            useAuthStore.getState().setAuthData(newAccessToken, newRefreshToken, authState.state.expiresIn || 0);
+          } catch (e) {
+            // Ignore if import fails
+          }
         }
 
         processQueue(null, newAccessToken);

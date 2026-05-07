@@ -13,6 +13,7 @@ public record EventViewResponse(
         LocalDateTime endDate,
         String bannerUrl,
         boolean active,
+        boolean hasRegistrations,
         LocalDateTime createdAt
 ) {
 }

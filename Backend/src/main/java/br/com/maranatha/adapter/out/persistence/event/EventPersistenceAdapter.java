@@ -7,6 +7,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -36,7 +37,8 @@ public class EventPersistenceAdapter implements EventRepositoryPort {
     @Override
     public Page<Event> findAll(int page, int size) {
         Pageable pageable = PageRequest.of(page, size);
-        Page<EventEntity> entities = springDataEventRepository.findAll(pageable);
+        LocalDateTime now = LocalDateTime.now();
+        Page<EventEntity> entities = springDataEventRepository.findAllOrderByUpcomingFirst(now, pageable);
         return entities.map(mapper::toDomain);
     }
 

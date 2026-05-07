@@ -8,6 +8,7 @@ export interface UserSummaryResponse {
   fullName: string;
   role: UserRole;
   profileImageUrl: string | null;
+  isProfileComplete: boolean;
 }
 
 /** Detalhes completos (próprio usuário ou admin) */
@@ -20,6 +21,7 @@ export interface UserDetailResponse {
   role: UserRole;
   profileImageUrl: string | null;
   createdAt: string;
+  isProfileComplete: boolean;
 }
 
 /** Payload para atualizar perfil */
@@ -54,3 +56,4 @@ export const roleLabels: Record<UserRole, string> = {
   MINISTRY_LEADER: 'Líder de Ministério',
   MINISTRY_MEMBER: 'Membro de Ministério',
 };
+

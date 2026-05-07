@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.LocalDateTime;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -23,4 +24,21 @@ public interface SpringDataEventRepository extends JpaRepository<EventEntity, UU
     boolean existsBySlug(String slug);
 
     Optional<EventEntity> findBySlug(String slug);
+
+    @Query("""
+        SELECT e
+        FROM EventEntity e
+        ORDER BY
+            CASE
+                WHEN e.startDate >= :now THEN 0
+                ELSE 1
+            END ASC,
+            CASE
+                WHEN e.startDate >= :now THEN e.startDate
+            END ASC,
+            CASE
+                WHEN e.startDate < :now THEN e.startDate
+            END DESC
+        """)
+    Page<EventEntity> findAllOrderByUpcomingFirst(@Param("now") LocalDateTime now, Pageable pageable);
 }

@@ -3,6 +3,7 @@ package br.com.maranatha.application.port.out.persistence;
 import br.com.maranatha.domain.model.User;
 import org.springframework.data.domain.Page;
 
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;

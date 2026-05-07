@@ -1,0 +1,55 @@
+.modalContent {
+  background: var(--mantine-color-dark-7);
+  border: 1px solid var(--mantine-color-dark-5);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+/* Hide Mantine's built-in header since we have our own */
+.modalHeader {
+  display: none;
+}
+
+.header {
+  position: relative;
+  padding: 1.5rem;
+  background: linear-gradient(135deg, var(--mantine-color-dark-6) 0%, rgba(118, 65, 192, 0.2) 100%);
+  border-bottom: 1px solid var(--mantine-color-dark-5);
+  text-align: left;
+}
+
+.closeBtn {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  opacity: 0.6;
+}
+
+.closeBtn:hover {
+  opacity: 1;
+}
+
+.eventLabel {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 3px;
+  color: var(--mantine-color-vibe-purple-4);
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+}
+
+.ticketName {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 800;
+  font-size: 1.5rem;
+  color: var(--mantine-color-white);
+  line-height: 1.2;
+  margin-bottom: 0.5rem;
+}
+
+.price {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+  font-size: 1.25rem;
+  color: var(--mantine-color-vibe-purple-3);
+}

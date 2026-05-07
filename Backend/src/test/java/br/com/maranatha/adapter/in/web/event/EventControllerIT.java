@@ -3,11 +3,19 @@ package br.com.maranatha.adapter.in.web.event;
 import br.com.maranatha.adapter.in.web.event.dto.CreateEventRequest;
 import br.com.maranatha.adapter.in.web.event.dto.UpdateEventRequest;
 import br.com.maranatha.adapter.in.web.event.dto.UpdateEventStatusRequest;
+import br.com.maranatha.adapter.out.persistence.billing.BillingEntity;
+import br.com.maranatha.adapter.out.persistence.billing.SpringDataBillingRepository;
 import br.com.maranatha.adapter.out.persistence.event.EventEntity;
 import br.com.maranatha.adapter.out.persistence.event.SpringDataEventRepository;
+import br.com.maranatha.adapter.out.persistence.event.registration.RegistrationEntity;
+import br.com.maranatha.adapter.out.persistence.event.registration.SpringDataRegistrationRepository;
+import br.com.maranatha.adapter.out.persistence.event.ticket.EventTicketEntity;
+import br.com.maranatha.adapter.out.persistence.event.ticket.SpringDataEventTicketRepository;
 import br.com.maranatha.application.port.out.persistence.UserRepositoryPort;
 import br.com.maranatha.application.port.out.security.PasswordEncoderPort;
 import br.com.maranatha.domain.model.User;
+import br.com.maranatha.domain.model.enums.BillingMethod;
+import br.com.maranatha.domain.model.enums.BillingStatus;
 import br.com.maranatha.domain.model.enums.UserRole;
 import br.com.maranatha.infrastructure.BaseIntegrationTest;
 import org.junit.jupiter.api.DisplayName;
@@ -24,7 +32,10 @@ import java.util.UUID;
 
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.matchesPattern;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -40,6 +51,15 @@ class EventControllerIT extends BaseIntegrationTest {
 
     @Autowired
     private SpringDataEventRepository jpaEventRepository;
+
+    @Autowired
+    private SpringDataRegistrationRepository registrationRepository;
+
+    @Autowired
+    private SpringDataEventTicketRepository eventTicketRepository;
+
+    @Autowired
+    private SpringDataBillingRepository billingRepository;
 
     @Autowired
     private UserRepositoryPort userRepositoryPort;
@@ -300,7 +320,7 @@ class EventControllerIT extends BaseIntegrationTest {
     // ========== DELETE TESTS ==========
 
     @Test
-    @DisplayName("Should delete an event successfully (Admin Only)")
+    @DisplayName("Should delete an event successfully when it has no registrations (Admin Only)")
     void shouldDeleteEventSuccessfully() throws Exception {
         User admin = createAndSaveUser("Admin", "admin@test.com", UserRole.ADMIN);
         EventEntity event = createAndSaveEventEntity("Delete Me", "delete-me", "Description long enough", "Location");
@@ -312,6 +332,115 @@ class EventControllerIT extends BaseIntegrationTest {
                 .andExpect(status().isNoContent());
 
         assertFalse(jpaEventRepository.existsById(event.getId()));
+    }
+
+    @Test
+    @DisplayName("Should return 400 when deleting an event with registrations")
+    void shouldReturnBadRequestWhenDeletingEventWithRegistrations() throws Exception {
+        User admin = createAndSaveUser("Admin", "admin-delete@test.com", UserRole.ADMIN);
+        User attendee = createAndSaveUser("Attendee", "attendee-delete@test.com", UserRole.MEMBER);
+        EventEntity event = createAndSaveEventEntity("Delete Blocked", "delete-blocked", "Description long enough", "Location");
+        EventTicketEntity ticket = createAndSaveTicket(event, "General", BillingMethod.PIX);
+        createAndSaveRegistration(attendee, event, ticket, BillingStatus.PENDING);
+
+        mockMvc.perform(delete("/api/v1/events/{id}", event.getId())
+                        .with(jwt().jwt(builder -> builder
+                                .subject(admin.getId().toString())
+                                .claim("scope", "ADMIN"))))
+                .andExpect(status().isBadRequest());
+
+        assertTrue(jpaEventRepository.existsById(event.getId()));
+    }
+
+    @Test
+    @DisplayName("Should cancel event and deactivate related records")
+    void shouldCancelEventSuccessfully() throws Exception {
+        User admin = createAndSaveUser("Admin", "admin-cancel@test.com", UserRole.ADMIN);
+        User attendee = createAndSaveUser("Attendee", "attendee-cancel@test.com", UserRole.MEMBER);
+        EventEntity event = createAndSaveEventEntity("Cancel Me", "cancel-me", "Description long enough", "Location");
+        EventTicketEntity ticket = createAndSaveTicket(event, "VIP", BillingMethod.PIX);
+        RegistrationEntity registration = createAndSaveRegistration(attendee, event, ticket, BillingStatus.PAID);
+        createAndSaveBilling(registration, BillingStatus.PAID, BillingMethod.PIX);
+
+        mockMvc.perform(patch("/api/v1/events/{id}/cancel", event.getId())
+                        .with(jwt().jwt(builder -> builder
+                                .subject(admin.getId().toString())
+                                .claim("scope", "ADMIN"))))
+                .andExpect(status().isNoContent());
+
+        RegistrationEntity updatedRegistration = registrationRepository.findById(registration.getId()).orElseThrow();
+        EventEntity updatedEvent = jpaEventRepository.findById(event.getId()).orElseThrow();
+        EventTicketEntity updatedTicket = eventTicketRepository.findById(ticket.getId()).orElseThrow();
+        BillingEntity updatedBilling = billingRepository.findByRegistration_Id(registration.getId()).orElseThrow();
+
+        assertThat(updatedEvent.isActive()).isFalse();
+        assertThat(updatedTicket.isActive()).isFalse();
+        assertThat(updatedRegistration.getStatus()).isEqualTo(BillingStatus.REFUND_REQUESTED);
+        assertThat(updatedBilling.getStatus()).isEqualTo(BillingStatus.REFUND_REQUESTED);
+    }
+
+    @Test
+    @DisplayName("Should cancel pending registrations when canceling event")
+    void shouldCancelPendingRegistrationsWhenCancelingEvent() throws Exception {
+        User admin = createAndSaveUser("Admin", "admin-pending@test.com", UserRole.ADMIN);
+        User attendee = createAndSaveUser("Attendee", "attendee-pending@test.com", UserRole.MEMBER);
+        EventEntity event = createAndSaveEventEntity("Pending Cancel", "pending-cancel", "Description long enough", "Location");
+        EventTicketEntity ticket = createAndSaveTicket(event, "General", BillingMethod.PIX);
+        RegistrationEntity registration = createAndSaveRegistration(attendee, event, ticket, BillingStatus.PENDING);
+
+        mockMvc.perform(patch("/api/v1/events/{id}/cancel", event.getId())
+                        .with(jwt().jwt(builder -> builder
+                                .subject(admin.getId().toString())
+                                .claim("scope", "ADMIN"))))
+                .andExpect(status().isNoContent());
+
+        RegistrationEntity updatedRegistration = registrationRepository.findById(registration.getId()).orElseThrow();
+        EventEntity updatedEvent = jpaEventRepository.findById(event.getId()).orElseThrow();
+        EventTicketEntity updatedTicket = eventTicketRepository.findById(ticket.getId()).orElseThrow();
+
+        assertThat(updatedEvent.isActive()).isFalse();
+        assertThat(updatedTicket.isActive()).isFalse();
+        assertThat(updatedRegistration.getStatus()).isEqualTo(BillingStatus.CANCELED);
+    }
+
+    @Test
+    @DisplayName("Should return 400 when canceling an already canceled event")
+    void shouldReturnBadRequestWhenCancelingAlreadyCanceledEvent() throws Exception {
+        User admin = createAndSaveUser("Admin", "admin-already-canceled@test.com", UserRole.ADMIN);
+        EventEntity event = createAndSaveEventEntity("Already Canceled", "already-canceled", "Description long enough", "Location");
+        event.setActive(false);
+        jpaEventRepository.save(event);
+
+        mockMvc.perform(patch("/api/v1/events/{id}/cancel", event.getId())
+                        .with(jwt().jwt(builder -> builder
+                                .subject(admin.getId().toString())
+                                .claim("scope", "ADMIN"))))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("Should return 403 Forbidden when non-admin tries to cancel event")
+    void shouldReturnForbiddenForNonAdminCancel() throws Exception {
+        User member = createAndSaveUser("Member", "member-cancel@test.com", UserRole.MEMBER);
+        EventEntity event = createAndSaveEventEntity("Cancel Me", "cancel-forbidden", "Description long enough", "Location");
+
+        mockMvc.perform(patch("/api/v1/events/{id}/cancel", event.getId())
+                        .with(jwt().jwt(builder -> builder
+                                .subject(member.getId().toString())
+                                .claim("scope", "MEMBER"))))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @DisplayName("Should return 404 when canceling non-existent event")
+    void shouldReturnNotFoundWhenCancelingNonExistentEvent() throws Exception {
+        User admin = createAndSaveUser("Admin", "admin-cancel-missing@test.com", UserRole.ADMIN);
+
+        mockMvc.perform(patch("/api/v1/events/{id}/cancel", UUID.randomUUID())
+                        .with(jwt().jwt(builder -> builder
+                                .subject(admin.getId().toString())
+                                .claim("scope", "ADMIN"))))
+                .andExpect(status().isNotFound());
     }
 
     @Test
@@ -352,5 +481,66 @@ class EventControllerIT extends BaseIntegrationTest {
         entity.setBannerUrl("http://storage.com/banner.png");
         entity.setCreatedAt(LocalDateTime.now());
         return jpaEventRepository.save(entity);
+    }
+
+    private EventTicketEntity createAndSaveTicket(EventEntity event, String name, BillingMethod billingMethod) {
+        EventTicketEntity ticket = new EventTicketEntity();
+        ticket.setId(UUID.randomUUID());
+        ticket.setEvent(event);
+        ticket.setTitle(name);
+        ticket.setDescription(name + " description");
+        ticket.setPrice(java.math.BigDecimal.valueOf(50));
+        ticket.setQuantityTotal(100);
+        ticket.setQuantitySold(0);
+        ticket.setRequiresAccessCode(false);
+        ticket.setActive(true);
+        ticket.setCreatedAt(LocalDateTime.now());
+        EventTicketEntity savedTicket = eventTicketRepository.save(ticket);
+        eventTicketRepository.flush();
+        return savedTicket;
+    }
+
+    private RegistrationEntity createAndSaveRegistration(User user, EventEntity event, EventTicketEntity ticket, BillingStatus status) {
+        RegistrationEntity registration = new RegistrationEntity();
+        registration.setId(UUID.randomUUID());
+        registration.setUser(toUserEntity(user));
+        registration.setEvent(event);
+        registration.setPricePaid(java.math.BigDecimal.valueOf(50));
+        registration.setStatus(status);
+        registration.setCreatedAt(LocalDateTime.now());
+
+        registration.setTicket(ticket);
+
+        RegistrationEntity savedRegistration = registrationRepository.save(registration);
+        registrationRepository.flush();
+        return savedRegistration;
+    }
+
+    private BillingEntity createAndSaveBilling(RegistrationEntity registration, BillingStatus status, BillingMethod billingMethod) {
+        BillingEntity billing = new BillingEntity();
+        billing.setId(UUID.randomUUID());
+        billing.setRegistration(registration);
+        billing.setExternalTransactionId("tx-" + billing.getId());
+        billing.setBillingMethod(billingMethod);
+        billing.setAmount(java.math.BigDecimal.valueOf(50));
+        billing.setStatus(status);
+        billing.setDueDate(java.time.LocalDate.now().plusDays(1));
+        billing.setCreatedAt(LocalDateTime.now());
+        return billingRepository.save(billing);
+    }
+
+    private br.com.maranatha.adapter.out.persistence.user.UserEntity toUserEntity(User user) {
+        br.com.maranatha.adapter.out.persistence.user.UserEntity entity = new br.com.maranatha.adapter.out.persistence.user.UserEntity();
+        entity.setId(user.getId());
+        entity.setFullName(user.getFullName());
+        entity.setEmail(user.getEmail());
+        entity.setHashedPassword(user.getHashedPassword());
+        entity.setRole(user.getRole());
+        entity.setCpf(user.getCpf());
+        entity.setPhone(user.getPhone());
+        entity.setAsaasCustomerId(user.getAsaasCustomerId());
+        entity.setCreatedAt(user.getCreatedAt());
+        entity.setUpdatedAt(user.getUpdatedAt());
+        return entity;
     }
 }

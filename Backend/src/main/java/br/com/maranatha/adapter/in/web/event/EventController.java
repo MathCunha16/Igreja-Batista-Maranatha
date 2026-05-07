@@ -28,10 +28,11 @@ public class EventController implements EventApi {
     private final UpdateEventUseCase updateEventUseCase;
     private final UpdateEventStatusUseCase updateEventStatusUseCase;
     private final DeleteEventUseCase deleteEventUseCase;
+    private final CancelEventUseCase cancelEventUseCase;
     private final EventWebMapper eventWebMapper;
     private final UriLocationBuilderHelper uriLocationBuilderHelper;
 
-    public EventController(GetAllEventsUseCase getAllEventsUseCase, CreateEventUseCase createEventUseCase, GetEventBySlugUseCase getEventBySlugUseCase, GetEventByIdUseCase getEventByIdUseCase, UpdateEventUseCase updateEventUseCase, UpdateEventStatusUseCase updateEventStatusUseCase, DeleteEventUseCase deleteEventUseCase, EventWebMapper eventWebMapper, UriLocationBuilderHelper uriLocationBuilderHelper) {
+    public EventController(GetAllEventsUseCase getAllEventsUseCase, CreateEventUseCase createEventUseCase, GetEventBySlugUseCase getEventBySlugUseCase, GetEventByIdUseCase getEventByIdUseCase, UpdateEventUseCase updateEventUseCase, UpdateEventStatusUseCase updateEventStatusUseCase, DeleteEventUseCase deleteEventUseCase, CancelEventUseCase cancelEventUseCase, EventWebMapper eventWebMapper, UriLocationBuilderHelper uriLocationBuilderHelper) {
         this.getAllEventsUseCase = getAllEventsUseCase;
         this.createEventUseCase = createEventUseCase;
         this.getEventBySlugUseCase = getEventBySlugUseCase;
@@ -39,6 +40,7 @@ public class EventController implements EventApi {
         this.updateEventUseCase = updateEventUseCase;
         this.updateEventStatusUseCase = updateEventStatusUseCase;
         this.deleteEventUseCase = deleteEventUseCase;
+        this.cancelEventUseCase = cancelEventUseCase;
         this.eventWebMapper = eventWebMapper;
         this.uriLocationBuilderHelper = uriLocationBuilderHelper;
     }
@@ -111,6 +113,13 @@ public class EventController implements EventApi {
     @PreAuthorize("hasAuthority('SCOPE_ADMIN')")
     public ResponseEntity<Void> delete(@PathVariable UUID id) {
         deleteEventUseCase.execute(id);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/{id}/cancel")
+    @PreAuthorize("hasAuthority('SCOPE_ADMIN')")
+    public ResponseEntity<Void> cancel(@PathVariable UUID id) {
+        cancelEventUseCase.execute(id);
         return ResponseEntity.noContent().build();
     }
 }

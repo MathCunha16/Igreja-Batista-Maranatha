@@ -5,6 +5,7 @@ import br.com.maranatha.domain.model.EventTicket;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
@@ -44,7 +45,7 @@ public class EventTicketPersistenceAdapter implements EventTicketRepositoryPort 
 
     @Override
     public Page<EventTicket> findAllByEventId(UUID eventId, int page, int size) {
-        Pageable pageable = PageRequest.of(page, size);
+        Pageable pageable = PageRequest.of(page, size).withSort(Sort.by("createdAt").descending());
         Page<EventTicketEntity> entities = springDataEventTicketRepository.findAllByEvent_Id(eventId, pageable);
         return entities.map(mapper::toDomain);
     }
@@ -62,5 +63,15 @@ public class EventTicketPersistenceAdapter implements EventTicketRepositoryPort 
     @Override
     public void deactivateById(UUID id) {
         springDataEventTicketRepository.softDelete(id);
+    }
+
+    @Override
+    public void deactivateAllByEventId(UUID eventId) {
+        springDataEventTicketRepository.softDeleteAllByEventId(eventId);
+    }
+
+    @Override
+    public void deleteAllByEventId(UUID eventId) {
+        springDataEventTicketRepository.deleteAllByEvent_Id(eventId);
     }
 }

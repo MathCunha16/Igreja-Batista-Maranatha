@@ -3,6 +3,7 @@ package br.com.maranatha.adapter.in.web.event.registration;
 import br.com.maranatha.adapter.in.web.event.registration.dto.CheckInRequest;
 import br.com.maranatha.adapter.in.web.event.registration.dto.CreateRegistrationRequest;
 import br.com.maranatha.adapter.in.web.event.registration.dto.RegistrationViewResponse;
+import br.com.maranatha.adapter.in.web.event.registration.dto.RegistrationViewResponseWithUserDetails;
 import br.com.maranatha.adapter.in.web.util.UriLocationBuilderHelper;
 import br.com.maranatha.application.exception.ForbiddenAccessException;
 import br.com.maranatha.application.port.in.event.registration.*;
@@ -67,13 +68,13 @@ public class RegistrationController implements RegistrationApi{
     @GetMapping("/events/{eventId}/registrations")
     @PreAuthorize("hasAuthority('SCOPE_ADMIN')")
     @Override
-    public ResponseEntity<Page<RegistrationViewResponse>> getAllByEvent(
+    public ResponseEntity<Page<RegistrationViewResponseWithUserDetails>> getAllByEvent(
             @PathVariable UUID eventId,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
     ){
-        Page<Registration> registrations = getAllByEventUseCase.execute(eventId, page, size);
-        return ResponseEntity.ok(registrations.map(registrationWebMapper::toResponse));
+        Page<RegistrationWithUserDetails> registrations = getAllByEventUseCase.execute(eventId, page, size);
+        return ResponseEntity.ok(registrations.map(registrationWebMapper::toResponseWithUserDetails));
     }
 
     @GetMapping("/registrations/{id}")
@@ -102,7 +103,7 @@ public class RegistrationController implements RegistrationApi{
             @RequestParam(defaultValue = "10") int size
     ){
         UUID userId = UUID.fromString(jwt.getClaimAsString("sub"));
-        Page<Registration> registrations = getAllByUserUseCase.execute(userId, page, size);
+        Page<RegistrationWithBilling> registrations = getAllByUserUseCase.execute(userId, page, size);
         return ResponseEntity.ok(registrations.map(registrationWebMapper::toResponse));
     }
 
