@@ -2,18 +2,18 @@ package br.com.maranatha.adapter.in.web.event.registration;
 
 import br.com.maranatha.adapter.in.web.event.registration.dto.CheckInRequest;
 import br.com.maranatha.adapter.in.web.event.registration.dto.CreateRegistrationRequest;
-import br.com.maranatha.adapter.out.persistence.event.EventEntity;
-import br.com.maranatha.adapter.out.persistence.event.SpringDataEventRepository;
 import br.com.maranatha.adapter.out.persistence.billing.BillingEntity;
 import br.com.maranatha.adapter.out.persistence.billing.SpringDataBillingRepository;
+import br.com.maranatha.adapter.out.persistence.event.EventEntity;
+import br.com.maranatha.adapter.out.persistence.event.SpringDataEventRepository;
 import br.com.maranatha.adapter.out.persistence.event.registration.RegistrationEntity;
 import br.com.maranatha.adapter.out.persistence.event.registration.SpringDataRegistrationRepository;
 import br.com.maranatha.adapter.out.persistence.event.ticket.EventTicketEntity;
 import br.com.maranatha.adapter.out.persistence.event.ticket.SpringDataEventTicketRepository;
 import br.com.maranatha.adapter.out.persistence.user.SpringDataUserRepository;
 import br.com.maranatha.adapter.out.persistence.user.UserEntity;
-import br.com.maranatha.application.port.out.external.billing.CustomerPort;
 import br.com.maranatha.application.port.out.external.billing.BillingPort;
+import br.com.maranatha.application.port.out.external.billing.CustomerPort;
 import br.com.maranatha.application.port.out.security.PasswordEncoderPort;
 import br.com.maranatha.application.utils.CryptoUtil;
 import br.com.maranatha.domain.model.Billing;
@@ -254,8 +254,8 @@ class RegistrationControllerIT extends BaseIntegrationTest {
         RegistrationEntity reg1 = createAndSaveRegistration(user1, event, ticket, BillingStatus.PENDING);
         RegistrationEntity reg2 = createAndSaveRegistration(user2, event, ticket, BillingStatus.PAID);
         
-        BillingEntity bill1 = createAndSaveBilling(reg1, BillingStatus.PENDING, "ext-1");
-        BillingEntity bill2 = createAndSaveBilling(reg2, BillingStatus.PAID, "ext-2");
+        createAndSaveBilling(reg1, BillingStatus.PENDING, "ext-1");
+        createAndSaveBilling(reg2, BillingStatus.PAID, "ext-2");
 
         UserEntity admin = createAndSaveUser("Admin", "admin-reg@test.com", UserRole.ADMIN);
 
