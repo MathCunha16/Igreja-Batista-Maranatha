@@ -82,6 +82,14 @@ public class BillingPersistenceAdapter implements BillingRepositoryPort {
     }
 
     @Override
+    public List<Billing> findAllByRegistrationIds(List<UUID> registrationIds) {
+        return springDataBillingRepository.findAllByRegistration_IdIn(registrationIds)
+                .stream()
+                .map(mapper::toDomain)
+                .toList();
+    }
+
+    @Override
     public boolean existsById(UUID id) {
         return springDataBillingRepository.existsById(id);
     }

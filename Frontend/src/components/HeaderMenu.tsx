@@ -8,6 +8,8 @@ import {
   IconUserPlus,
   IconLayoutDashboard,
   IconBuildingChurch,
+  IconTicket,
+  IconQrcode,
 } from "@tabler/icons-react";
 import cx from "clsx";
 import {
@@ -164,15 +166,32 @@ export function HeaderMenu() {
                   >
                     Meus Ministérios
                   </Menu.Item>
+                  <Menu.Item
+                    component={RouterNavLink as any}
+                    to="/perfil/meus-ingressos"
+                    leftSection={<IconTicket size={16} stroke={1.5} />}
+                  >
+                    Meus Ingressos
+                  </Menu.Item>
                   {userProfile?.role === 'ADMIN' && (
-                    <Menu.Item
-                      component={RouterNavLink as any}
-                      to="/admin"
-                      leftSection={<IconLayoutDashboard size={16} stroke={1.5} />}
-                      color="vibe-purple"
-                    >
-                      Painel Admin
-                    </Menu.Item>
+                    <>
+                      <Menu.Item
+                        component={RouterNavLink as any}
+                        to="/admin"
+                        leftSection={<IconLayoutDashboard size={16} stroke={1.5} />}
+                        color="vibe-purple"
+                      >
+                        Painel Admin
+                      </Menu.Item>
+                      <Menu.Item
+                        component={RouterNavLink as any}
+                        to="/admin/scanner"
+                        leftSection={<IconQrcode size={16} stroke={1.5} />}
+                        color="vibe-purple"
+                      >
+                        Check-in Scanner
+                      </Menu.Item>
+                    </>
                   )}
                   <Menu.Item
                     leftSection={<IconSettings size={16} stroke={1.5} />}

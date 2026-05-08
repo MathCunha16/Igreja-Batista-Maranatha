@@ -6,6 +6,7 @@ import br.com.maranatha.application.port.out.external.billing.BillingPort;
 import br.com.maranatha.application.port.out.external.billing.CustomerPort;
 import br.com.maranatha.application.port.out.persistence.*;
 import br.com.maranatha.application.utils.CryptoUtil;
+import br.com.maranatha.application.utils.FileStorageUtil;
 import br.com.maranatha.application.utils.QRCodeGeneratorUtil;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Bean;
@@ -28,18 +29,22 @@ public class RegistrationBeanConfig {
     }
 
     @Bean
-    public GetAllByUserUseCase getAllUserRegistrationsUseCase(RegistrationRepositoryPort registrationRepositoryPort, UserRepositoryPort userRepositoryPort) {
+    public GetAllByUserUseCase getAllUserRegistrationsUseCase(RegistrationRepositoryPort registrationRepositoryPort, UserRepositoryPort userRepositoryPort, BillingRepositoryPort billingRepositoryPort) {
         return new GetAllByUserImpl(
                 registrationRepositoryPort,
-                userRepositoryPort
+                userRepositoryPort,
+                billingRepositoryPort
         );
     }
 
     @Bean
-    public GetAllByEventUseCase getAllByEventUseCase(RegistrationRepositoryPort registrationRepositoryPort, EventRepositoryPort eventRepositoryPort) {
+    public GetAllByEventUseCase getAllByEventUseCase(RegistrationRepositoryPort registrationRepositoryPort, EventRepositoryPort eventRepositoryPort, UserRepositoryPort userRepositoryPort, BillingRepositoryPort billingRepositoryPort, FileStorageUtil fileStorageUtil) {
         return new GetAllByEventImpl(
                 registrationRepositoryPort,
-                eventRepositoryPort
+                eventRepositoryPort,
+                userRepositoryPort,
+                billingRepositoryPort,
+                fileStorageUtil
         );
     }
 

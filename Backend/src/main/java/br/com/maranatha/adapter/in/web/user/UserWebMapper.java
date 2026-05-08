@@ -22,9 +22,11 @@ public abstract class UserWebMapper {
 
     @Mapping(target = "cpf", source = "cpf", qualifiedByName = "maskCpf")
     @Mapping(target = "profileImageUrl", source = "profileImageKey", qualifiedByName = "fullUrl")
+    @Mapping(target = "isProfileComplete", source = ".", qualifiedByName = "checkProfileCompleteness")
     public abstract UserDetailResponse toDetailResponse(User user);
 
     @Mapping(target = "profileImageUrl", source = "profileImageKey", qualifiedByName = "fullUrl")
+    @Mapping(target = "isProfileComplete", source = ".", qualifiedByName = "checkProfileCompleteness")
     public abstract UserSummaryResponse toSummaryResponse(User user);
 
     @Mapping(target = "profilePictureUrl", source = "photoUrl", qualifiedByName = "fullUrl")
@@ -32,6 +34,12 @@ public abstract class UserWebMapper {
 
     @Mapping(target = "requesterId", source = "requesterId")
     public abstract UpdateUserCommand toUpdateCommand(UpdateUserRequest request, UUID requesterId);
+
+    @Named("checkProfileCompleteness")
+    protected boolean checkProfileCompleteness(User user) {
+        return user.getCpf() != null && !user.getCpf().isBlank() &&
+                user.getPhone() != null && !user.getPhone().isBlank();
+    }
 
     // ---- Mask CPF ----
     @Named("maskCpf")

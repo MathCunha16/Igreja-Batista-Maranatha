@@ -1,0 +1,50 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1rem;
+}
+
+.card {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: 14px;
+  padding: 1.25rem;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255,255,255,0.1);
+}
+
+.cardAccent {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+}
+
+.cardAccent[data-status='PAID'] {
+  background: linear-gradient(90deg, var(--mantine-color-green-6), var(--mantine-color-teal-5));
+}
+
+.cardAccent[data-status='PENDING'] {
+  background: linear-gradient(90deg, var(--mantine-color-yellow-6), var(--mantine-color-orange-5));
+}
+
+.cardAccent[data-status='CANCELED'],
+.cardAccent[data-status='REFUNDED'] {
+  background: var(--mantine-color-dark-4);
+}
+
+.cardAccent[data-status='REFUND_REQUESTED'],
+.cardAccent[data-status='PROCESSING_REFUND'] {
+  background: linear-gradient(90deg, var(--mantine-color-orange-6), var(--mantine-color-red-5));
+}
+
+.cardAccent[data-status='FAILED'] {
+  background: var(--mantine-color-red-6);
+}

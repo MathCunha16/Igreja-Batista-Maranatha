@@ -24,4 +24,8 @@ public interface EventTicketRepositoryPort {
 
     void deactivateById(UUID id);
 
+    void deactivateAllByEventId(UUID eventId);
+
+    void deleteAllByEventId(UUID eventId);
+
 }

@@ -51,6 +51,10 @@ public class CancelRegistrationImpl implements CancelRegistrationUseCase {
                     .orElseThrow(() -> new ResourceNotFoundException("Registration", command.registrationId()));
         }
 
+        if (registration.hasCheckedIn()){
+            throw new BusinessRuleException("Cannot cancel registration with check-in");
+        }
+
         Event event = eventRepositoryPort.findById(registration.getEventId())
                 .orElseThrow(() -> new ResourceNotFoundException("Event", registration.getEventId()));
 

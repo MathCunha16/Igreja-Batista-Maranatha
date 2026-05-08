@@ -86,12 +86,26 @@ public interface EventApi {
             @RequestBody @Valid UpdateEventStatusRequest request
     );
 
-    @Operation(summary = "Delete event", description = "Removes an existing church event and its associated banner image from storage.")
+    @Operation(summary = "Delete event", description = "Removes an existing church event and its associated banner image from storage. This operation is only allowed when the event has no registrations. If registrations already exist, cancel the event instead.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "204", description = "Event deleted successfully"),
+            @ApiResponse(responseCode = "400", description = "Event has registrations and must be canceled instead",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class))),
             @ApiResponse(responseCode = "404", description = "Event not found"),
             @ApiResponse(responseCode = "403", description = "Access denied")
     })
     @DeleteMapping("/{id}")
     ResponseEntity<Void> delete(@PathVariable UUID id);
+
+    @Operation(summary = "Cancel event", description = "Cancels an existing church event without deleting registrations. The event and all its tickets are deactivated, pending registrations are canceled, and paid registrations are moved to refund requested so the scheduler can process refunds.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "204", description = "Event canceled successfully"),
+            @ApiResponse(responseCode = "400", description = "Event already canceled",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class))),
+            @ApiResponse(responseCode = "404", description = "Event or billing not found",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class))),
+            @ApiResponse(responseCode = "403", description = "Access denied")
+    })
+    @PatchMapping("/{id}/cancel")
+    ResponseEntity<Void> cancel(@PathVariable UUID id);
 }

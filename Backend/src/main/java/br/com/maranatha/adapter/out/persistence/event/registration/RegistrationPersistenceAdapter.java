@@ -1,5 +1,6 @@
 package br.com.maranatha.adapter.out.persistence.event.registration;
 
+import br.com.maranatha.adapter.out.persistence.event.ticket.EventTicketEntity;
 import br.com.maranatha.application.port.out.persistence.RegistrationRepositoryPort;
 import br.com.maranatha.domain.model.Registration;
 import org.springframework.data.domain.Page;
@@ -7,8 +8,11 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 @Component
 public class RegistrationPersistenceAdapter implements RegistrationRepositoryPort {
@@ -44,8 +48,8 @@ public class RegistrationPersistenceAdapter implements RegistrationRepositoryPor
     }
 
     @Override
-    public boolean existsByUserIdAndEventId(UUID userId, UUID eventId) {
-        return springDataRegistrationRepository.existsByUser_IdAndEvent_Id(userId, eventId);
+    public boolean existsByEventId(UUID eventId) {
+        return springDataRegistrationRepository.existsByEvent_Id(eventId);
     }
 
     @Override
@@ -58,6 +62,30 @@ public class RegistrationPersistenceAdapter implements RegistrationRepositoryPor
         Pageable pageable = PageRequest.of(page, size);
         Page<RegistrationEntity> pageResult = springDataRegistrationRepository.findAllByEvent_Id(eventId, pageable);
         return pageResult.map(mapper::toDomain);
+    }
+
+    @Override
+    public List<Registration> findAllByEventId(UUID eventId) {
+        List<RegistrationEntity> registrationList = springDataRegistrationRepository.findAllByEvent_Id(eventId);
+        return registrationList.stream().map(mapper::toDomain).toList();
+    }
+
+    @Override
+    public List<Registration> saveAll(List<Registration> registrations) {
+        List<RegistrationEntity> entities = registrations.stream()
+                .map(mapper::toEntity)
+                .toList();
+
+        Map<UUID, EventTicketEntity> ticketById = springDataRegistrationRepository.findAllByIdIn(
+                        entities.stream().map(RegistrationEntity::getId).toList()
+                ).stream()
+                .collect(Collectors.toMap(RegistrationEntity::getId, RegistrationEntity::getTicket));
+
+        entities.forEach(entity -> entity.setTicket(ticketById.get(entity.getId())));
+
+        return springDataRegistrationRepository.saveAll(entities).stream()
+                .map(mapper::toDomain)
+                .toList();
     }
 
     @Override

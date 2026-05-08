@@ -1,0 +1,119 @@
+.wrapper {
+  padding-bottom: calc(var(--mantine-spacing-xl) * 2);
+}
+
+.hero {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  min-height: 500px;
+  max-height: 600px;
+  display: flex;
+  align-items: flex-end;
+  padding-bottom: calc(var(--mantine-spacing-xl) * 2);
+  margin-bottom: var(--mantine-spacing-xl);
+  background-color: var(--mantine-color-dark-8);
+}
+
+.heroImage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  z-index: 0;
+}
+
+.overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(0,0,0,0.1) 0%,
+    rgba(0,0,0,0.65) 40%,
+    var(--mantine-color-body) 100%
+  );
+  z-index: 1;
+}
+
+.content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+}
+
+.label {
+  display: inline-block;
+  padding: 4px 14px;
+  background-color: rgba(34, 139, 230, 0.2);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(34, 139, 230, 0.35);
+  border-radius: 100px;
+  color: var(--mantine-color-blue-3);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.title {
+  font-family: 'Outfit', 'Inter', sans-serif;
+  font-weight: 900;
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  background: linear-gradient(135deg, var(--mantine-color-white) 40%, var(--mantine-color-blue-4) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 4px 16px rgba(0, 0, 0, 0.6));
+  margin-bottom: 0;
+}
+
+.metaGroup {
+  margin-top: var(--mantine-spacing-xl);
+  padding-top: var(--mantine-spacing-md);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.metaItem {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-md);
+}
+
+.metaIcon {
+  color: var(--mantine-color-blue-4);
+  padding: 8px;
+  background: rgba(34, 139, 230, 0.1);
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+}
+
+.descriptionWrapper {
+  position: relative;
+  padding: var(--mantine-spacing-md) 0 var(--mantine-spacing-xl);
+}
+
+.description {
+  font-size: 1.15rem;
+  line-height: 1.8;
+  color: var(--mantine-color-gray-4);
+  max-width: 760px;
+  font-weight: 400;
+  word-wrap: break-word;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+@media (max-width: 768px) {
+  .title {
+    font-size: 2.5rem;
+  }
+}

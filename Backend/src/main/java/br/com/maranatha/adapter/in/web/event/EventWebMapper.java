@@ -8,9 +8,11 @@ import br.com.maranatha.application.exception.FileUploadException;
 import br.com.maranatha.application.port.in.event.CreateEventCommand;
 import br.com.maranatha.application.port.in.event.UpdateEventCommand;
 import br.com.maranatha.application.port.in.event.UpdateEventStatusCommand;
+import br.com.maranatha.application.port.out.persistence.RegistrationRepositoryPort;
 import br.com.maranatha.domain.model.Event;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -18,15 +20,23 @@ import java.io.InputStream;
 import java.util.UUID;
 
 @Mapper(componentModel = "spring")
-public interface EventWebMapper {
+public abstract class EventWebMapper {
 
-    EventViewResponse toResponse(Event event);
+    protected RegistrationRepositoryPort registrationRepositoryPort;
+
+    @Autowired
+    public void setRegistrationRepositoryPort(RegistrationRepositoryPort registrationRepositoryPort) {
+        this.registrationRepositoryPort = registrationRepositoryPort;
+    }
+
+    @Mapping(target = "hasRegistrations", expression = "java(registrationRepositoryPort.existsByEventId(event.getId()))")
+    public abstract EventViewResponse toResponse(Event event);
 
     @Mapping(target = "id", source = "id")
     @Mapping(target = "active", source = "request.active")
-    UpdateEventStatusCommand toUpdateStatusCommand(UUID id, UpdateEventStatusRequest request);
+    public abstract UpdateEventStatusCommand toUpdateStatusCommand(UUID id, UpdateEventStatusRequest request);
 
-    default CreateEventCommand toCommand(CreateEventRequest request, MultipartFile file) {
+    public CreateEventCommand toCommand(CreateEventRequest request, MultipartFile file) {
         try {
 
             boolean hasFile = file != null && !file.isEmpty();
@@ -51,7 +61,7 @@ public interface EventWebMapper {
         }
     }
 
-    default UpdateEventCommand updateCommand(UpdateEventRequest request, UUID id, MultipartFile file) {
+    public UpdateEventCommand updateCommand(UpdateEventRequest request, UUID id, MultipartFile file) {
         try {
 
             boolean hasFile = file != null && !file.isEmpty();

@@ -1,0 +1,136 @@
+.wrapper {
+  padding-top: 2rem;
+  border-top: 1px solid var(--mantine-color-dark-4);
+}
+
+.sectionTitle {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 800;
+  font-size: 2rem;
+  background: linear-gradient(45deg, var(--mantine-color-white), var(--mantine-color-gray-5));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.5rem;
+}
+
+.ticketCard {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  overflow: hidden;
+  position: relative;
+}
+
+.ticketCard::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--mantine-color-vibe-purple-6), var(--mantine-color-vibe-blue-5));
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.ticketCard:hover:not(.soldOut) {
+  transform: translateY(-8px);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.ticketCard:hover:not(.soldOut)::before {
+  opacity: 1;
+}
+
+.soldOut {
+  opacity: 0.6;
+  filter: grayscale(1);
+}
+
+.ticketHeader {
+  padding: 1.5rem;
+  border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+}
+
+.ticketTitle {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+  font-size: 1.25rem;
+  color: var(--mantine-color-white);
+}
+
+.ticketBody {
+  padding: 1.5rem;
+  flex-grow: 1;
+}
+
+.featuresList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.featuresList li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  color: var(--mantine-color-gray-4);
+}
+
+.checkIcon {
+  color: var(--mantine-color-vibe-purple-4);
+}
+
+.ticketFooter {
+  padding: 1.5rem;
+  background: rgba(0, 0, 0, 0.2);
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.priceContainer {
+  margin-bottom: 1rem;
+}
+
+.priceLabel {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--mantine-color-dimmed);
+  margin-bottom: 0.25rem;
+}
+
+.priceValue {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 800;
+  font-size: 2rem;
+  color: var(--mantine-color-white);
+  line-height: 1;
+}
+
+.buyButton {
+  height: 3rem;
+  font-weight: 700;
+  font-family: 'Outfit', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  transition: all 0.2s ease;
+}
+
+.buyButton:hover:not(:disabled) {
+  transform: scale(1.02);
+}

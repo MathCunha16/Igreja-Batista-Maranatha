@@ -1,7 +1,10 @@
 package br.com.maranatha.application.impl.event;
 
+import br.com.maranatha.application.exception.BusinessRuleException;
 import br.com.maranatha.application.exception.ResourceNotFoundException;
 import br.com.maranatha.application.port.out.persistence.EventRepositoryPort;
+import br.com.maranatha.application.port.out.persistence.EventTicketRepositoryPort;
+import br.com.maranatha.application.port.out.persistence.RegistrationRepositoryPort;
 import br.com.maranatha.application.port.out.storage.FileStoragePort;
 import br.com.maranatha.application.utils.FileStorageUtil;
 import br.com.maranatha.domain.model.Event;
@@ -25,6 +28,12 @@ class DeleteEventImplTest {
     private EventRepositoryPort eventRepositoryPort;
 
     @Mock
+    private RegistrationRepositoryPort registrationRepositoryPort;
+
+    @Mock
+    private EventTicketRepositoryPort eventTicketRepositoryPort;
+
+    @Mock
     private FileStoragePort fileStoragePort;
 
     @Mock
@@ -46,43 +55,55 @@ class DeleteEventImplTest {
 
     @Test
     void shouldDeleteEventAndImageSuccessfully() {
-        // Arrange
         String fileKey = "events/image.jpg";
         when(eventRepositoryPort.findById(eventId)).thenReturn(Optional.of(event));
+        when(registrationRepositoryPort.existsByEventId(eventId)).thenReturn(false);
         when(fileStorageUtil.extractFileKeyFromUrl(event.getBannerUrl())).thenReturn(fileKey);
 
-        // Act
         deleteEventUseCase.execute(eventId);
 
-        // Assert
+        verify(registrationRepositoryPort).existsByEventId(eventId);
         verify(fileStorageUtil).extractFileKeyFromUrl(event.getBannerUrl());
         verify(fileStorageUtil).deleteSilently(fileStoragePort, fileKey);
+        verify(eventTicketRepositoryPort).deleteAllByEventId(eventId);
         verify(eventRepositoryPort).deleteById(eventId);
     }
 
     @Test
     void shouldDeleteEventSuccessfullyEvenIfBannerUrlIsNull() {
-        // Arrange
         event.setBannerUrl(null);
         when(eventRepositoryPort.findById(eventId)).thenReturn(Optional.of(event));
+        when(registrationRepositoryPort.existsByEventId(eventId)).thenReturn(false);
 
-        // Act
         deleteEventUseCase.execute(eventId);
 
-        // Assert
+        verify(registrationRepositoryPort).existsByEventId(eventId);
         verify(fileStorageUtil, never()).extractFileKeyFromUrl(anyString());
         verify(fileStorageUtil, never()).deleteSilently(any(), anyString());
+        verify(eventTicketRepositoryPort).deleteAllByEventId(eventId);
         verify(eventRepositoryPort).deleteById(eventId);
     }
 
     @Test
     void shouldThrowExceptionWhenEventNotFound() {
-        // Arrange
         when(eventRepositoryPort.findById(eventId)).thenReturn(Optional.empty());
 
-        // Act & Assert
         assertThrows(ResourceNotFoundException.class, () -> deleteEventUseCase.execute(eventId));
+        verify(registrationRepositoryPort, never()).existsByEventId(any());
+        verify(eventTicketRepositoryPort, never()).deleteAllByEventId(any());
         verify(eventRepositoryPort, never()).deleteById(any());
         verify(fileStoragePort, never()).delete(anyString());
+    }
+
+    @Test
+    void shouldThrowExceptionWhenEventHasRegistrations() {
+        when(eventRepositoryPort.findById(eventId)).thenReturn(Optional.of(event));
+        when(registrationRepositoryPort.existsByEventId(eventId)).thenReturn(true);
+
+        assertThrows(BusinessRuleException.class, () -> deleteEventUseCase.execute(eventId));
+
+        verify(eventTicketRepositoryPort, never()).deleteAllByEventId(any());
+        verify(eventRepositoryPort, never()).deleteById(any());
+        verify(fileStorageUtil, never()).deleteSilently(any(), anyString());
     }
 }

@@ -120,6 +120,10 @@ public class Registration extends BaseEntity {
         this.setUpdatedAt(LocalDateTime.now());
     }
 
+    public boolean hasCheckedIn(){
+        return this.checkInTime != null;
+    }
+
     @Override
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;

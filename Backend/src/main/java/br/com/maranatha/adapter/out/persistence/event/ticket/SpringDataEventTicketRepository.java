@@ -26,5 +26,11 @@ public interface SpringDataEventTicketRepository extends JpaRepository<EventTick
     @Query("UPDATE EventTicketEntity e SET e.active = false WHERE e.id = :id")
     void softDelete(@Param("id") UUID id);
 
+    @Modifying
+    @Query("UPDATE EventTicketEntity e SET e.active = false WHERE e.event.id = :eventId")
+    void softDeleteAllByEventId(@Param("eventId") UUID eventId);
+
     boolean existsByIdAndEvent_Id(UUID id, UUID eventId);
+
+    void deleteAllByEvent_Id(UUID eventId);
 }

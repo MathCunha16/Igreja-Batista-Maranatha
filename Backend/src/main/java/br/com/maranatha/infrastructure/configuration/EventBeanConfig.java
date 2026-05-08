@@ -2,7 +2,10 @@ package br.com.maranatha.infrastructure.configuration;
 
 import br.com.maranatha.application.impl.event.*;
 import br.com.maranatha.application.port.in.event.*;
+import br.com.maranatha.application.port.out.persistence.BillingRepositoryPort;
 import br.com.maranatha.application.port.out.persistence.EventRepositoryPort;
+import br.com.maranatha.application.port.out.persistence.EventTicketRepositoryPort;
+import br.com.maranatha.application.port.out.persistence.RegistrationRepositoryPort;
 import br.com.maranatha.application.port.out.storage.FileStoragePort;
 import br.com.maranatha.application.utils.FileStorageUtil;
 import br.com.maranatha.application.utils.SlugGeneratorUtil;
@@ -38,9 +41,11 @@ public class EventBeanConfig {
     }
 
     @Bean
-    public DeleteEventUseCase deleteEventUseCase(EventRepositoryPort eventRepositoryPort, FileStoragePort fileStoragePort, FileStorageUtil fileStorageUtil) {
+    public DeleteEventUseCase deleteEventUseCase(EventRepositoryPort eventRepositoryPort, RegistrationRepositoryPort registrationRepositoryPort, EventTicketRepositoryPort eventTicketRepositoryPort, FileStoragePort fileStoragePort, FileStorageUtil fileStorageUtil) {
         return new DeleteEventImpl(
                 eventRepositoryPort,
+                registrationRepositoryPort,
+                eventTicketRepositoryPort,
                 fileStoragePort,
                 fileStorageUtil);
     }
@@ -58,5 +63,15 @@ public class EventBeanConfig {
     @Bean
     public UpdateEventStatusUseCase updateEventStatusUseCase(EventRepositoryPort eventRepositoryPort) {
         return new UpdateEventStatusImpl(eventRepositoryPort);
+    }
+
+    @Bean
+    public CancelEventUseCase cancelEventUseCase(EventRepositoryPort eventRepositoryPort, EventTicketRepositoryPort eventTicketRepositoryPort, RegistrationRepositoryPort registrationRepositoryPort, BillingRepositoryPort billingRepositoryPort) {
+        return new CancelEventImpl(
+                eventRepositoryPort,
+                eventTicketRepositoryPort,
+                registrationRepositoryPort,
+                billingRepositoryPort
+        );
     }
 }

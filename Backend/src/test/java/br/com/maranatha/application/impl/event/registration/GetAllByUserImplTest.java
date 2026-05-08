@@ -1,8 +1,11 @@
 package br.com.maranatha.application.impl.event.registration;
 
 import br.com.maranatha.application.exception.ResourceNotFoundException;
+import br.com.maranatha.application.port.in.event.registration.RegistrationWithBilling;
+import br.com.maranatha.application.port.out.persistence.BillingRepositoryPort;
 import br.com.maranatha.application.port.out.persistence.RegistrationRepositoryPort;
 import br.com.maranatha.application.port.out.persistence.UserRepositoryPort;
+import br.com.maranatha.domain.model.Billing;
 import br.com.maranatha.domain.model.Registration;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -26,6 +29,8 @@ class GetAllByUserImplTest {
     private RegistrationRepositoryPort registrationRepositoryPort;
     @Mock
     private UserRepositoryPort userRepositoryPort;
+    @Mock
+    private BillingRepositoryPort billingRepositoryPort;
 
     @InjectMocks
     private GetAllByUserImpl useCase;
@@ -35,20 +40,34 @@ class GetAllByUserImplTest {
     void shouldGetAllByUserSuccessfully() {
         // ARRANGE
         UUID userId = UUID.randomUUID();
+        UUID registrationId = UUID.randomUUID();
+        UUID billingId = UUID.randomUUID();
         int page = 0;
         int size = 10;
-        Page<Registration> pageResult = new PageImpl<>(List.of(new Registration()));
+
+        Registration registration = new Registration();
+        registration.setId(registrationId);
+
+        Billing billing = new Billing();
+        billing.setId(billingId);
+        billing.setRegistrationId(registrationId);
+
+        Page<Registration> pageResult = new PageImpl<>(List.of(registration));
 
         when(userRepositoryPort.existsById(userId)).thenReturn(true);
         when(registrationRepositoryPort.findAllByUserId(userId, page, size)).thenReturn(pageResult);
+        when(billingRepositoryPort.findAllByRegistrationIds(List.of(registrationId))).thenReturn(List.of(billing));
 
         // ACT
-        Page<Registration> result = useCase.execute(userId, page, size);
+        Page<RegistrationWithBilling> result = useCase.execute(userId, page, size);
 
         // ASSERT
         assertNotNull(result);
         assertFalse(result.isEmpty());
+        assertEquals(registrationId, result.getContent().getFirst().registration().getId());
+        assertEquals(billingId, result.getContent().getFirst().billingId());
         verify(registrationRepositoryPort).findAllByUserId(userId, page, size);
+        verify(billingRepositoryPort).findAllByRegistrationIds(List.of(registrationId));
     }
 
     @Test

@@ -26,4 +26,6 @@ public interface SpringDataBillingRepository extends JpaRepository<BillingEntity
 
     @EntityGraph(attributePaths = "registration")
     Page<BillingEntity> findAllByRegistration_User_Id(UUID registrationUserId, Pageable pageable);
+
+    List<BillingEntity> findAllByRegistration_IdIn(List<UUID> registrationIds);
 }

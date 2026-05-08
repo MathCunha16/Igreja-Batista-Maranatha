@@ -26,6 +26,8 @@ public interface BillingRepositoryPort {
 
     Page<Billing> findAllByUserId(UUID userId, int page, int size);
 
+    List<Billing> findAllByRegistrationIds(List<UUID> registrationIds);
+
     boolean existsById(UUID id);
 
 }

@@ -3,6 +3,7 @@ package br.com.maranatha.adapter.in.web.event.registration;
 import br.com.maranatha.adapter.in.web.event.registration.dto.CheckInRequest;
 import br.com.maranatha.adapter.in.web.event.registration.dto.CreateRegistrationRequest;
 import br.com.maranatha.adapter.in.web.event.registration.dto.RegistrationViewResponse;
+import br.com.maranatha.adapter.in.web.event.registration.dto.RegistrationViewResponseWithUserDetails;
 import br.com.maranatha.adapter.in.web.exception.ApiErrorResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -44,14 +45,17 @@ public interface RegistrationApi {
             @AuthenticationPrincipal Jwt jwt
     );
 
-    @Operation(summary = "List event registrations", description = "Retrieves a paginated list of all registrations for a specific event. Requires ADMIN role.")
+    @Operation(summary = "List event registrations", description = "Retrieves a paginated list of all registrations for a specific event, including user full name and profile image URL. Requires ADMIN role.")
     @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "List of registrations found"),
-            @ApiResponse(responseCode = "403", description = "Access denied"),
-            @ApiResponse(responseCode = "404", description = "Event not found")
+            @ApiResponse(responseCode = "200", description = "List of registrations found",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = RegistrationViewResponseWithUserDetails.class))),
+            @ApiResponse(responseCode = "403", description = "Access denied",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class))),
+            @ApiResponse(responseCode = "404", description = "Event not found",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class)))
     })
     @GetMapping("/events/{eventId}/registrations")
-    ResponseEntity<Page<RegistrationViewResponse>> getAllByEvent(
+    ResponseEntity<Page<RegistrationViewResponseWithUserDetails>> getAllByEvent(
             @PathVariable UUID eventId,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size
@@ -69,9 +73,10 @@ public interface RegistrationApi {
             @PathVariable UUID id
     );
 
-    @Operation(summary = "Get my registrations", description = "Retrieves a paginated list of all registrations for the authenticated user.")
+    @Operation(summary = "Get my registrations", description = "Retrieves a paginated list of all registrations for the authenticated user, including the billing ID for each registration.")
     @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "List of user registrations found")
+            @ApiResponse(responseCode = "200", description = "List of user registrations found",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = RegistrationViewResponse.class)))
     })
     @GetMapping("/registrations/me")
     ResponseEntity<Page<RegistrationViewResponse>> getAllByUser(
@@ -108,10 +113,10 @@ public interface RegistrationApi {
             @RequestBody @Valid CheckInRequest request
     );
 
-    @Operation(summary = "Cancel registration", description = "Cancels a registration. If it was already paid and complies with the 48h rule, a refund will be requested automatically.")
+    @Operation(summary = "Cancel registration", description = "Cancels a registration. Paid registrations request a refund automatically when canceled within the 48h rule, but checked-in registrations cannot be canceled.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Registration cancelled successfully"),
-            @ApiResponse(responseCode = "400", description = "Cancellation rule violation (e.g. less than 48h before event)"),
+            @ApiResponse(responseCode = "400", description = "Cancellation rule violation (e.g. checked-in registration or less than 48h before event)"),
             @ApiResponse(responseCode = "404", description = "Registration not found")
     })
     @PatchMapping("/registrations/{registrationId}/cancel")
