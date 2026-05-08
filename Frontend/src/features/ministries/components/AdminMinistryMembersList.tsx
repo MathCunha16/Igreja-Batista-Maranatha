@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Table, Button, Group, Title, ActionIcon, Avatar, Text, Paper, Select, Badge, Pagination, Modal } from '@mantine/core';
 import { IconTrash, IconPlus, IconArrowLeft } from '@tabler/icons-react';
-import { Link } from '@tanstack/react-router';
+import { useNavigate } from '@tanstack/react-router';
 import { notifications } from '@mantine/notifications';
 import { useQuery } from '@tanstack/react-query';
 import { useMinistry, useMinistryMembers, useAddMinistryMembers, useRemoveMinistryMembers, useUpdateMinistryMemberRole } from '../hooks/useMinistries';
@@ -75,6 +75,7 @@ const MemberRow = ({ member, ministry, handleRemoveMember, handleUpdateRole, rem
 };
 
 export const AdminMinistryMembersList: React.FC<Props> = ({ ministryId }) => {
+  const navigate = useNavigate();
   const [page, setPage] = useState(0);
   const [searchValue, setSearchValue] = useState('');
   const [deleteId, setDeleteId] = useState<string | null>(null);
@@ -155,7 +156,7 @@ export const AdminMinistryMembersList: React.FC<Props> = ({ ministryId }) => {
   return (
     <div>
       <Group mb="lg">
-        <ActionIcon component={Link as unknown as undefined} to={"/admin/ministerios" as "/"} variant="default" size="lg">
+        <ActionIcon variant="default" size="lg" onClick={() => navigate({ to: '/admin/ministerios' })}>
           <IconArrowLeft size={18} />
         </ActionIcon>
         <Title order={2}>Membros: {ministry?.name}</Title>

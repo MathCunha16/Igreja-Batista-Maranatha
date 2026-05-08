@@ -69,7 +69,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
     if (isPaid) payload.billingMethod = 'PIX';
 
     createMutation.mutate(
-      { eventId, request: payload as Parameters<typeof createMutation.mutate>[0]['request'] },
+      { eventId, request: payload as unknown as Parameters<typeof createMutation.mutate>[0]['request'] },
       {
         onSuccess: (registration) => {
           form.reset();

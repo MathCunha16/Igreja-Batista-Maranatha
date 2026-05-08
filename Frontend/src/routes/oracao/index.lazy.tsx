@@ -1,4 +1,4 @@
-import { createLazyFileRoute, Link } from '@tanstack/react-router';
+import { createLazyFileRoute, useNavigate } from '@tanstack/react-router';
 import { lazy, Suspense } from 'react';
 import { HeaderMenu } from '@/components/HeaderMenu';
 import { Footer } from '@/components/Footer';
@@ -28,6 +28,7 @@ export const Route = createLazyFileRoute('/oracao/')({
 function OracaoPage() {
   const { data: user } = useUserProfile();
   const isLoggedIn = !!user;
+  const navigate = useNavigate();
 
   return (
     <>
@@ -114,10 +115,10 @@ function OracaoPage() {
                     </Text>
                   </Stack>
                   <Group gap="xs" style={{ flexShrink: 0 }}>
-                    <Button component={Link as unknown as undefined} to="/login" variant="filled" color="vibe-purple" radius="md" size="sm">
+                    <Button variant="filled" color="vibe-purple" radius="md" size="sm" onClick={() => navigate({ to: '/login' })}>
                       Entrar
                     </Button>
-                    <Button component={Link as unknown as undefined} to="/register" variant="outline" color="vibe-purple" radius="md" size="sm">
+                    <Button variant="outline" color="vibe-purple" radius="md" size="sm" onClick={() => navigate({ to: '/register' })}>
                       Cadastrar
                     </Button>
                   </Group>

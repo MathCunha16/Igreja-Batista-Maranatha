@@ -1,0 +1,310 @@
+.gallery {
+  columns: 3;
+  column-gap: 12px;
+}
+
+.galleryShell {
+  position: relative;
+  padding: 1.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 28px;
+  background:
+    linear-gradient(180deg, rgba(26, 27, 36, 0.96) 0%, rgba(12, 13, 19, 0.98) 100%);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.28);
+}
+
+.galleryIntro {
+  margin-bottom: 1.5rem;
+}
+
+.galleryLoading {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.loadingLine,
+.loadingLineShort {
+  height: 12px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.06) 0%,
+    rgba(227, 191, 247, 0.18) 50%,
+    rgba(255, 255, 255, 0.06) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+
+.loadingLineShort {
+  width: 45%;
+}
+
+.emptyState {
+  padding: 4rem 1.5rem;
+  border: 1px dashed rgba(255, 255, 255, 0.16);
+  border-radius: 24px;
+  text-align: center;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+@media (max-width: 768px) {
+  .gallery {
+    columns: 2;
+  }
+}
+
+@media (max-width: 480px) {
+  .gallery {
+    columns: 1;
+  }
+}
+
+/* ── Individual Photo Item ──────────────────────────────────── */
+
+.photoItem {
+  break-inside: avoid;
+  margin-bottom: 12px;
+  position: relative;
+  border-radius: var(--mantine-radius-md);
+  overflow: hidden;
+  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  background: rgba(18, 19, 28, 0.9);
+}
+
+.photoFrame {
+  overflow: hidden;
+}
+
+.photoItem img {
+  width: 100%;
+  display: block;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+              filter 0.4s ease;
+}
+
+.photoItem:hover img {
+  transform: scale(1.04);
+  filter: brightness(0.8);
+}
+
+.captionPanel {
+  padding: 0.9rem 0.95rem 1rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  background: linear-gradient(180deg, rgba(24, 25, 35, 0.96) 0%, rgba(16, 17, 24, 0.98) 100%);
+}
+
+/* ── Expand Icon ────────────────────────────────────────────── */
+
+.expandIcon {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  opacity: 0;
+  transform: scale(0.8);
+  transition: opacity 0.3s ease, transform 0.3s ease;
+}
+
+.photoItem:hover .expandIcon {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* ── Lightbox ───────────────────────────────────────────────── */
+
+.lightboxOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: rgba(0, 0, 0, 0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: lightboxFadeIn 0.3s ease;
+}
+
+@keyframes lightboxFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.lightboxImage {
+  max-width: 90vw;
+  max-height: 85vh;
+  object-fit: contain;
+  border-radius: var(--mantine-radius-md);
+  animation: lightboxZoomIn 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes lightboxZoomIn {
+  from {
+    transform: scale(0.92);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.lightboxClose {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+}
+
+.lightboxCaption {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 600px;
+  width: min(600px, calc(100vw - 32px));
+  text-align: center;
+  backdrop-filter: blur(10px);
+  background: rgba(0, 0, 0, 0.5);
+  padding: 10px 20px;
+  border-radius: var(--mantine-radius-md);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.lightboxNav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.lightboxNavPrev {
+  left: 20px;
+}
+
+.lightboxNavNext {
+  right: 20px;
+}
+
+.lightboxCounter {
+  position: absolute;
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  backdrop-filter: blur(10px);
+  background: rgba(0, 0, 0, 0.5);
+  padding: 6px 16px;
+  border-radius: var(--mantine-radius-xl);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* ── Hero Banner ────────────────────────────────────────────── */
+
+.heroBanner {
+  position: relative;
+  width: 100%;
+  min-height: 320px;
+  height: clamp(320px, 48vw, 460px);
+  overflow: hidden;
+  border-radius: var(--mantine-radius-lg);
+  margin-bottom: var(--mantine-spacing-xl);
+  display: flex;
+  align-items: stretch;
+}
+
+.heroBanner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(10, 10, 10, 0.95) 0%,
+    rgba(10, 10, 10, 0.4) 50%,
+    rgba(10, 10, 10, 0.1) 100%
+  );
+}
+
+.heroBanner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.heroContent {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 1;
+  padding: var(--mantine-spacing-xl);
+}
+
+.heroLayout {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-end;
+  justify-content: space-between;
+}
+
+.heroTextBlock {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.heroTextBlock h1 {
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.descriptionSection {
+  margin-bottom: var(--mantine-spacing-xl);
+  padding: 1.5rem 2rem;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: var(--mantine-radius-lg);
+  backdrop-filter: blur(10px);
+}
+
+.heroMeta {
+  flex: 0 0 auto;
+  max-width: min(100%, 18rem);
+}
+
+@media (max-width: 900px) {
+  .heroLayout {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .heroMeta {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 640px) {
+  .heroBanner {
+    min-height: 360px;
+    height: auto;
+  }
+
+  .heroContent {
+    padding: 1rem;
+  }
+
+  .heroDescription {
+    /* line-clamp handled by component */
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}

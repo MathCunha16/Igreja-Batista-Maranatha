@@ -8,7 +8,6 @@ import { useMinistry, useUpdateMinistry } from '../hooks/useMinistries';
 import { useQuery } from '@tanstack/react-query';
 import { usersApi } from '@/features/users/api/usersApi';
 import { IconArrowLeft } from '@tabler/icons-react';
-import { Link } from '@tanstack/react-router';
 import { MinistryCropModal } from './MinistryCropModal';
 
 interface Props {
@@ -134,9 +133,9 @@ export const AdminEditMinistry: React.FC<Props> = ({ ministryId }) => {
   return (
     <Paper p="md" radius="md" withBorder>
       <Group mb="lg">
-         <ActionIcon component={Link as unknown as undefined} to={"/admin/ministerios" as "/"} variant="default" size="lg">
-          <IconArrowLeft size={18} />
-        </ActionIcon>
+         <ActionIcon variant="default" size="lg" onClick={() => navigate({ to: '/admin/ministerios' })}>
+           <IconArrowLeft size={18} />
+         </ActionIcon>
         <Title order={3}>Editar Ministério</Title>
       </Group>
       

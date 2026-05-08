@@ -1,6 +1,6 @@
 import { Card, Image, Text, Group, Badge, Button, ActionIcon } from "@mantine/core";
 import { IconCalendar, IconUser, IconPlayerPlayFilled } from "@tabler/icons-react";
-import { Link } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import type { CultoSummaryResponse } from "../types";
 import classes from "./CultoCard.module.css";
 
@@ -9,6 +9,7 @@ interface CultoCardProps {
 }
 
 export function CultoCard({ culto }: CultoCardProps) {
+  const navigate = useNavigate();
   const formattedDate = new Date(culto.date).toLocaleDateString('pt-BR', {
     day: '2-digit',
     month: 'long',
@@ -24,13 +25,12 @@ export function CultoCard({ culto }: CultoCardProps) {
         <Image src={imageSrc} alt={culto.title} height={180} />
         <div className={classes.playOverlay}>
           <ActionIcon 
-            component={Link as unknown as undefined} 
-            to={`/cultos/${culto.id}`} 
             variant="filled" 
             color="vibe-purple" 
             size="xl" 
             radius="xl" 
             className={classes.playButton}
+            onClick={() => navigate({ to: '/cultos/$cultoId', params: { cultoId: culto.id } })}
           >
             <IconPlayerPlayFilled size={20} />
           </ActionIcon>
@@ -82,12 +82,11 @@ export function CultoCard({ culto }: CultoCardProps) {
 
       <Group mt="xs">
         <Button 
-          component={Link as unknown as undefined} 
-          to={`/cultos/${culto.id}`} 
           radius="md" 
           style={{ flex: 1 }} 
           variant="light" 
           color="vibe-purple"
+          onClick={() => navigate({ to: '/cultos/$cultoId', params: { cultoId: culto.id } })}
         >
           Ver Detalhes
         </Button>

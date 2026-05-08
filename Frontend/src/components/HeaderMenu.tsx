@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from "react";
-import { Link as RouterNavLink, useLocation } from "@tanstack/react-router";
+import { useState, useEffect } from "react";
+import { Link as RouterNavLink, useLocation, useNavigate } from "@tanstack/react-router";
 import {
   IconLogout,
   IconSettings,
@@ -45,6 +45,7 @@ export function HeaderMenu() {
   const [userMenuOpened, setUserMenuOpened] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
   
   const authStore = useAuthStore();
@@ -153,41 +154,36 @@ export function HeaderMenu() {
                 <>
                   <Menu.Label>Conta</Menu.Label>
                   <Menu.Item
-                    component={RouterNavLink as React.ElementType}
-                    to="/perfil"
                     leftSection={<IconUser size={16} stroke={1.5} />}
+                    onClick={() => navigate({ to: '/perfil' })}
                   >
                     Meu Perfil
                   </Menu.Item>
                   <Menu.Item
-                    component={RouterNavLink as React.ElementType}
-                    to="/perfil/ministerios"
                     leftSection={<IconBuildingChurch size={16} stroke={1.5} />}
+                    onClick={() => navigate({ to: '/perfil/ministerios' })}
                   >
                     Meus Ministérios
                   </Menu.Item>
                   <Menu.Item
-                    component={RouterNavLink as React.ElementType}
-                    to="/perfil/meus-ingressos"
                     leftSection={<IconTicket size={16} stroke={1.5} />}
+                    onClick={() => navigate({ to: '/perfil/meus-ingressos' })}
                   >
                     Meus Ingressos
                   </Menu.Item>
                   {userProfile?.role === 'ADMIN' && (
                     <>
                       <Menu.Item
-                        component={RouterNavLink as React.ElementType}
-                        to="/admin"
                         leftSection={<IconLayoutDashboard size={16} stroke={1.5} />}
                         color="vibe-purple"
+                        onClick={() => navigate({ to: '/admin' })}
                       >
                         Painel Admin
                       </Menu.Item>
                       <Menu.Item
-                        component={RouterNavLink as React.ElementType}
-                        to="/admin/scanner"
                         leftSection={<IconQrcode size={16} stroke={1.5} />}
                         color="vibe-purple"
+                        onClick={() => navigate({ to: '/admin/scanner' })}
                       >
                         Check-in Scanner
                       </Menu.Item>
@@ -214,16 +210,14 @@ export function HeaderMenu() {
                 <>
                   <Menu.Label>Acesso</Menu.Label>
                   <Menu.Item
-                    component={RouterNavLink as React.ElementType}
-                    to="/login"
                     leftSection={<IconUser size={16} stroke={1.5} />}
+                    onClick={() => navigate({ to: '/login' })}
                   >
                     Fazer Login
                   </Menu.Item>
                   <Menu.Item
-                    component={RouterNavLink as React.ElementType}
-                    to="/register"
                     leftSection={<IconUserPlus size={16} stroke={1.5} />}
+                    onClick={() => navigate({ to: '/register' })}
                   >
                     Cadastrar
                   </Menu.Item>

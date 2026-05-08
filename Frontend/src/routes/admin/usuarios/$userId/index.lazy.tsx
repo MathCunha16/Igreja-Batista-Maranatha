@@ -1,4 +1,4 @@
-import { createLazyFileRoute, Link } from '@tanstack/react-router';
+import { createLazyFileRoute, useNavigate } from '@tanstack/react-router';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import React, { Suspense } from 'react';
 import {
@@ -112,17 +112,17 @@ function UserDetailContent({ userId }: { userId: string }) {
 
 function AdminUserDetailPage() {
   const { userId } = Route.useParams();
+  const navigate = useNavigate();
 
   return (
     <>
       <Group mb="xl">
         <Button
-          component={Link as unknown as undefined}
-          to="/admin/usuarios"
           variant="subtle"
           color="gray"
           leftSection={<IconArrowLeft size={16} />}
           size="sm"
+          onClick={() => navigate({ to: '/admin/usuarios' })}
         >
           Voltar para usuários
         </Button>

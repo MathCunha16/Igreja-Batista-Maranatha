@@ -1,4 +1,4 @@
-import { createLazyFileRoute, Link } from '@tanstack/react-router';
+import { createLazyFileRoute, useNavigate } from '@tanstack/react-router';
 import { Title, Group, Button, Table, ActionIcon, Text, Center, Loader, Modal, Checkbox, Stack, Paper } from '@mantine/core';
 import { IconPlus, IconEdit, IconTrash, IconAlertTriangle, IconSearch } from '@tabler/icons-react';
 import { Suspense, useState } from 'react';
@@ -14,15 +14,15 @@ export const Route = createLazyFileRoute('/admin/cultos/')({
 });
 
 function AdminCultosPage() {
+  const navigate = useNavigate();
   return (
     <div>
       <Group justify="space-between" mb="xl">
         <Title order={2} c="white">Gerenciar Cultos</Title>
         <Button 
-          component={Link as unknown as undefined} 
-          to="/admin/cultos/novo" 
           leftSection={<IconPlus size={16} />} 
           color="vibe-purple"
+          onClick={() => navigate({ to: '/admin/cultos/novo' })}
         >
           Novo Culto
         </Button>
@@ -36,6 +36,7 @@ function AdminCultosPage() {
 }
 
 function CultosTable() {
+  const navigate = useNavigate();
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedQuery] = useDebouncedValue(searchQuery, 300);
 
@@ -101,11 +102,10 @@ function CultosTable() {
       <Table.Td>
         <Group gap="xs" justify="flex-end">
           <ActionIcon 
-            component={Link as unknown as undefined}
-            to={`/admin/cultos/${culto.id}/editar`}
             variant="light" 
             color="blue" 
             title="Editar Culto"
+            onClick={() => navigate({ to: '/admin/cultos/$cultoId/editar', params: { cultoId: culto.id } })}
           >
             <IconEdit size={16} />
           </ActionIcon>

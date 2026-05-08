@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Table, Button, Group, Title, ActionIcon, Avatar, Text, Modal } from '@mantine/core';
 import { IconPlus, IconUsers, IconEdit, IconTrash } from '@tabler/icons-react';
-import { Link, useNavigate } from '@tanstack/react-router';
+import { useNavigate } from '@tanstack/react-router';
 import { useMinistries, useDeleteMinistry } from '../hooks/useMinistries';
 import { notifications } from '@mantine/notifications';
 
@@ -34,9 +34,8 @@ export const AdminMinistriesList: React.FC = () => {
       <Group justify="space-between" mb="lg">
         <Title order={2}>Ministérios</Title>
         <Button 
-          component={Link as unknown as undefined} 
-          to="/admin/ministerios/novo" 
           leftSection={<IconPlus size={16} />}
+          onClick={() => navigate({ to: '/admin/ministerios/novo' })}
         >
           Novo Ministério
         </Button>

@@ -1,9 +1,10 @@
 import { Container, Title, Text, Group, Badge, Paper, Grid, Stack, ThemeIcon, Box, Button } from "@mantine/core";
 import { IconCalendar, IconMusic, IconMicrophone2, IconArrowLeft } from "@tabler/icons-react";
-import { Link } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import { useCulto } from "../hooks/useCultos";
 
 export function CultoDetail({ cultoId }: { cultoId: string }) {
+  const navigate = useNavigate();
   const { data: culto } = useCulto(cultoId);
 
   const formattedDate = new Date(culto.date).toLocaleDateString('pt-BR', {
@@ -16,13 +17,12 @@ export function CultoDetail({ cultoId }: { cultoId: string }) {
   return (
     <Container size="lg" py="xl">
       <Button
-        component={Link as unknown as undefined}
-        to="/cultos"
         variant="subtle"
         color="gray"
         leftSection={<IconArrowLeft size={16} />}
         mb="md"
         px={0}
+        onClick={() => navigate({ to: '/cultos' })}
       >
         Voltar para Cultos
       </Button>
