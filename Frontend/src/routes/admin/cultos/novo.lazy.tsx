@@ -1,4 +1,4 @@
-import { createLazyFileRoute, Link, useNavigate } from '@tanstack/react-router';
+import { createLazyFileRoute, useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { Title, Group, Button, Paper, TextInput, Textarea, FileInput, Stack } from '@mantine/core';
 import { useForm } from '@mantine/form';
@@ -104,12 +104,11 @@ function AdminCultosNovoPage() {
     <div style={{ maxWidth: 800 }}>
       <Group mb="xl">
         <Button 
-          component={Link as unknown as undefined} 
-          to="/admin/cultos" 
           variant="subtle" 
           color="gray" 
           leftSection={<IconArrowLeft size={16} />}
           px={0}
+          onClick={() => navigate({ to: '/admin/cultos' })}
         >
           Voltar
         </Button>
@@ -196,6 +195,7 @@ function AdminCultosNovoPage() {
           onClose={() => setCropperOpened(false)}
           imageSrc={imageToCrop}
           fileName={originalFileName}
+          title="Ajustar imagem do culto"
           onCropComplete={handleCropComplete}
         />
       )}

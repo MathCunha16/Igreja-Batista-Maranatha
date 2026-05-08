@@ -25,6 +25,7 @@ const IndexLazyRouteImport = createFileRoute('/')()
 const PerfilIndexLazyRouteImport = createFileRoute('/perfil/')()
 const OracaoIndexLazyRouteImport = createFileRoute('/oracao/')()
 const MinisteriosIndexLazyRouteImport = createFileRoute('/ministerios/')()
+const GaleriaIndexLazyRouteImport = createFileRoute('/galeria/')()
 const EventosIndexLazyRouteImport = createFileRoute('/eventos/')()
 const CultosIndexLazyRouteImport = createFileRoute('/cultos/')()
 const AvisosIndexLazyRouteImport = createFileRoute('/avisos/')()
@@ -41,6 +42,7 @@ const PagamentoBillingIdLazyRouteImport = createFileRoute(
 const MinisteriosMinistryIdLazyRouteImport = createFileRoute(
   '/ministerios/$ministryId',
 )()
+const GaleriaAlbumIdLazyRouteImport = createFileRoute('/galeria/$albumId')()
 const EventosEventSlugLazyRouteImport = createFileRoute('/eventos/$eventSlug')()
 const CultosCultoIdLazyRouteImport = createFileRoute('/cultos/$cultoId')()
 const AdminScannerLazyRouteImport = createFileRoute('/admin/scanner')()
@@ -50,12 +52,14 @@ const AdminMusicasIndexLazyRouteImport = createFileRoute('/admin/musicas/')()
 const AdminMinisteriosIndexLazyRouteImport = createFileRoute(
   '/admin/ministerios/',
 )()
+const AdminGaleriaIndexLazyRouteImport = createFileRoute('/admin/galeria/')()
 const AdminEventosIndexLazyRouteImport = createFileRoute('/admin/eventos/')()
 const AdminCultosIndexLazyRouteImport = createFileRoute('/admin/cultos/')()
 const AdminAvisosIndexLazyRouteImport = createFileRoute('/admin/avisos/')()
 const AdminMinisteriosNovoLazyRouteImport = createFileRoute(
   '/admin/ministerios/novo',
 )()
+const AdminGaleriaNovoLazyRouteImport = createFileRoute('/admin/galeria/novo')()
 const AdminEventosNovoLazyRouteImport = createFileRoute('/admin/eventos/novo')()
 const AdminCultosNovoLazyRouteImport = createFileRoute('/admin/cultos/novo')()
 const AdminUsuariosUserIdIndexLazyRouteImport = createFileRoute(
@@ -69,6 +73,12 @@ const AdminMinisteriosMinistryIdMembrosLazyRouteImport = createFileRoute(
 )()
 const AdminMinisteriosMinistryIdEditarLazyRouteImport = createFileRoute(
   '/admin/ministerios/$ministryId/editar',
+)()
+const AdminGaleriaAlbumIdFotosLazyRouteImport = createFileRoute(
+  '/admin/galeria/$albumId/fotos',
+)()
+const AdminGaleriaAlbumIdEditarLazyRouteImport = createFileRoute(
+  '/admin/galeria/$albumId/editar',
 )()
 const AdminEventosEventIdEditarLazyRouteImport = createFileRoute(
   '/admin/eventos/$eventId/editar',
@@ -134,6 +144,11 @@ const MinisteriosIndexLazyRoute = MinisteriosIndexLazyRouteImport.update({
 } as any).lazy(() =>
   import('./routes/ministerios/index.lazy').then((d) => d.Route),
 )
+const GaleriaIndexLazyRoute = GaleriaIndexLazyRouteImport.update({
+  id: '/galeria/',
+  path: '/galeria/',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() => import('./routes/galeria/index.lazy').then((d) => d.Route))
 const EventosIndexLazyRoute = EventosIndexLazyRouteImport.update({
   id: '/eventos/',
   path: '/eventos/',
@@ -183,6 +198,13 @@ const MinisteriosMinistryIdLazyRoute =
   } as any).lazy(() =>
     import('./routes/ministerios/$ministryId.lazy').then((d) => d.Route),
   )
+const GaleriaAlbumIdLazyRoute = GaleriaAlbumIdLazyRouteImport.update({
+  id: '/galeria/$albumId',
+  path: '/galeria/$albumId',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() =>
+  import('./routes/galeria/$albumId.lazy').then((d) => d.Route),
+)
 const EventosEventSlugLazyRoute = EventosEventSlugLazyRouteImport.update({
   id: '/eventos/$eventSlug',
   path: '/eventos/$eventSlug',
@@ -236,6 +258,13 @@ const AdminMinisteriosIndexLazyRoute =
   } as any).lazy(() =>
     import('./routes/admin/ministerios/index.lazy').then((d) => d.Route),
   )
+const AdminGaleriaIndexLazyRoute = AdminGaleriaIndexLazyRouteImport.update({
+  id: '/galeria/',
+  path: '/galeria/',
+  getParentRoute: () => AdminRouteRoute,
+} as any).lazy(() =>
+  import('./routes/admin/galeria/index.lazy').then((d) => d.Route),
+)
 const AdminEventosIndexLazyRoute = AdminEventosIndexLazyRouteImport.update({
   id: '/eventos/',
   path: '/eventos/',
@@ -265,6 +294,13 @@ const AdminMinisteriosNovoLazyRoute =
   } as any).lazy(() =>
     import('./routes/admin/ministerios/novo.lazy').then((d) => d.Route),
   )
+const AdminGaleriaNovoLazyRoute = AdminGaleriaNovoLazyRouteImport.update({
+  id: '/galeria/novo',
+  path: '/galeria/novo',
+  getParentRoute: () => AdminRouteRoute,
+} as any).lazy(() =>
+  import('./routes/admin/galeria/novo.lazy').then((d) => d.Route),
+)
 const AdminEventosNovoLazyRoute = AdminEventosNovoLazyRouteImport.update({
   id: '/eventos/novo',
   path: '/eventos/novo',
@@ -321,6 +357,22 @@ const AdminMinisteriosMinistryIdEditarLazyRoute =
       (d) => d.Route,
     ),
   )
+const AdminGaleriaAlbumIdFotosLazyRoute =
+  AdminGaleriaAlbumIdFotosLazyRouteImport.update({
+    id: '/galeria/$albumId/fotos',
+    path: '/galeria/$albumId/fotos',
+    getParentRoute: () => AdminRouteRoute,
+  } as any).lazy(() =>
+    import('./routes/admin/galeria/$albumId.fotos.lazy').then((d) => d.Route),
+  )
+const AdminGaleriaAlbumIdEditarLazyRoute =
+  AdminGaleriaAlbumIdEditarLazyRouteImport.update({
+    id: '/galeria/$albumId/editar',
+    path: '/galeria/$albumId/editar',
+    getParentRoute: () => AdminRouteRoute,
+  } as any).lazy(() =>
+    import('./routes/admin/galeria/$albumId.editar.lazy').then((d) => d.Route),
+  )
 const AdminEventosEventIdEditarLazyRoute =
   AdminEventosEventIdEditarLazyRouteImport.update({
     id: '/eventos/$eventId/editar',
@@ -351,6 +403,7 @@ export interface FileRoutesByFullPath {
   '/admin/scanner': typeof AdminScannerLazyRoute
   '/cultos/$cultoId': typeof CultosCultoIdLazyRoute
   '/eventos/$eventSlug': typeof EventosEventSlugLazyRoute
+  '/galeria/$albumId': typeof GaleriaAlbumIdLazyRoute
   '/ministerios/$ministryId': typeof MinisteriosMinistryIdLazyRoute
   '/pagamento/$billingId': typeof PagamentoBillingIdLazyRoute
   '/perfil/meus-ingressos': typeof PerfilMeusIngressosLazyRoute
@@ -359,22 +412,27 @@ export interface FileRoutesByFullPath {
   '/avisos/': typeof AvisosIndexLazyRoute
   '/cultos/': typeof CultosIndexLazyRoute
   '/eventos/': typeof EventosIndexLazyRoute
+  '/galeria/': typeof GaleriaIndexLazyRoute
   '/ministerios/': typeof MinisteriosIndexLazyRoute
   '/oracao/': typeof OracaoIndexLazyRoute
   '/perfil/': typeof PerfilIndexLazyRoute
   '/admin/usuarios/$userId': typeof AdminUsuariosUserIdRouteRouteWithChildren
   '/admin/cultos/novo': typeof AdminCultosNovoLazyRoute
   '/admin/eventos/novo': typeof AdminEventosNovoLazyRoute
+  '/admin/galeria/novo': typeof AdminGaleriaNovoLazyRoute
   '/admin/ministerios/novo': typeof AdminMinisteriosNovoLazyRoute
   '/admin/avisos/': typeof AdminAvisosIndexLazyRoute
   '/admin/cultos/': typeof AdminCultosIndexLazyRoute
   '/admin/eventos/': typeof AdminEventosIndexLazyRoute
+  '/admin/galeria/': typeof AdminGaleriaIndexLazyRoute
   '/admin/ministerios/': typeof AdminMinisteriosIndexLazyRoute
   '/admin/musicas/': typeof AdminMusicasIndexLazyRoute
   '/admin/oracao/': typeof AdminOracaoIndexLazyRoute
   '/admin/usuarios/': typeof AdminUsuariosIndexLazyRoute
   '/admin/cultos/$cultoId/editar': typeof AdminCultosCultoIdEditarLazyRoute
   '/admin/eventos/$eventId/editar': typeof AdminEventosEventIdEditarLazyRoute
+  '/admin/galeria/$albumId/editar': typeof AdminGaleriaAlbumIdEditarLazyRoute
+  '/admin/galeria/$albumId/fotos': typeof AdminGaleriaAlbumIdFotosLazyRoute
   '/admin/ministerios/$ministryId/editar': typeof AdminMinisteriosMinistryIdEditarLazyRoute
   '/admin/ministerios/$ministryId/membros': typeof AdminMinisteriosMinistryIdMembrosLazyRoute
   '/admin/eventos/$eventId/': typeof AdminEventosEventIdIndexLazyRoute
@@ -388,6 +446,7 @@ export interface FileRoutesByTo {
   '/admin/scanner': typeof AdminScannerLazyRoute
   '/cultos/$cultoId': typeof CultosCultoIdLazyRoute
   '/eventos/$eventSlug': typeof EventosEventSlugLazyRoute
+  '/galeria/$albumId': typeof GaleriaAlbumIdLazyRoute
   '/ministerios/$ministryId': typeof MinisteriosMinistryIdLazyRoute
   '/pagamento/$billingId': typeof PagamentoBillingIdLazyRoute
   '/perfil/meus-ingressos': typeof PerfilMeusIngressosLazyRoute
@@ -396,21 +455,26 @@ export interface FileRoutesByTo {
   '/avisos': typeof AvisosIndexLazyRoute
   '/cultos': typeof CultosIndexLazyRoute
   '/eventos': typeof EventosIndexLazyRoute
+  '/galeria': typeof GaleriaIndexLazyRoute
   '/ministerios': typeof MinisteriosIndexLazyRoute
   '/oracao': typeof OracaoIndexLazyRoute
   '/perfil': typeof PerfilIndexLazyRoute
   '/admin/cultos/novo': typeof AdminCultosNovoLazyRoute
   '/admin/eventos/novo': typeof AdminEventosNovoLazyRoute
+  '/admin/galeria/novo': typeof AdminGaleriaNovoLazyRoute
   '/admin/ministerios/novo': typeof AdminMinisteriosNovoLazyRoute
   '/admin/avisos': typeof AdminAvisosIndexLazyRoute
   '/admin/cultos': typeof AdminCultosIndexLazyRoute
   '/admin/eventos': typeof AdminEventosIndexLazyRoute
+  '/admin/galeria': typeof AdminGaleriaIndexLazyRoute
   '/admin/ministerios': typeof AdminMinisteriosIndexLazyRoute
   '/admin/musicas': typeof AdminMusicasIndexLazyRoute
   '/admin/oracao': typeof AdminOracaoIndexLazyRoute
   '/admin/usuarios': typeof AdminUsuariosIndexLazyRoute
   '/admin/cultos/$cultoId/editar': typeof AdminCultosCultoIdEditarLazyRoute
   '/admin/eventos/$eventId/editar': typeof AdminEventosEventIdEditarLazyRoute
+  '/admin/galeria/$albumId/editar': typeof AdminGaleriaAlbumIdEditarLazyRoute
+  '/admin/galeria/$albumId/fotos': typeof AdminGaleriaAlbumIdFotosLazyRoute
   '/admin/ministerios/$ministryId/editar': typeof AdminMinisteriosMinistryIdEditarLazyRoute
   '/admin/ministerios/$ministryId/membros': typeof AdminMinisteriosMinistryIdMembrosLazyRoute
   '/admin/eventos/$eventId': typeof AdminEventosEventIdIndexLazyRoute
@@ -430,6 +494,7 @@ export interface FileRoutesById {
   '/admin/scanner': typeof AdminScannerLazyRoute
   '/cultos/$cultoId': typeof CultosCultoIdLazyRoute
   '/eventos/$eventSlug': typeof EventosEventSlugLazyRoute
+  '/galeria/$albumId': typeof GaleriaAlbumIdLazyRoute
   '/ministerios/$ministryId': typeof MinisteriosMinistryIdLazyRoute
   '/pagamento/$billingId': typeof PagamentoBillingIdLazyRoute
   '/perfil/meus-ingressos': typeof PerfilMeusIngressosLazyRoute
@@ -438,22 +503,27 @@ export interface FileRoutesById {
   '/avisos/': typeof AvisosIndexLazyRoute
   '/cultos/': typeof CultosIndexLazyRoute
   '/eventos/': typeof EventosIndexLazyRoute
+  '/galeria/': typeof GaleriaIndexLazyRoute
   '/ministerios/': typeof MinisteriosIndexLazyRoute
   '/oracao/': typeof OracaoIndexLazyRoute
   '/perfil/': typeof PerfilIndexLazyRoute
   '/admin/usuarios/$userId': typeof AdminUsuariosUserIdRouteRouteWithChildren
   '/admin/cultos/novo': typeof AdminCultosNovoLazyRoute
   '/admin/eventos/novo': typeof AdminEventosNovoLazyRoute
+  '/admin/galeria/novo': typeof AdminGaleriaNovoLazyRoute
   '/admin/ministerios/novo': typeof AdminMinisteriosNovoLazyRoute
   '/admin/avisos/': typeof AdminAvisosIndexLazyRoute
   '/admin/cultos/': typeof AdminCultosIndexLazyRoute
   '/admin/eventos/': typeof AdminEventosIndexLazyRoute
+  '/admin/galeria/': typeof AdminGaleriaIndexLazyRoute
   '/admin/ministerios/': typeof AdminMinisteriosIndexLazyRoute
   '/admin/musicas/': typeof AdminMusicasIndexLazyRoute
   '/admin/oracao/': typeof AdminOracaoIndexLazyRoute
   '/admin/usuarios/': typeof AdminUsuariosIndexLazyRoute
   '/admin/cultos/$cultoId/editar': typeof AdminCultosCultoIdEditarLazyRoute
   '/admin/eventos/$eventId/editar': typeof AdminEventosEventIdEditarLazyRoute
+  '/admin/galeria/$albumId/editar': typeof AdminGaleriaAlbumIdEditarLazyRoute
+  '/admin/galeria/$albumId/fotos': typeof AdminGaleriaAlbumIdFotosLazyRoute
   '/admin/ministerios/$ministryId/editar': typeof AdminMinisteriosMinistryIdEditarLazyRoute
   '/admin/ministerios/$ministryId/membros': typeof AdminMinisteriosMinistryIdMembrosLazyRoute
   '/admin/eventos/$eventId/': typeof AdminEventosEventIdIndexLazyRoute
@@ -474,6 +544,7 @@ export interface FileRouteTypes {
     | '/admin/scanner'
     | '/cultos/$cultoId'
     | '/eventos/$eventSlug'
+    | '/galeria/$albumId'
     | '/ministerios/$ministryId'
     | '/pagamento/$billingId'
     | '/perfil/meus-ingressos'
@@ -482,22 +553,27 @@ export interface FileRouteTypes {
     | '/avisos/'
     | '/cultos/'
     | '/eventos/'
+    | '/galeria/'
     | '/ministerios/'
     | '/oracao/'
     | '/perfil/'
     | '/admin/usuarios/$userId'
     | '/admin/cultos/novo'
     | '/admin/eventos/novo'
+    | '/admin/galeria/novo'
     | '/admin/ministerios/novo'
     | '/admin/avisos/'
     | '/admin/cultos/'
     | '/admin/eventos/'
+    | '/admin/galeria/'
     | '/admin/ministerios/'
     | '/admin/musicas/'
     | '/admin/oracao/'
     | '/admin/usuarios/'
     | '/admin/cultos/$cultoId/editar'
     | '/admin/eventos/$eventId/editar'
+    | '/admin/galeria/$albumId/editar'
+    | '/admin/galeria/$albumId/fotos'
     | '/admin/ministerios/$ministryId/editar'
     | '/admin/ministerios/$ministryId/membros'
     | '/admin/eventos/$eventId/'
@@ -511,6 +587,7 @@ export interface FileRouteTypes {
     | '/admin/scanner'
     | '/cultos/$cultoId'
     | '/eventos/$eventSlug'
+    | '/galeria/$albumId'
     | '/ministerios/$ministryId'
     | '/pagamento/$billingId'
     | '/perfil/meus-ingressos'
@@ -519,21 +596,26 @@ export interface FileRouteTypes {
     | '/avisos'
     | '/cultos'
     | '/eventos'
+    | '/galeria'
     | '/ministerios'
     | '/oracao'
     | '/perfil'
     | '/admin/cultos/novo'
     | '/admin/eventos/novo'
+    | '/admin/galeria/novo'
     | '/admin/ministerios/novo'
     | '/admin/avisos'
     | '/admin/cultos'
     | '/admin/eventos'
+    | '/admin/galeria'
     | '/admin/ministerios'
     | '/admin/musicas'
     | '/admin/oracao'
     | '/admin/usuarios'
     | '/admin/cultos/$cultoId/editar'
     | '/admin/eventos/$eventId/editar'
+    | '/admin/galeria/$albumId/editar'
+    | '/admin/galeria/$albumId/fotos'
     | '/admin/ministerios/$ministryId/editar'
     | '/admin/ministerios/$ministryId/membros'
     | '/admin/eventos/$eventId'
@@ -552,6 +634,7 @@ export interface FileRouteTypes {
     | '/admin/scanner'
     | '/cultos/$cultoId'
     | '/eventos/$eventSlug'
+    | '/galeria/$albumId'
     | '/ministerios/$ministryId'
     | '/pagamento/$billingId'
     | '/perfil/meus-ingressos'
@@ -560,22 +643,27 @@ export interface FileRouteTypes {
     | '/avisos/'
     | '/cultos/'
     | '/eventos/'
+    | '/galeria/'
     | '/ministerios/'
     | '/oracao/'
     | '/perfil/'
     | '/admin/usuarios/$userId'
     | '/admin/cultos/novo'
     | '/admin/eventos/novo'
+    | '/admin/galeria/novo'
     | '/admin/ministerios/novo'
     | '/admin/avisos/'
     | '/admin/cultos/'
     | '/admin/eventos/'
+    | '/admin/galeria/'
     | '/admin/ministerios/'
     | '/admin/musicas/'
     | '/admin/oracao/'
     | '/admin/usuarios/'
     | '/admin/cultos/$cultoId/editar'
     | '/admin/eventos/$eventId/editar'
+    | '/admin/galeria/$albumId/editar'
+    | '/admin/galeria/$albumId/fotos'
     | '/admin/ministerios/$ministryId/editar'
     | '/admin/ministerios/$ministryId/membros'
     | '/admin/eventos/$eventId/'
@@ -593,10 +681,12 @@ export interface RootRouteChildren {
   RegisterLazyRoute: typeof RegisterLazyRoute
   CultosCultoIdLazyRoute: typeof CultosCultoIdLazyRoute
   EventosEventSlugLazyRoute: typeof EventosEventSlugLazyRoute
+  GaleriaAlbumIdLazyRoute: typeof GaleriaAlbumIdLazyRoute
   MinisteriosMinistryIdLazyRoute: typeof MinisteriosMinistryIdLazyRoute
   PagamentoBillingIdLazyRoute: typeof PagamentoBillingIdLazyRoute
   CultosIndexLazyRoute: typeof CultosIndexLazyRoute
   EventosIndexLazyRoute: typeof EventosIndexLazyRoute
+  GaleriaIndexLazyRoute: typeof GaleriaIndexLazyRoute
   MinisteriosIndexLazyRoute: typeof MinisteriosIndexLazyRoute
 }
 
@@ -679,6 +769,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MinisteriosIndexLazyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/galeria/': {
+      id: '/galeria/'
+      path: '/galeria'
+      fullPath: '/galeria/'
+      preLoaderRoute: typeof GaleriaIndexLazyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/eventos/': {
       id: '/eventos/'
       path: '/eventos'
@@ -733,6 +830,13 @@ declare module '@tanstack/react-router' {
       path: '/ministerios/$ministryId'
       fullPath: '/ministerios/$ministryId'
       preLoaderRoute: typeof MinisteriosMinistryIdLazyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/galeria/$albumId': {
+      id: '/galeria/$albumId'
+      path: '/galeria/$albumId'
+      fullPath: '/galeria/$albumId'
+      preLoaderRoute: typeof GaleriaAlbumIdLazyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/eventos/$eventSlug': {
@@ -791,6 +895,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminMinisteriosIndexLazyRouteImport
       parentRoute: typeof AdminRouteRoute
     }
+    '/admin/galeria/': {
+      id: '/admin/galeria/'
+      path: '/galeria'
+      fullPath: '/admin/galeria/'
+      preLoaderRoute: typeof AdminGaleriaIndexLazyRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
     '/admin/eventos/': {
       id: '/admin/eventos/'
       path: '/eventos'
@@ -817,6 +928,13 @@ declare module '@tanstack/react-router' {
       path: '/ministerios/novo'
       fullPath: '/admin/ministerios/novo'
       preLoaderRoute: typeof AdminMinisteriosNovoLazyRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/galeria/novo': {
+      id: '/admin/galeria/novo'
+      path: '/galeria/novo'
+      fullPath: '/admin/galeria/novo'
+      preLoaderRoute: typeof AdminGaleriaNovoLazyRouteImport
       parentRoute: typeof AdminRouteRoute
     }
     '/admin/eventos/novo': {
@@ -866,6 +984,20 @@ declare module '@tanstack/react-router' {
       path: '/ministerios/$ministryId/editar'
       fullPath: '/admin/ministerios/$ministryId/editar'
       preLoaderRoute: typeof AdminMinisteriosMinistryIdEditarLazyRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/galeria/$albumId/fotos': {
+      id: '/admin/galeria/$albumId/fotos'
+      path: '/galeria/$albumId/fotos'
+      fullPath: '/admin/galeria/$albumId/fotos'
+      preLoaderRoute: typeof AdminGaleriaAlbumIdFotosLazyRouteImport
+      parentRoute: typeof AdminRouteRoute
+    }
+    '/admin/galeria/$albumId/editar': {
+      id: '/admin/galeria/$albumId/editar'
+      path: '/galeria/$albumId/editar'
+      fullPath: '/admin/galeria/$albumId/editar'
+      preLoaderRoute: typeof AdminGaleriaAlbumIdEditarLazyRouteImport
       parentRoute: typeof AdminRouteRoute
     }
     '/admin/eventos/$eventId/editar': {
@@ -918,15 +1050,19 @@ interface AdminRouteRouteChildren {
   AdminIndexLazyRoute: typeof AdminIndexLazyRoute
   AdminCultosNovoLazyRoute: typeof AdminCultosNovoLazyRoute
   AdminEventosNovoLazyRoute: typeof AdminEventosNovoLazyRoute
+  AdminGaleriaNovoLazyRoute: typeof AdminGaleriaNovoLazyRoute
   AdminMinisteriosNovoLazyRoute: typeof AdminMinisteriosNovoLazyRoute
   AdminAvisosIndexLazyRoute: typeof AdminAvisosIndexLazyRoute
   AdminCultosIndexLazyRoute: typeof AdminCultosIndexLazyRoute
   AdminEventosIndexLazyRoute: typeof AdminEventosIndexLazyRoute
+  AdminGaleriaIndexLazyRoute: typeof AdminGaleriaIndexLazyRoute
   AdminMinisteriosIndexLazyRoute: typeof AdminMinisteriosIndexLazyRoute
   AdminMusicasIndexLazyRoute: typeof AdminMusicasIndexLazyRoute
   AdminOracaoIndexLazyRoute: typeof AdminOracaoIndexLazyRoute
   AdminCultosCultoIdEditarLazyRoute: typeof AdminCultosCultoIdEditarLazyRoute
   AdminEventosEventIdEditarLazyRoute: typeof AdminEventosEventIdEditarLazyRoute
+  AdminGaleriaAlbumIdEditarLazyRoute: typeof AdminGaleriaAlbumIdEditarLazyRoute
+  AdminGaleriaAlbumIdFotosLazyRoute: typeof AdminGaleriaAlbumIdFotosLazyRoute
   AdminMinisteriosMinistryIdEditarLazyRoute: typeof AdminMinisteriosMinistryIdEditarLazyRoute
   AdminMinisteriosMinistryIdMembrosLazyRoute: typeof AdminMinisteriosMinistryIdMembrosLazyRoute
   AdminEventosEventIdIndexLazyRoute: typeof AdminEventosEventIdIndexLazyRoute
@@ -938,15 +1074,19 @@ const AdminRouteRouteChildren: AdminRouteRouteChildren = {
   AdminIndexLazyRoute: AdminIndexLazyRoute,
   AdminCultosNovoLazyRoute: AdminCultosNovoLazyRoute,
   AdminEventosNovoLazyRoute: AdminEventosNovoLazyRoute,
+  AdminGaleriaNovoLazyRoute: AdminGaleriaNovoLazyRoute,
   AdminMinisteriosNovoLazyRoute: AdminMinisteriosNovoLazyRoute,
   AdminAvisosIndexLazyRoute: AdminAvisosIndexLazyRoute,
   AdminCultosIndexLazyRoute: AdminCultosIndexLazyRoute,
   AdminEventosIndexLazyRoute: AdminEventosIndexLazyRoute,
+  AdminGaleriaIndexLazyRoute: AdminGaleriaIndexLazyRoute,
   AdminMinisteriosIndexLazyRoute: AdminMinisteriosIndexLazyRoute,
   AdminMusicasIndexLazyRoute: AdminMusicasIndexLazyRoute,
   AdminOracaoIndexLazyRoute: AdminOracaoIndexLazyRoute,
   AdminCultosCultoIdEditarLazyRoute: AdminCultosCultoIdEditarLazyRoute,
   AdminEventosEventIdEditarLazyRoute: AdminEventosEventIdEditarLazyRoute,
+  AdminGaleriaAlbumIdEditarLazyRoute: AdminGaleriaAlbumIdEditarLazyRoute,
+  AdminGaleriaAlbumIdFotosLazyRoute: AdminGaleriaAlbumIdFotosLazyRoute,
   AdminMinisteriosMinistryIdEditarLazyRoute:
     AdminMinisteriosMinistryIdEditarLazyRoute,
   AdminMinisteriosMinistryIdMembrosLazyRoute:
@@ -1009,10 +1149,12 @@ const rootRouteChildren: RootRouteChildren = {
   RegisterLazyRoute: RegisterLazyRoute,
   CultosCultoIdLazyRoute: CultosCultoIdLazyRoute,
   EventosEventSlugLazyRoute: EventosEventSlugLazyRoute,
+  GaleriaAlbumIdLazyRoute: GaleriaAlbumIdLazyRoute,
   MinisteriosMinistryIdLazyRoute: MinisteriosMinistryIdLazyRoute,
   PagamentoBillingIdLazyRoute: PagamentoBillingIdLazyRoute,
   CultosIndexLazyRoute: CultosIndexLazyRoute,
   EventosIndexLazyRoute: EventosIndexLazyRoute,
+  GaleriaIndexLazyRoute: GaleriaIndexLazyRoute,
   MinisteriosIndexLazyRoute: MinisteriosIndexLazyRoute,
 }
 export const routeTree = rootRouteImport

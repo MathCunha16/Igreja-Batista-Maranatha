@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Table, Button, Group, Title, ActionIcon, Avatar, Text, Modal, Badge, Alert } from '@mantine/core';
 import { IconPlus, IconEdit, IconTrash, IconAlertTriangle } from '@tabler/icons-react';
-import { Link, useNavigate } from '@tanstack/react-router';
+import { useNavigate } from '@tanstack/react-router';
 import { useEvents, useDeleteEvent, useCancelEvent } from '../hooks/useEvents';
 import { notifications } from '@mantine/notifications';
 import type { EventViewResponse } from '../types';
@@ -65,9 +65,8 @@ export const AdminEventsList: React.FC = () => {
       <Group justify="space-between" mb="lg">
         <Title order={2} c="white">Eventos</Title>
         <Button 
-          component={Link as React.ElementType} 
-          to="/admin/eventos/novo" 
           leftSection={<IconPlus size={16} />}
+          onClick={() => navigate({ to: '/admin/eventos/novo' })}
         >
           Novo Evento
         </Button>

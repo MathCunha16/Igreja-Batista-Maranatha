@@ -1,7 +1,7 @@
 import { AppShell, Burger, Group, NavLink, Title, UnstyledButton, Text, Avatar, Button } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
-import { Link, Outlet, useLocation } from '@tanstack/react-router';
-import { IconVideo, IconLayoutDashboard, IconLogout, IconArrowLeft, IconMusic, IconHeartHandshake, IconBell, IconUsersGroup, IconBuildingChurch, IconCalendarEvent, IconQrcode } from '@tabler/icons-react';
+import { Outlet, useLocation, useNavigate } from '@tanstack/react-router';
+import { IconVideo, IconLayoutDashboard, IconLogout, IconArrowLeft, IconMusic, IconHeartHandshake, IconBell, IconUsersGroup, IconBuildingChurch, IconCalendarEvent, IconQrcode, IconPhoto } from '@tabler/icons-react';
 import { useUserProfile } from '@/features/users/hooks/useUserProfile';
 
 
@@ -10,6 +10,7 @@ const navData = [
   { icon: IconVideo, label: 'Cultos', to: '/admin/cultos' },
   { icon: IconMusic, label: 'Músicas', to: '/admin/musicas' },
   { icon: IconBell, label: 'Avisos', to: '/admin/avisos' },
+  { icon: IconPhoto, label: 'Albuns', to: '/admin/galeria' },
   { icon: IconHeartHandshake, label: 'Orações', to: '/admin/oracao' },
   { icon: IconUsersGroup, label: 'Usuários', to: '/admin/usuarios' },
   { icon: IconBuildingChurch, label: 'Ministérios', to: '/admin/ministerios' },
@@ -22,6 +23,7 @@ export function AdminLayout() {
   const [opened, { toggle }] = useDisclosure();
   const { data: user } = useUserProfile();
   const location = useLocation();
+  const navigate = useNavigate();
 
   if (!user || user.role !== 'ADMIN') {
     return null; // The router beforeLoad handles the actual redirect
@@ -44,12 +46,11 @@ export function AdminLayout() {
             <Title order={3} c="vibe-purple">Maranatha Admin</Title>
           </Group>
           <Button 
-            component={Link as unknown as undefined} 
-            to="/" 
             variant="subtle" 
             color="gray" 
             leftSection={<IconArrowLeft size={16} />}
             visibleFrom="sm"
+            onClick={() => navigate({ to: '/' })}
           >
             Voltar ao Site
           </Button>
@@ -60,15 +61,14 @@ export function AdminLayout() {
         <AppShell.Section grow>
           {navData.map((item) => (
             <NavLink
-              component={Link as unknown as undefined}
               key={item.label}
-              to={item.to}
               label={item.label}
               leftSection={<item.icon size="1.2rem" stroke={1.5} />}
               active={location.pathname === item.to || location.pathname.startsWith(`${item.to}/`)}
               color="vibe-purple"
               variant="light"
               style={{ borderRadius: 'var(--mantine-radius-md)', marginBottom: 4 }}
+              onClick={() => navigate({ to: item.to as never })}
             />
           ))}
         </AppShell.Section>
@@ -82,8 +82,6 @@ export function AdminLayout() {
             </div>
           </Group>
           <UnstyledButton 
-            component={Link as unknown as undefined}
-            to="/"
             style={{ 
               width: '100%', 
               padding: '10px 16px', 
@@ -93,6 +91,7 @@ export function AdminLayout() {
               gap: 12,
               color: 'var(--mantine-color-red-6)'
             }}
+            onClick={() => navigate({ to: '/' })}
           >
             <IconLogout size="1.2rem" />
             <Text size="sm" fw={500}>Sair do Painel</Text>

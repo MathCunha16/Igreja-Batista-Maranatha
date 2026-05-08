@@ -219,7 +219,7 @@ export const AdminEventTickets: React.FC<{ eventId: string }> = ({ eventId }) =>
               label="Preço"
               placeholder="0.00 para gratuito"
               decimalSeparator=","
-              thousandsSeparator="."
+              thousandSeparator="."
               prefix="R$ "
               min={0}
               decimalScale={2}

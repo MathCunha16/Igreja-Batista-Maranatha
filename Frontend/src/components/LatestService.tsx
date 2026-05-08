@@ -50,7 +50,7 @@ export function LatestService() {
           </Grid.Col>
 
           <Grid.Col span={{ base: 12, md: 7 }}>
-            <Link to={`/cultos/${latestCulto.id}`} style={{ textDecoration: 'none' }}>
+            <Link to="/cultos/$cultoId" params={{ cultoId: latestCulto.id }} style={{ textDecoration: 'none' }}>
               <div className={classes.imageWrapper}>
                 <img 
                   src={imageSrc} 

@@ -1,11 +1,12 @@
 import { Button, Container, Text, Title, Group, Badge } from '@mantine/core';
 import { IconClock, IconMapPin, IconCalendarEvent } from '@tabler/icons-react';
-import { Link } from '@tanstack/react-router';
+import { useNavigate } from '@tanstack/react-router';
 import classes from './HeroHeader.module.css';
 
 import videoSrc from '../assets/video_hero_header.mp4';
 
 export function HeroHeader() {
+  const navigate = useNavigate();
 
   return (
     <div className={classes.root}>
@@ -32,21 +33,19 @@ export function HeroHeader() {
 
           <Group className={classes.controls} mt="xl">
             <Button
-              component={Link as unknown as undefined}
-              to="/sobre"
               size="xl"
               radius="xl"
               className={classes.primaryButton}
+              onClick={() => navigate({ to: '/sobre' as never })}
             >
               Sobre Nossa Igreja
             </Button>
             <Button
-              component={Link as unknown as undefined}
-              to="/cultos"
               size="xl"
               radius="xl"
               variant="outline"
               className={classes.secondaryButton}
+              onClick={() => navigate({ to: '/cultos' })}
             >
               Assistir Cultos
             </Button>

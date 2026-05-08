@@ -1,0 +1,117 @@
+.card {
+  background-color: var(--mantine-color-dark-7);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.35s ease;
+  border-color: var(--mantine-color-dark-6);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--mantine-shadow-glow);
+  border-color: var(--mantine-color-vibe-purple-9);
+}
+
+/* ── Cover Image Section ────────────────────────────────────── */
+
+.imageSection {
+  position: relative;
+  overflow: hidden;
+}
+
+.imageLink {
+  display: block;
+  pointer-events: none;
+}
+
+.imageSection img {
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  object-fit: cover;
+}
+
+.card:hover .imageSection img {
+  transform: scale(1.08);
+}
+
+/* ── Hover Overlay ──────────────────────────────────────────── */
+
+.viewOverlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.65) 0%,
+    rgba(0, 0, 0, 0.15) 60%,
+    transparent 100%
+  );
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+}
+
+.card:hover .viewOverlay {
+  opacity: 1;
+}
+
+.viewButton {
+  transform: scale(0.85);
+  transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.card:hover .viewButton {
+  transform: scale(1);
+}
+
+/* ── Photo Count Badge ──────────────────────────────────────── */
+
+.photoBadge {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  z-index: 2;
+  backdrop-filter: blur(8px);
+  background: rgba(0, 0, 0, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+/* ── Content Section ────────────────────────────────────────── */
+
+.section {
+  padding: var(--mantine-spacing-md);
+  border-top: 1px solid var(--mantine-color-dark-6);
+  flex-grow: 1;
+}
+
+.title {
+  color: var(--mantine-color-white);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.titleLink {
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.titleLink:hover {
+  color: var(--mantine-color-vibe-purple-3);
+}
+
+/* ── External Link Button ───────────────────────────────────── */
+
+.externalLink {
+  opacity: 0.8;
+  transition: opacity 0.2s ease;
+}
+
+.externalLink:hover {
+  opacity: 1;
+}

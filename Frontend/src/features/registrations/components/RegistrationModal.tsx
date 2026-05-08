@@ -7,6 +7,7 @@ import { IconAlertCircle, IconX } from '@tabler/icons-react';
 import { useNavigate } from '@tanstack/react-router';
 import { useCreateRegistration } from '../hooks/useRegistrations';
 import type { EventTicketViewResponse } from '@/features/events/types';
+import type { CreateRegistrationRequest } from '../types';
 import { notifications } from '@mantine/notifications';
 import { formatCpf, formatPhone, digitsOnly } from '@/utils/masks';
 import classes from './RegistrationModal.module.css';
@@ -60,16 +61,20 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
   const handleSubmit = (values: typeof form.values) => {
     if (!ticket) return;
 
-    const payload: Record<string, unknown> = { ticketId: ticket.id };
-    if (ticket.requiresAccessCode) payload.accessCode = values.accessCode;
-    if (!isProfileComplete) {
-      payload.cpf = digitsOnly(values.cpf);
-      payload.phone = digitsOnly(values.phone);
-    }
-    if (isPaid) payload.billingMethod = 'PIX';
+    const payload: CreateRegistrationRequest = {
+      ticketId: ticket.id,
+      ...(ticket.requiresAccessCode ? { accessCode: values.accessCode } : {}),
+      ...(!isProfileComplete
+        ? {
+            cpf: digitsOnly(values.cpf),
+            phone: digitsOnly(values.phone),
+          }
+        : {}),
+      ...(isPaid ? { billingMethod: 'PIX' as const } : {}),
+    };
 
     createMutation.mutate(
-      { eventId, request: payload as Parameters<typeof createMutation.mutate>[0]['request'] },
+      { eventId, request: payload },
       {
         onSuccess: (registration) => {
           form.reset();
