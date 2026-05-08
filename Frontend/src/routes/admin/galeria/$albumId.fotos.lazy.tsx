@@ -37,6 +37,7 @@ import {
 import { notifications } from "@mantine/notifications";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { albumsApi } from "@/features/albums/api/albumsApi";
+import { useAlbumPhotos } from "@/features/albums/hooks/useAlbums";
 import type { CreatePhotoRequest, PhotoViewResponse } from "@/features/albums/types";
 
 interface PendingPhotoItem {
@@ -159,10 +160,7 @@ function AlbumPhotosManager({ albumId }: { albumId: string }) {
     queryFn: () => albumsApi.getById(albumId),
   });
 
-  const { data: photosData } = useSuspenseQuery({
-    queryKey: ["albums", albumId, "photos", 0, 100],
-    queryFn: () => albumsApi.getPhotos(albumId, 0, 100),
-  });
+  const { data: photosData } = useAlbumPhotos(albumId, 0, 100);
 
   const [pendingPhotos, setPendingPhotos] = useState<PendingPhotoItem[]>([]);
   const [confirmOpened, { open: openConfirm, close: closeConfirm }] =

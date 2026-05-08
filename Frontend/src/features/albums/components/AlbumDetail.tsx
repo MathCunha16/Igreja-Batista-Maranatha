@@ -238,6 +238,8 @@ function AlbumPhotosSection({
   useEffect(() => {
     if (lightboxIndex === null) return;
 
+    const previousBodyOverflow = document.body.style.overflow;
+
     const handleKeyDown = (e: KeyboardEvent) => {
       switch (e.key) {
         case "Escape":
@@ -257,7 +259,7 @@ function AlbumPhotosSection({
 
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = "";
+      document.body.style.overflow = previousBodyOverflow;
     };
   }, [goToNext, lightboxIndex, onCloseLightbox, onPrev]);
 

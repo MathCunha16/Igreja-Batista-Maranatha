@@ -27,10 +27,10 @@ function AdminGaleriaPage() {
       <Group justify="space-between" align="flex-start">
         <div>
           <Title order={2} c="white">
-            Gerenciar albums
+            Gerenciar álbuns
           </Title>
           <Text c="dimmed" mt={6} maw={720}>
-            Clique em um album para abrir a visao completa com informacoes, edicao e o gerenciamento das fotos no mesmo fluxo.
+            Clique em um álbum para abrir a visão completa com informações, edição e o gerenciamento das fotos no mesmo fluxo.
           </Text>
         </div>
 
@@ -39,14 +39,14 @@ function AdminGaleriaPage() {
           color="vibe-purple"
           onClick={() => navigate({ to: "/admin/galeria/novo" })}
         >
-          Novo album
+          Novo álbum
         </Button>
       </Group>
 
       {!data || data.content.length === 0 ? (
         <Card radius="xl" bg="dark.7" withBorder padding="xl">
           <Text c="dimmed" ta="center">
-            Nenhum album cadastrado ainda.
+            Nenhum álbum cadastrado ainda.
           </Text>
         </Card>
       ) : (
@@ -81,12 +81,12 @@ function AdminGaleriaPage() {
                       {album.title}
                     </Title>
                     <Badge color="vibe-purple" variant="light">
-                      Album
+                      Álbum
                     </Badge>
                   </Group>
 
                   <Text c="dimmed" size="sm" lineClamp={2} style={{ minHeight: 42 }}>
-                    {album.description || "Sem descricao cadastrada."}
+                    {album.description || "Sem descrição cadastrada."}
                   </Text>
 
                   <Group gap="xs" c="dimmed">
