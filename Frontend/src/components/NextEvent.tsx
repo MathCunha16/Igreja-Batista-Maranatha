@@ -1,11 +1,40 @@
 import { Container, Text, Title, Button } from '@mantine/core';
 import { IconCalendarEvent, IconArrowRight } from '@tabler/icons-react';
 import { useNavigate } from '@tanstack/react-router';
+import { useQuery } from '@tanstack/react-query';
 import classes from './NextEvent.module.css';
-import jovens_background from '../assets/mock_encontro_resgate_background.jpg';
+import { eventsApi } from '@/features/events/api/eventsApi';
 
 export function NextEvent() {
   const navigate = useNavigate();
+
+  const { data: eventsData, isLoading } = useQuery({
+    queryKey: ['events', 0, 1],
+    queryFn: () => eventsApi.getAll(0, 1),
+  });
+
+  const event = eventsData?.content?.[0];
+
+  if (isLoading || !event) {
+    return null;
+  }
+
+  const startDate = new Date(event.startDate);
+  
+  const formatter = new Intl.DateTimeFormat('pt-BR', {
+    day: '2-digit',
+    month: 'long',
+    hour: '2-digit',
+    minute: '2-digit'
+  });
+  
+  const parts = formatter.formatToParts(startDate);
+  const day = parts.find(p => p.type === 'day')?.value;
+  const month = parts.find(p => p.type === 'month')?.value;
+  const hour = parts.find(p => p.type === 'hour')?.value;
+  const minute = parts.find(p => p.type === 'minute')?.value;
+  
+  const formattedDate = `${day} de ${month}, às ${hour}:${minute}`;
 
   return (
     <section className={classes.wrapper}>
@@ -18,7 +47,7 @@ export function NextEvent() {
         <div className={classes.card}>
           <div 
             className={classes.image} 
-            style={{ backgroundImage: `url(${jovens_background})` }}
+            style={{ backgroundImage: `url(${event.bannerUrl || ''})` }}
           />
           <div className={classes.overlay} />
           
@@ -27,13 +56,15 @@ export function NextEvent() {
             
             <div className={classes.dateRow}>
               <IconCalendarEvent size={28} stroke={1.5} />
-              <Text className={classes.dateText}>15 de Novembro, às 19:30</Text>
+              <Text className={classes.dateText} style={{ textTransform: 'capitalize' }}>
+                {formattedDate}
+              </Text>
             </div>
             
-            <Title className={classes.title}>Encontro Resgate</Title>
+            <Title className={classes.title}>{event.title}</Title>
             
-            <Text className={classes.description}>
-              Um final de semana com muita comunhão, louvor e adoração. Venha viver um momento poderoso e ter a sua vida transformada! Convide seus amigos e participe.
+            <Text className={classes.description} lineClamp={3}>
+              {event.description}
             </Text>
             
             <Button

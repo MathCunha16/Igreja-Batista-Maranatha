@@ -2,7 +2,6 @@ import { Button, Container, Text, Title, Group, Badge } from '@mantine/core';
 import { IconClock, IconMapPin, IconCalendarEvent } from '@tabler/icons-react';
 import { useNavigate } from '@tanstack/react-router';
 import classes from './HeroHeader.module.css';
-
 import videoSrc from '../assets/video_hero_header.mp4';
 
 export function HeroHeader() {
@@ -19,6 +18,10 @@ export function HeroHeader() {
       >
         <source src={videoSrc} type="video/mp4" />
       </video>
+      <div className={classes.backgroundLayer} />
+      <div className={classes.backgroundGlowPrimary} />
+      <div className={classes.backgroundGlowSecondary} />
+      <div className={classes.backgroundGlowTertiary} />
       <div className={classes.overlay} />
       <Container size="lg" className={classes.container}>
         <div className={classes.content}>

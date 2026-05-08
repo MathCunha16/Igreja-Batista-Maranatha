@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import { Link as RouterNavLink, useLocation, useNavigate } from "@tanstack/react-router";
 import {
   IconLogout,
-  IconSettings,
   IconUser,
   IconChevronDown,
   IconUserPlus,
@@ -175,25 +174,20 @@ export function HeaderMenu() {
                     <>
                       <Menu.Item
                         leftSection={<IconLayoutDashboard size={16} stroke={1.5} />}
-                        color="vibe-purple"
+                        className={classes.menuAdmin}
                         onClick={() => navigate({ to: '/admin' })}
                       >
                         Painel Admin
                       </Menu.Item>
                       <Menu.Item
                         leftSection={<IconQrcode size={16} stroke={1.5} />}
-                        color="vibe-purple"
+                        className={classes.menuScanner}
                         onClick={() => navigate({ to: '/admin/scanner' })}
                       >
                         Check-in Scanner
                       </Menu.Item>
                     </>
                   )}
-                  <Menu.Item
-                    leftSection={<IconSettings size={16} stroke={1.5} />}
-                  >
-                    Configurações
-                  </Menu.Item>
                   <Menu.Divider />
                   <Menu.Item
                     color="red"
@@ -234,7 +228,6 @@ export function HeaderMenu() {
         size="100%"
         padding="md"
         title="Menu de Navegação"
-        hiddenFrom="sm"
         zIndex={1000000}
         classNames={{
           header: classes.drawerHeader,

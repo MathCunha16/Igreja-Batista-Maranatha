@@ -1,12 +1,15 @@
 .root {
   position: relative;
-  min-height: 100vh;
+  min-height: 100svh;
   display: flex;
   align-items: flex-end;
   margin-top: -90px;
   padding-top: 90px;
   padding-bottom: 30px;
   overflow: hidden;
+  background:
+    radial-gradient(circle at top center, rgba(172, 88, 233, 0.24) 0%, transparent 42%),
+    linear-gradient(160deg, #12071e 0%, #1b0d31 38%, #120919 100%);
 }
 
 .videoBackground {
@@ -16,9 +19,136 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: 72% center;
   z-index: 0;
 }
 
+.backgroundLayer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background:
+    radial-gradient(circle at 18% 24%, rgba(118, 65, 192, 0.38) 0%, transparent 34%),
+    radial-gradient(circle at 82% 18%, rgba(172, 88, 233, 0.28) 0%, transparent 30%),
+    radial-gradient(circle at 50% 78%, rgba(88, 28, 135, 0.3) 0%, transparent 36%);
+  z-index: 0;
+  display: none;
+}
+
+.backgroundGlowPrimary,
+.backgroundGlowSecondary,
+.backgroundGlowTertiary {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(10px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.backgroundGlowPrimary {
+  top: -120px;
+  left: 50%;
+  width: min(70vw, 820px);
+  height: 420px;
+  transform: translateX(-50%);
+  background: radial-gradient(circle, rgba(172, 88, 233, 0.3) 0%, rgba(172, 88, 233, 0.08) 42%, transparent 72%);
+}
+
+.backgroundGlowSecondary {
+  right: -120px;
+  bottom: 10%;
+  width: min(34vw, 420px);
+  height: 320px;
+  background: radial-gradient(circle, rgba(109, 40, 217, 0.22) 0%, transparent 72%);
+}
+
+.backgroundGlowTertiary {
+  left: -100px;
+  bottom: -50px;
+  width: min(50vw, 600px);
+  height: 400px;
+  background: radial-gradient(circle, rgba(139, 92, 246, 0.25) 0%, transparent 72%);
+  display: none;
+}
+
+@keyframes mobileGlowFloatTertiary {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.3;
+  }
+  50% {
+    transform: translate3d(40px, -20px, 0) scale(1.4);
+    opacity: 0.6;
+    filter: blur(90px) brightness(1.3);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.3;
+  }
+}
+
+@keyframes mobileGlowFloatPrimary {
+  0% {
+    transform: translateX(-50%) translateY(0) rotate(0deg) scale(1);
+    opacity: 0.4;
+    filter: blur(60px) brightness(1);
+  }
+
+  33% {
+    transform: translateX(-35%) translateY(40px) rotate(10deg) scale(1.3);
+    opacity: 0.8;
+    filter: blur(80px) brightness(1.4);
+  }
+
+  66% {
+    transform: translateX(-65%) translateY(-20px) rotate(-5deg) scale(1.1);
+    opacity: 0.6;
+    filter: blur(70px) brightness(1.2);
+  }
+
+  100% {
+    transform: translateX(-50%) translateY(0) rotate(0deg) scale(1);
+    opacity: 0.4;
+    filter: blur(60px) brightness(1);
+  }
+}
+
+@keyframes mobileGlowFloatSecondary {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1.2);
+    opacity: 0.3;
+  }
+
+  50% {
+    transform: translate3d(-60px, -80px, 0) rotate(-15deg) scale(1.6);
+    opacity: 0.7;
+    filter: blur(100px) brightness(1.5);
+  }
+
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1.2);
+    opacity: 0.3;
+  }
+}
+
+@keyframes mobileGlowPulseLayer {
+  0% {
+    opacity: 0.4;
+    transform: scale(1) rotate(0deg);
+  }
+
+  50% {
+    opacity: 0.7;
+    transform: scale(1.15) rotate(2deg);
+  }
+
+  100% {
+    opacity: 0.4;
+    transform: scale(1) rotate(0deg);
+  }
+}
 
 .overlay {
   position: absolute;
@@ -26,7 +156,9 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.1) 0%, rgba(0, 0, 0, 0.4) 60%, rgba(0, 0, 0, 0.8) 100%);
+  background:
+    linear-gradient(to bottom, rgba(8, 4, 17, 0.1) 0%, rgba(8, 4, 17, 0.4) 55%, rgba(8, 4, 17, 0.85) 100%),
+    linear-gradient(to right, rgba(8, 4, 17, 0.8) 0%, rgba(8, 4, 17, 0.5) 25%, rgba(8, 4, 17, 0.1) 50%, rgba(8, 4, 17, 0.7) 100%);
   z-index: 1;
 }
 
@@ -37,7 +169,7 @@
 }
 
 .content {
-  max-width: 800px;
+  max-width: min(680px, 52vw);
   text-align: left;
   margin: 0;
   padding: 0 0 50px 0;
@@ -67,7 +199,7 @@
   text-transform: uppercase;
   text-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
 
-  @media (max-width: mantine-breakpoint-sm) {
+  @media (max-width: 48em) {
     line-height: 1.2;
   }
 }
@@ -130,5 +262,127 @@
 
   &:hover {
     background-color: rgba(255, 255, 255, 0.2);
+  }
+}
+
+@media (max-width: 48em) {
+  .root {
+    min-height: 100svh;
+    align-items: center;
+    padding-top: 90px;
+    padding-bottom: 24px;
+  }
+
+  .videoBackground {
+    display: none;
+  }
+
+  .backgroundLayer,
+  .backgroundGlowPrimary,
+  .backgroundGlowSecondary,
+  .backgroundGlowTertiary {
+    display: block;
+  }
+
+  .backgroundGlowPrimary {
+    width: 140vw;
+    height: 600px;
+    filter: blur(80px);
+    opacity: 0.8;
+    mix-blend-mode: plus-lighter;
+    animation: mobileGlowFloatPrimary 12s ease-in-out infinite;
+  }
+
+  .backgroundGlowSecondary {
+    width: 100vw;
+    height: 500px;
+    filter: blur(100px);
+    opacity: 0.6;
+    mix-blend-mode: screen;
+    animation: mobileGlowFloatSecondary 15s ease-in-out infinite;
+  }
+
+  .backgroundGlowTertiary {
+    width: 120vw;
+    height: 450px;
+    filter: blur(90px);
+    opacity: 0.7;
+    mix-blend-mode: plus-lighter;
+    animation: mobileGlowFloatTertiary 18s ease-in-out infinite;
+  }
+
+  .backgroundLayer {
+    transform-origin: center;
+    opacity: 0.5;
+    filter: saturate(1.5) blur(40px);
+    animation: mobileGlowPulseLayer 10s ease-in-out infinite alternate;
+  }
+
+  .overlay {
+    background:
+      linear-gradient(
+        to bottom,
+        rgba(8, 4, 17, 0.24) 0%,
+        rgba(8, 4, 17, 0.42) 55%,
+        rgba(8, 4, 17, 0.8) 100%
+      ),
+      linear-gradient(to right, rgba(8, 4, 17, 0.24) 0%, rgba(8, 4, 17, 0.12) 100%);
+  }
+
+  .content {
+    max-width: min(680px, 52vw);
+    text-align: left;
+    align-items: flex-start;
+    padding: 0 0 50px 0;
+  }
+
+  .title {
+    font-size: clamp(28px, 1.5rem + 2vw, 42px);
+  }
+
+  .subtitle {
+    letter-spacing: 2px;
+  }
+
+  .controls {
+    width: auto;
+    gap: 0;
+    justify-content: flex-start;
+  }
+
+  .infoPills {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 30em) {
+  .root {
+    min-height: 100svh;
+    padding-top: 90px;
+  }
+
+  .content {
+    max-width: 100%;
+    padding: 0;
+  }
+
+  .controls {
+    gap: 6px;
+  }
+}
+
+@media (min-width: calc(48em + 1px)) and (max-width: 1280px) {
+  .videoBackground {
+    object-position: 78% center;
+  }
+}
+
+@media (min-width: calc(48em + 1px)) and (max-height: 780px) {
+  .videoBackground {
+    object-position: 80% center;
+  }
+
+  .content {
+    max-width: min(620px, 48vw);
   }
 }
