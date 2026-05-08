@@ -27,8 +27,6 @@ public interface SpringDataRegistrationRepository extends JpaRepository<Registra
     @EntityGraph(attributePaths = {"event", "ticket"})
     Page<RegistrationEntity> findAllByUser_Id(UUID userId, Pageable pageable);
 
-    boolean existsByUser_IdAndEvent_Id(UUID userId, UUID eventId);
-
     Optional<RegistrationEntity> findByUser_IdAndEvent_Id(UUID userId, UUID eventId);
 
     int countByTicket_Id(UUID ticketId);

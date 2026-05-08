@@ -48,11 +48,6 @@ public class RegistrationPersistenceAdapter implements RegistrationRepositoryPor
     }
 
     @Override
-    public boolean existsByUserIdAndEventId(UUID userId, UUID eventId) {
-        return springDataRegistrationRepository.existsByUser_IdAndEvent_Id(userId, eventId);
-    }
-
-    @Override
     public boolean existsByEventId(UUID eventId) {
         return springDataRegistrationRepository.existsByEvent_Id(eventId);
     }

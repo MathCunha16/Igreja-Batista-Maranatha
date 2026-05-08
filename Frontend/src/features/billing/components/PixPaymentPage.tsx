@@ -1,6 +1,6 @@
 import React, { useState, useEffect, Suspense } from 'react';
 import {
-  Container, Text, Button, Group, Skeleton, CopyButton, Tooltip,
+  Container, Text, Button, Group, CopyButton, Tooltip,
   ActionIcon, Loader, ThemeIcon, Badge
 } from '@mantine/core';
 import { useNavigate } from '@tanstack/react-router';
@@ -9,13 +9,12 @@ import {
   IconClockHour4, IconCircleCheckFilled, IconAlertCircleFilled
 } from '@tabler/icons-react';
 import { useBillingStatus, usePixData } from '../hooks/useBilling';
-import { billingApi } from '../api/billingApi';
 import classes from './PixPaymentPage.module.css';
 
 // ─── Countdown timer ───────────────────────────────────────────────────────────
 function useCountdown(expirationDate: string) {
   const [remaining, setRemaining] = useState<number>(
-    Math.max(0, new Date(expirationDate).getTime() - Date.now())
+    () => Math.max(0, new Date(expirationDate).getTime() - Date.now())
   );
 
   useEffect(() => {
@@ -71,7 +70,10 @@ const PixContent: React.FC<{ billingId: string }> = ({ billingId }) => {
   const isPaid = billing?.status === 'PAID';
   const isFailed = billing?.status === 'FAILED' || billing?.status === 'CANCELED';
 
-  const countdown = useCountdown(pixData?.expirationDate ?? new Date(Date.now() + 3600_000).toISOString());
+  const fallbackExpirationRef = React.useRef(
+    new Date(Date.now() + 3600_000).toISOString()
+  );
+  const countdown = useCountdown(pixData?.expirationDate ?? fallbackExpirationRef.current);
 
   const formatAmount = (v: number) =>
     new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v);
@@ -183,7 +185,7 @@ const PixContent: React.FC<{ billingId: string }> = ({ billingId }) => {
                   </Group>
                 )}
 
-                <Text size="xs" c="dimmed" ta="center" mb="sm" tt="uppercase" fw={600} ls={1}>
+                <Text size="xs" c="dimmed" ta="center" mb="sm" tt="uppercase" fw={600} style={{ letterSpacing: 1 }}>
                   Pix Copia e Cola
                 </Text>
 

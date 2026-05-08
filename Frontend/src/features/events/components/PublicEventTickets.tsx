@@ -1,5 +1,5 @@
 import React, { Suspense, useState } from 'react';
-import { Title, Card, Text, Group, Badge, Button, ThemeIcon, Box, Modal, Skeleton, Image, Alert } from '@mantine/core';
+import { Title, Card, Text, Group, Badge, Button, ThemeIcon, Box, Skeleton, Alert } from '@mantine/core';
 import { IconTicket, IconCheck, IconLock, IconAlertCircle } from '@tabler/icons-react';
 import { useTickets } from '../hooks/useTickets';
 import { useUserProfile } from '@/features/users/hooks/useUserProfile';

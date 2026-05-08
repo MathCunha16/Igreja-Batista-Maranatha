@@ -4,7 +4,7 @@ import { IconPlus, IconEdit, IconTrash, IconAlertTriangle } from '@tabler/icons-
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useEvents, useDeleteEvent, useCancelEvent } from '../hooks/useEvents';
 import { notifications } from '@mantine/notifications';
-import { EventViewResponse } from '../types';
+import type { EventViewResponse } from '../types';
 
 export const AdminEventsList: React.FC = () => {
   const { data } = useEvents(0, 100);
@@ -16,7 +16,7 @@ export const AdminEventsList: React.FC = () => {
   const [cooldown, setCooldown] = useState(0);
 
   useEffect(() => {
-    let timer: NodeJS.Timeout;
+    let timer: ReturnType<typeof setTimeout>;
     if (cooldown > 0) {
       timer = setTimeout(() => setCooldown(c => c - 1), 1000);
     }
@@ -65,7 +65,7 @@ export const AdminEventsList: React.FC = () => {
       <Group justify="space-between" mb="lg">
         <Title order={2} c="white">Eventos</Title>
         <Button 
-          component={Link as any} 
+          component={Link as React.ElementType} 
           to="/admin/eventos/novo" 
           leftSection={<IconPlus size={16} />}
         >
@@ -87,7 +87,7 @@ export const AdminEventsList: React.FC = () => {
             <Table.Tr 
               key={event.id}
               style={{ cursor: 'pointer' }}
-              onClick={() => navigate({ to: "/admin/eventos/$eventId" as any, params: { eventId: event.id } as any })}
+              onClick={() => navigate({ to: "/admin/eventos/$eventId" as string, params: { eventId: event.id } as Record<string, string> })}
             >
               <Table.Td>
                 <Group gap="sm">
@@ -113,7 +113,7 @@ export const AdminEventsList: React.FC = () => {
                     color="orange"
                     onClick={(e) => {
                       e.stopPropagation();
-                      navigate({ to: "/admin/eventos/$eventId/editar" as any, params: { eventId: event.id } as any });
+                      navigate({ to: "/admin/eventos/$eventId/editar" as string, params: { eventId: event.id } as Record<string, string> });
                     }}
                     title="Editar"
                   >

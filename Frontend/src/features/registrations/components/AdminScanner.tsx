@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { Container, Title, Text, Box, Group, Alert, Button, Card, Badge, Avatar } from '@mantine/core';
-import { IconQrcode, IconCheck, IconX, IconAlertCircle } from '@tabler/icons-react';
+import { Container, Title, Text, Box, Group, Alert, Button, Card, Avatar } from '@mantine/core';
+import { IconQrcode, IconCheck, IconAlertCircle } from '@tabler/icons-react';
 import { Scanner } from '@yudiel/react-qr-scanner';
 import { useCheckInRegistration } from '../hooks/useRegistrations';
 import type { RegistrationViewResponse } from '../types';
@@ -23,8 +23,9 @@ export const AdminScanner: React.FC = () => {
         setScannedResult(data);
         // Will auto-resume if they click 'Escanear Próximo'
       },
-      onError: (err: any) => {
-        const msg = err?.payload?.message || 'Erro ao realizar check-in do ingresso.';
+      onError: (err: unknown) => {
+        const error = err as { payload?: { message?: string } };
+        const msg = error?.payload?.message || 'Erro ao realizar check-in do ingresso.';
         setErrorMsg(msg);
       }
     });
@@ -50,11 +51,14 @@ export const AdminScanner: React.FC = () => {
       <Box pos="relative" style={{ overflow: 'hidden', borderRadius: '16px', border: '1px solid var(--mantine-color-dark-4)' }}>
         {!paused && (
           <Scanner
-            onScan={(result) => handleScan(result[0].rawValue)}
+            onScan={(result) => {
+              if (result?.length > 0 && result[0]?.rawValue) {
+                handleScan(result[0].rawValue);
+              }
+            }}
             onError={(error) => console.error(error)}
             styles={{ container: { width: '100%', aspectRatio: '1/1' } }}
             components={{
-              audio: true,
               onOff: true,
               torch: true,
               zoom: true,

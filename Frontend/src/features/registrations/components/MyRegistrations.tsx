@@ -13,7 +13,6 @@ import {
   Stack,
   Divider,
   Box,
-  ActionIcon,
   Anchor,
 } from '@mantine/core';
 import {
@@ -123,7 +122,7 @@ const RegistrationCard: React.FC<{ registration: RegistrationViewResponse; onCan
         </Stack>
 
         {registration.status === 'PENDING' && isPaid && (
-          <Alert color="yellow" variant="light" size="sm" mb="md">
+          <Alert color="yellow" variant="light" mb="md">
             Pagamento PIX pendente. Verifique as instruções ou acesse a página de pagamento.
           </Alert>
         )}
@@ -190,7 +189,7 @@ const MyRegistrationsList: React.FC = () => {
 
   // Countdown timer for Refund requests
   useEffect(() => {
-    let timer: NodeJS.Timeout;
+    let timer: ReturnType<typeof setTimeout>;
     if (cancelTarget && cooldown > 0) {
       timer = setTimeout(() => setCooldown(cooldown - 1), 1000);
     }
