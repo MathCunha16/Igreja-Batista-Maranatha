@@ -72,7 +72,7 @@ export const AdminCreateEvent: React.FC = () => {
         });
         navigate({ to: '/admin/eventos' });
       },
-      onError: (err: any) => {
+      onError: (err: Error & { payload?: { message?: string } }) => {
         notifications.show({
           title: 'Erro ao criar',
           message: err.payload?.message || 'Verifique os dados e tente novamente',

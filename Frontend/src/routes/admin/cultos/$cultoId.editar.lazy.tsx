@@ -1,4 +1,4 @@
-import { createLazyFileRoute, Link, useNavigate, useParams } from '@tanstack/react-router';
+import { createLazyFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import { Title, Group, Button, Paper, TextInput, Textarea, FileInput, Stack, Center, Loader, Text } from '@mantine/core';
 import { useForm } from '@mantine/form';
@@ -66,6 +66,7 @@ function AdminCultosEditarPage() {
         })),
       });
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [culto]);
 
   const updateMutation = useMutation({
@@ -99,7 +100,7 @@ function AdminCultosEditarPage() {
       });
       navigate({ to: '/admin/cultos' });
     },
-    onError: (error: any) => {
+    onError: (error: Error & { message?: string }) => {
       notifications.show({
         title: 'Erro ao atualizar culto',
         message: error?.message || 'Verifique os dados e tente novamente.',
@@ -138,7 +139,7 @@ function AdminCultosEditarPage() {
     <div style={{ maxWidth: 800 }}>
       <Group mb="xl">
         <Button 
-          component={Link as any} 
+          component={Link} 
           to="/admin/cultos" 
           variant="subtle" 
           color="gray" 

@@ -9,7 +9,7 @@ export const createImage = (url: string): Promise<HTMLImageElement> =>
 
 export const getCroppedImg = async (
   imageSrc: string,
-  pixelCrop: any,
+  pixelCrop: { x: number; y: number; width: number; height: number },
   fileName: string
 ): Promise<File> => {
   const image = await createImage(imageSrc);

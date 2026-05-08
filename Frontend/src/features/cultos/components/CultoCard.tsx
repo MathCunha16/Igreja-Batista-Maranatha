@@ -24,7 +24,7 @@ export function CultoCard({ culto }: CultoCardProps) {
         <Image src={imageSrc} alt={culto.title} height={180} />
         <div className={classes.playOverlay}>
           <ActionIcon 
-            component={Link as any} 
+            component={Link as unknown as undefined} 
             to={`/cultos/${culto.id}`} 
             variant="filled" 
             color="vibe-purple" 
@@ -82,7 +82,7 @@ export function CultoCard({ culto }: CultoCardProps) {
 
       <Group mt="xs">
         <Button 
-          component={Link as any} 
+          component={Link as unknown as undefined} 
           to={`/cultos/${culto.id}`} 
           radius="md" 
           style={{ flex: 1 }} 

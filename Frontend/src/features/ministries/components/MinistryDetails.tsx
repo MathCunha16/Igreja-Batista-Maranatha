@@ -12,7 +12,7 @@ interface MinistryDetailsProps {
 import { usersApi } from '@/features/users/api/usersApi';
 import { useQuery } from '@tanstack/react-query';
 
-const MemberItem = ({ member }: { member: any }) => {
+const MemberItem = ({ member }: { member: { userId: string; fullName: string; profileImageUrl?: string; role: string } }) => {
   const userId = member.userId;
   const authStorageStr = typeof window !== 'undefined' ? localStorage.getItem('auth-storage') : null;
   const isAuthenticated = !!(authStorageStr ? JSON.parse(authStorageStr)?.state?.accessToken : null);
@@ -87,7 +87,7 @@ export const MinistryDetails: React.FC<MinistryDetailsProps> = ({ ministryId }) 
         <Title className={classes.sectionTitle}>Membros do Ministério</Title>
         
         <div className={classes.membersGrid}>
-          {membersData.content.map((member: any) => (
+          {membersData.content.map((member: { userId: string; fullName: string; profileImageUrl?: string; role: string }) => (
             <MemberItem key={member.userId} member={member} />
           ))}
           {membersData.content.length === 0 && (

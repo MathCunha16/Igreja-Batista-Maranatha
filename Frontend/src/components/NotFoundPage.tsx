@@ -12,7 +12,7 @@ export function NotFoundPage() {
         <Text size="lg" className={classes.description}>
           A página que você está tentando abrir não existe. Você pode ter digitado o endereço incorretamente ou a página foi movida para outro URL. Se você acha que isso é um erro, entre em contato com o suporte.
         </Text>
-        <Button component={Link as any} to="/" variant="white" size="md" mt="xl" className={classes.control}>
+        <Button component={Link as unknown as undefined} to="/" variant="white" size="md" mt="xl" className={classes.control}>
           Voltar para a página inicial
         </Button>
       </Container>

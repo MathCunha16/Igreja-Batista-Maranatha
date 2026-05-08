@@ -32,7 +32,7 @@ export function HeroHeader() {
 
           <Group className={classes.controls} mt="xl">
             <Button
-              component={Link as any}
+              component={Link as unknown as undefined}
               to="/sobre"
               size="xl"
               radius="xl"
@@ -41,7 +41,7 @@ export function HeroHeader() {
               Sobre Nossa Igreja
             </Button>
             <Button
-              component={Link as any}
+              component={Link as unknown as undefined}
               to="/cultos"
               size="xl"
               radius="xl"

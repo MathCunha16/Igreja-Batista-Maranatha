@@ -12,7 +12,7 @@ export function ServiceUnavailablePage() {
         <Text size="lg" className={classes.description}>
           O nosso sistema está temporariamente fora do ar para manutenção ou enfrentando instabilidades. Estamos trabalhando duro para resolver isso o mais rápido possível. Por favor, tente novamente em alguns minutos.
         </Text>
-        <Button component={Link as any} to="/" variant="white" size="md" mt="xl" className={classes.control}>
+        <Button component={Link as unknown as undefined} to="/" variant="white" size="md" mt="xl" className={classes.control}>
           Tentar Novamente
         </Button>
       </Container>

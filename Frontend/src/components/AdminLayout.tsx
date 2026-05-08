@@ -44,7 +44,7 @@ export function AdminLayout() {
             <Title order={3} c="vibe-purple">Maranatha Admin</Title>
           </Group>
           <Button 
-            component={Link as any} 
+            component={Link as unknown as undefined} 
             to="/" 
             variant="subtle" 
             color="gray" 
@@ -60,7 +60,7 @@ export function AdminLayout() {
         <AppShell.Section grow>
           {navData.map((item) => (
             <NavLink
-              component={Link as any}
+              component={Link as unknown as undefined}
               key={item.label}
               to={item.to}
               label={item.label}
@@ -82,7 +82,7 @@ export function AdminLayout() {
             </div>
           </Group>
           <UnstyledButton 
-            component={Link as any}
+            component={Link as unknown as undefined}
             to="/"
             style={{ 
               width: '100%', 

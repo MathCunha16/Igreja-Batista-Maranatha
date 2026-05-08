@@ -8,7 +8,6 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { IconHeartHandshake, IconLock, IconEye, IconInfoCircle, IconUser } from '@tabler/icons-react';
 import { notifications } from '@mantine/notifications';
 import { prayerRequestsApi } from '../api/prayerRequestsApi';
-import { prayerRequestKeys } from '../hooks/usePrayerRequests';
 import type { CreatePrayerRequestDTO } from '../types';
 
 interface PrayerRequestFormProps {

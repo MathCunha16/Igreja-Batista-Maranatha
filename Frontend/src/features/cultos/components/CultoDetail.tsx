@@ -16,7 +16,7 @@ export function CultoDetail({ cultoId }: { cultoId: string }) {
   return (
     <Container size="lg" py="xl">
       <Button
-        component={Link as any}
+        component={Link as unknown as undefined}
         to="/cultos"
         variant="subtle"
         color="gray"

@@ -114,10 +114,10 @@ function OracaoPage() {
                     </Text>
                   </Stack>
                   <Group gap="xs" style={{ flexShrink: 0 }}>
-                    <Button component={Link as any} to="/login" variant="filled" color="vibe-purple" radius="md" size="sm">
+                    <Button component={Link as unknown as undefined} to="/login" variant="filled" color="vibe-purple" radius="md" size="sm">
                       Entrar
                     </Button>
-                    <Button component={Link as any} to="/register" variant="outline" color="vibe-purple" radius="md" size="sm">
+                    <Button component={Link as unknown as undefined} to="/register" variant="outline" color="vibe-purple" radius="md" size="sm">
                       Cadastrar
                     </Button>
                   </Group>

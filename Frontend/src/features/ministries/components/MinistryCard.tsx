@@ -11,7 +11,7 @@ interface MinistryCardProps {
 
 export const MinistryCard: React.FC<MinistryCardProps> = ({ ministry }) => {
   return (
-    <Link to={"/ministerios/$ministryId" as any} params={{ ministryId: ministry.id } as any} className={classes.card}>
+    <Link to={"/ministerios/$ministryId" as "/"} params={{ ministryId: ministry.id } as Record<string, string>} className={classes.card}>
       <div 
         className={classes.image} 
         style={{ backgroundImage: `url(${ministry.imageUrl || '/placeholder-ministry.jpg'})` }}

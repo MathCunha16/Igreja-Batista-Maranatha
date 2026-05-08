@@ -10,7 +10,7 @@ export const authApi = {
     return response.data;
   },
 
-  register: async (data: RegisterData): Promise<any> => {
+  register: async (data: RegisterData): Promise<unknown> => {
     const response = await api.post("/users", {
       fullName: data.fullName,
       email: data.email,

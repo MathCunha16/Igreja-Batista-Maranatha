@@ -59,6 +59,7 @@ export interface UpdateCultoRequest {
   preacherName?: string;
   documentUrl?: string;
   youtubeVideoUrl?: string;
+  setList?: AddSongRequest[];
 }
 
 export interface AddSongRequest {

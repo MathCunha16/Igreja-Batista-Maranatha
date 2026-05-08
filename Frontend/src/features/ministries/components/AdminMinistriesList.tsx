@@ -12,7 +12,7 @@ export const AdminMinistriesList: React.FC = () => {
   const [deleteId, setDeleteId] = useState<string | null>(null);
 
   const handleRowClick = (ministryId: string) => {
-    navigate({ to: "/admin/ministerios/$ministryId/membros" as any, params: { ministryId } as any });
+    navigate({ to: "/admin/ministerios/$ministryId/membros" as "/", params: { ministryId } as Record<string, string> });
   };
 
   const confirmDelete = () => {
@@ -34,7 +34,7 @@ export const AdminMinistriesList: React.FC = () => {
       <Group justify="space-between" mb="lg">
         <Title order={2}>Ministérios</Title>
         <Button 
-          component={Link as any} 
+          component={Link as unknown as undefined} 
           to="/admin/ministerios/novo" 
           leftSection={<IconPlus size={16} />}
         >
@@ -75,7 +75,7 @@ export const AdminMinistriesList: React.FC = () => {
                     color="blue"
                     onClick={(e) => {
                       e.stopPropagation();
-                      navigate({ to: "/admin/ministerios/$ministryId/membros" as any, params: { ministryId: ministry.id } as any });
+                      navigate({ to: "/admin/ministerios/$ministryId/membros" as "/", params: { ministryId: ministry.id } as Record<string, string> });
                     }}
                     title="Gerenciar Membros"
                   >
@@ -86,7 +86,7 @@ export const AdminMinistriesList: React.FC = () => {
                     color="orange"
                     onClick={(e) => {
                       e.stopPropagation();
-                      navigate({ to: "/admin/ministerios/$ministryId/editar" as any, params: { ministryId: ministry.id } as any });
+                      navigate({ to: "/admin/ministerios/$ministryId/editar" as "/", params: { ministryId: ministry.id } as Record<string, string> });
                     }}
                     title="Editar"
                   >

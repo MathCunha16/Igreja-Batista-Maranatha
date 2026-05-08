@@ -81,7 +81,7 @@ export const AdminCreateMinistry: React.FC = () => {
         });
         navigate({ to: '/admin/ministerios' });
       },
-      onError: (err: any) => {
+      onError: (err: Error & { payload?: { message?: string } }) => {
         notifications.show({
           title: 'Erro ao criar',
           message: err.payload?.message || 'Verifique os dados e tente novamente',

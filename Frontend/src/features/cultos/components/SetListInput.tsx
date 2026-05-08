@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Stack, Group, Text, ActionIcon, Button, Modal, TextInput, Paper, Divider, Loader } from "@mantine/core";
 import { IconTrash, IconPlus, IconSearch, IconMusic, IconGripVertical } from "@tabler/icons-react";
-import { DragDropContext, Droppable, Draggable, DropResult } from "@hello-pangea/dnd";
+import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd";
+import type { DropResult } from "@hello-pangea/dnd";
 import { useDisclosure } from "@mantine/hooks";
 import { useForm } from "@mantine/form";
 import { useMutation, useQuery } from "@tanstack/react-query";

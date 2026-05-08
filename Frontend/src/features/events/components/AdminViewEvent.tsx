@@ -32,7 +32,7 @@ export const AdminViewEvent: React.FC<{ eventId: string }> = ({ eventId }) => {
         </Group>
         <Button
           leftSection={<IconEdit size={16} />}
-          onClick={() => navigate({ to: "/admin/eventos/$eventId/editar" as any, params: { eventId } as any })}
+          onClick={() => navigate({ to: "/admin/eventos/$eventId/editar" as "/", params: { eventId } as Record<string, string> })}
         >
           Editar Evento
         </Button>
