@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Modal, Box, Button, Group, Text, Slider, Stack } from '@mantine/core';
 import Cropper from 'react-easy-crop';
 import type { Area } from 'react-easy-crop';

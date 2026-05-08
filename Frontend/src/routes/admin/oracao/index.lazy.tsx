@@ -1,5 +1,5 @@
 import { createLazyFileRoute } from '@tanstack/react-router';
-import { lazy, Suspense, useState } from 'react';
+import { Suspense, useState } from 'react';
 import { Title, Group, Center, Loader, Stack, Text, Pagination, Badge } from '@mantine/core';
 import { IconHeartHandshake } from '@tabler/icons-react';
 import { useAdminPrayerRequests } from '@/features/prayer-requests/hooks/usePrayerRequests';

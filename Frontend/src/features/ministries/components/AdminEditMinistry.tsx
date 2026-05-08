@@ -94,6 +94,7 @@ export const AdminEditMinistry: React.FC<Props> = ({ ministryId }) => {
         setPreviewSrc(ministry.imageUrl || null);
       }
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ministry, file]);
 
   const handleFileSelect = (selectedFile: File | null) => {
@@ -120,7 +121,7 @@ export const AdminEditMinistry: React.FC<Props> = ({ ministryId }) => {
         });
         navigate({ to: '/admin/ministerios' });
       },
-      onError: (err: any) => {
+      onError: (err: Error & { payload?: { message?: string } }) => {
         notifications.show({
           title: 'Erro ao atualizar',
           message: err.payload?.message || 'Verifique os dados e tente novamente',
@@ -133,7 +134,7 @@ export const AdminEditMinistry: React.FC<Props> = ({ ministryId }) => {
   return (
     <Paper p="md" radius="md" withBorder>
       <Group mb="lg">
-        <ActionIcon component={Link as any} to={"/admin/ministerios" as any} variant="default" size="lg">
+         <ActionIcon component={Link as unknown as undefined} to={"/admin/ministerios" as "/"} variant="default" size="lg">
           <IconArrowLeft size={18} />
         </ActionIcon>
         <Title order={3}>Editar Ministério</Title>

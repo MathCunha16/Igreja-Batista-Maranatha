@@ -12,7 +12,16 @@ interface Props {
   ministryId: string;
 }
 
-const MemberRow = ({ member, ministry, handleRemoveMember, handleUpdateRole, removeMutation, updateRoleMutation }: any) => {
+interface MemberRowProps {
+  member: { userId: string; fullName: string; profileImageUrl?: string; role: string };
+  ministry: { leaderId: string };
+  handleRemoveMember: (userId: string) => void;
+  handleUpdateRole: (userId: string, role: string) => void;
+  removeMutation: { isPending: boolean };
+  updateRoleMutation: { isPending: boolean };
+}
+
+const MemberRow = ({ member, ministry, handleRemoveMember, handleUpdateRole, removeMutation, updateRoleMutation }: MemberRowProps) => {
   const userId = member.userId;
   const { data: userSummary } = useQuery({
     queryKey: ['user-summary', userId],
@@ -89,10 +98,10 @@ export const AdminMinistryMembersList: React.FC<Props> = ({ ministryId }) => {
   const exclusionList = allMembersData?.content || membersData?.content || [];
 
   const availableUsers = usersData?.content.filter(
-    u => !exclusionList.find((m: any) => m.userId === u.id)
+    u => !exclusionList.find((m: { userId: string }) => m.userId === u.id)
   ) || [];
 
-  const renderSelectOption = ({ option }: any) => {
+  const renderSelectOption = ({ option }: { option: { value: string; label: string } }) => {
     const user = availableUsers.find(u => u.id === option.value);
     return (
       <Group gap="sm">
@@ -112,7 +121,7 @@ export const AdminMinistryMembersList: React.FC<Props> = ({ ministryId }) => {
         notifications.show({ title: 'Sucesso', message: 'Membro adicionado', color: 'green' });
         setSelectedUser(null);
       },
-      onError: (err: any) => {
+      onError: (err: Error & { payload?: { message?: string } }) => {
         notifications.show({ title: 'Erro', message: err.payload?.message || 'Falha ao adicionar', color: 'red' });
       }
     });
@@ -125,7 +134,7 @@ export const AdminMinistryMembersList: React.FC<Props> = ({ ministryId }) => {
         notifications.show({ title: 'Sucesso', message: 'Membro removido', color: 'green' });
         setDeleteId(null);
       },
-      onError: (err: any) => {
+      onError: (err: Error & { payload?: { message?: string } }) => {
         notifications.show({ title: 'Erro', message: err.payload?.message || 'Falha ao remover', color: 'red' });
         setDeleteId(null);
       }
@@ -137,7 +146,7 @@ export const AdminMinistryMembersList: React.FC<Props> = ({ ministryId }) => {
       onSuccess: () => {
         notifications.show({ title: 'Sucesso', message: 'Cargo atualizado', color: 'green' });
       },
-      onError: (err: any) => {
+      onError: (err: Error & { payload?: { message?: string } }) => {
         notifications.show({ title: 'Erro', message: err.payload?.message || 'Falha ao atualizar cargo', color: 'red' });
       }
     });
@@ -146,10 +155,10 @@ export const AdminMinistryMembersList: React.FC<Props> = ({ ministryId }) => {
   return (
     <div>
       <Group mb="lg">
-        <ActionIcon component={Link as any} to={"/admin/ministerios" as any} variant="default" size="lg">
+        <ActionIcon component={Link as unknown as undefined} to={"/admin/ministerios" as "/"} variant="default" size="lg">
           <IconArrowLeft size={18} />
         </ActionIcon>
-        <Title order={2}>Membros: {ministry.name}</Title>
+        <Title order={2}>Membros: {ministry?.name}</Title>
       </Group>
 
       <Paper p="md" radius="md" withBorder mb="xl">
@@ -196,7 +205,7 @@ export const AdminMinistryMembersList: React.FC<Props> = ({ ministryId }) => {
           </Table.Tr>
         </Table.Thead>
         <Table.Tbody>
-          {membersData.content.map((member: any) => (
+          {membersData.content.map((member: { userId: string; fullName: string; profileImageUrl?: string; role: string }) => (
             <MemberRow 
               key={member.userId} 
               member={member} 

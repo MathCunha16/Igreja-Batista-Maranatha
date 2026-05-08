@@ -20,7 +20,7 @@ import { formatPhone, formatCpf } from '@/utils/masks';
 import classes from './UserProfileCard.module.css';
 
 /** Map API error responses to human-readable field messages */
-function mapApiError(err: any): { field?: string; message: string } {
+function mapApiError(err: Error & { status?: number; response?: { status?: number; data?: { message?: string; errors?: Array<{ field: string; message: string }> } }; payload?: { message?: string; errors?: Array<{ field: string; message: string }> }; message?: string }): { field?: string; message: string } {
   const status = err?.status ?? err?.response?.status;
   const message: string = err?.payload?.message ?? err?.response?.data?.message ?? err?.message ?? '';
 
@@ -116,7 +116,7 @@ export function UserProfileCard() {
       setRawImageSrc(null);
       fileInputRef.current?.();
     },
-    onError: (err: any) => {
+    onError: (err: Error & { response?: { status?: number; data?: { message?: string } } }) => {
       const status = err?.response?.status;
       const msg = status === 413
         ? 'A imagem é muito grande. Máximo permitido: 5 MB.'
@@ -152,7 +152,7 @@ export function UserProfileCard() {
       queryClient.invalidateQueries({ queryKey: ['user', 'me'] });
       setEditMode(false);
     },
-    onError: (err: any) => {
+    onError: (err: Error & { status?: number; response?: { status?: number; data?: { message?: string; errors?: Array<{ field: string; message: string }> } }; payload?: { message?: string; errors?: Array<{ field: string; message: string }> } }) => {
       const { field, message } = mapApiError(err);
       // If the API tells us which field is conflicting, show inline error
       if (field) {

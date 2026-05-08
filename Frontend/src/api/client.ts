@@ -2,9 +2,9 @@ import axios from "axios";
 
 export class ApiError extends Error {
   status: number;
-  payload: any;
+  payload: unknown;
 
-  constructor(message: string, status: number, payload: any = null) {
+  constructor(message: string, status: number, payload: unknown = null) {
     super(message);
     this.name = "ApiError";
     this.status = status;
@@ -33,9 +33,9 @@ api.interceptors.request.use((config) => {
 
 // Logic for Refresh Token concurrency
 let isRefreshing = false;
-let failedQueue: any[] = [];
+let failedQueue: { resolve: (value: string | null) => void; reject: (reason: unknown) => void }[] = [];
 
-const processQueue = (error: any, token: string | null = null) => {
+const processQueue = (error: unknown, token: string | null = null) => {
   failedQueue.forEach(prom => {
     if (error) {
       prom.reject(error);
@@ -97,7 +97,7 @@ api.interceptors.response.use(
           try {
             const { useAuthStore } = await import('@/store/useAuthStore');
             useAuthStore.getState().setAuthData(newAccessToken, newRefreshToken, authState.state.expiresIn || 0);
-          } catch (e) {
+          } catch {
             // Ignore if import fails
           }
         }

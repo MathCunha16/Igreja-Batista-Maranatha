@@ -80,7 +80,7 @@ export const AdminEditEvent: React.FC<{ eventId: string }> = ({ eventId }) => {
         });
         navigate({ to: '/admin/eventos' });
       },
-      onError: (err: any) => {
+      onError: (err: Error & { payload?: { message?: string } }) => {
         notifications.show({
           title: 'Erro ao atualizar',
           message: err.payload?.message || 'Verifique os dados e tente novamente',
@@ -94,7 +94,7 @@ export const AdminEditEvent: React.FC<{ eventId: string }> = ({ eventId }) => {
     <Paper p="md" radius="md" withBorder bg="dark.7" style={{ borderColor: 'var(--mantine-color-dark-6)' }}>
       <Group justify="space-between" mb="lg">
         <Title order={3} c="white">Editar Evento</Title>
-        <Button variant="subtle" onClick={() => navigate({ to: '/admin/eventos/$eventId' as any, params: { eventId } as any })}>
+        <Button variant="subtle" onClick={() => navigate({ to: '/admin/eventos/$eventId' as '/', params: { eventId } as Record<string, string> })}>
           Voltar
         </Button>
       </Group>

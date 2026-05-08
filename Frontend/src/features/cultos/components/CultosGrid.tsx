@@ -1,20 +1,13 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { SimpleGrid, Container, Title, Text, Pagination, Group, Center, TextInput, Loader } from "@mantine/core";
 import { IconSearch } from "@tabler/icons-react";
 import { useDebouncedValue } from "@mantine/hooks";
 import { CultoCard } from "./CultoCard";
 import { useCultos } from "../hooks/useCultos";
 
-export function CultosGrid() {
+function CultosGridInner({ debouncedQuery, searchQuery, onSearchChange }: { debouncedQuery: string; searchQuery: string; onSearchChange: (value: string) => void }) {
   const [activePage, setPage] = useState(1);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [debouncedQuery] = useDebouncedValue(searchQuery, 300);
   const size = 9; // 9 items per page (3x3 grid)
-
-  // Reset to page 1 when search query changes
-  useEffect(() => {
-    setPage(1);
-  }, [debouncedQuery]);
 
   // API pages are 0-indexed, so we pass activePage - 1
   const { data, isLoading, isFetching } = useCultos(activePage - 1, size, debouncedQuery);
@@ -43,7 +36,7 @@ export function CultosGrid() {
           placeholder="Buscar cultos por título, preletor ou descrição..."
           leftSection={<IconSearch size={16} />}
           value={searchQuery}
-          onChange={(e) => setSearchQuery(e.currentTarget.value)}
+          onChange={(e) => onSearchChange(e.currentTarget.value)}
           w="100%"
           radius="md"
           size="md"
@@ -81,6 +74,20 @@ export function CultosGrid() {
           )}
         </>
       )}
-    </Container>
+     </Container>
+  );
+}
+
+export function CultosGrid() {
+  const [searchQuery, setSearchQuery] = useState("");
+  const [debouncedQuery] = useDebouncedValue(searchQuery, 300);
+
+  return (
+    <CultosGridInner
+      key={debouncedQuery}
+      debouncedQuery={debouncedQuery}
+      searchQuery={searchQuery}
+      onSearchChange={setSearchQuery}
+    />
   );
 }

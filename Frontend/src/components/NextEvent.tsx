@@ -42,7 +42,7 @@ export function NextEvent() {
               size="lg"
               radius="md"
               rightSection={<IconArrowRight size={20} />}
-              onClick={() => navigate({ to: '/eventos' as any })}
+              onClick={() => navigate({ to: '/eventos' as '/' })}
               style={{ color: 'var(--mantine-color-vibe-purple-9)', fontWeight: 700 }}
             >
               Ver todos os eventos

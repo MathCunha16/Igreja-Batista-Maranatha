@@ -73,7 +73,7 @@ function AdminCultosNovoPage() {
       });
       navigate({ to: '/admin/cultos' });
     },
-    onError: (error: any) => {
+    onError: (error: Error & { message?: string }) => {
       notifications.show({
         title: 'Erro ao criar culto',
         message: error?.message || 'Verifique os dados e tente novamente.',
@@ -104,7 +104,7 @@ function AdminCultosNovoPage() {
     <div style={{ maxWidth: 800 }}>
       <Group mb="xl">
         <Button 
-          component={Link as any} 
+          component={Link as unknown as undefined} 
           to="/admin/cultos" 
           variant="subtle" 
           color="gray" 

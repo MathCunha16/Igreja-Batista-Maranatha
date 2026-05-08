@@ -70,10 +70,10 @@ const PixContent: React.FC<{ billingId: string }> = ({ billingId }) => {
   const isPaid = billing?.status === 'PAID';
   const isFailed = billing?.status === 'FAILED' || billing?.status === 'CANCELED';
 
-  const fallbackExpirationRef = React.useRef(
-    new Date(Date.now() + 3600_000).toISOString()
+  const [fallbackExpiration] = React.useState(
+    () => new Date(Date.now() + 3600_000).toISOString()
   );
-  const countdown = useCountdown(pixData?.expirationDate ?? fallbackExpirationRef.current);
+  const countdown = useCountdown(pixData?.expirationDate ?? fallbackExpiration);
 
   const formatAmount = (v: number) =>
     new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v);

@@ -1,5 +1,4 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
-import { useAuthStore } from '@/store/useAuthStore';
 
 export const Route = createFileRoute('/perfil')({
   beforeLoad: () => {

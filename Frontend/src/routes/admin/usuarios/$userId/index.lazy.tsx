@@ -1,6 +1,6 @@
 import { createLazyFileRoute, Link } from '@tanstack/react-router';
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { Suspense } from 'react';
+import React, { Suspense } from 'react';
 import {
   Avatar, Badge, Button, Center, Divider, Group,
   Loader, Paper, Stack, Text, Title,
@@ -23,15 +23,7 @@ const roleColors: Record<string, string> = {
   MINISTRY_MEMBER: 'cyan',
 };
 
-function UserDetailContent({ userId }: { userId: string }) {
-  const { data: user } = useSuspenseQuery({
-    queryKey: ['user', 'details', userId],
-    queryFn: () => usersApi.getDetails(userId),
-  });
-
-  const profileComplete = isProfileComplete(user);
-
-  const InfoRow = ({ icon, label, value }: { icon: React.ReactNode; label: string; value: string | null }) => (
+const InfoRow = ({ icon, label, value }: { icon: React.ReactNode; label: string; value: string | null }) => (
     <Group gap="md">
       <Text c="dimmed" style={{ minWidth: 20 }}>{icon}</Text>
       <Stack gap={0}>
@@ -40,6 +32,14 @@ function UserDetailContent({ userId }: { userId: string }) {
       </Stack>
     </Group>
   );
+
+function UserDetailContent({ userId }: { userId: string }) {
+  const { data: user } = useSuspenseQuery({
+    queryKey: ['user', 'details', userId],
+    queryFn: () => usersApi.getDetails(userId),
+  });
+
+  const profileComplete = isProfileComplete(user);
 
   return (
     <Stack gap="lg">
@@ -117,7 +117,7 @@ function AdminUserDetailPage() {
     <>
       <Group mb="xl">
         <Button
-          component={Link as any}
+          component={Link as unknown as undefined}
           to="/admin/usuarios"
           variant="subtle"
           color="gray"

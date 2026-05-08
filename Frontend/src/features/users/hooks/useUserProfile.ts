@@ -28,6 +28,5 @@ export function useUserDetails(userId: string) {
   return useSuspenseQuery({
     queryKey: userKeys.details(userId),
     queryFn: () => usersApi.getDetails(userId),
-    enabled: !!userId,
   });
 }

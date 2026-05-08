@@ -1,7 +1,7 @@
 import { createLazyFileRoute, Link } from '@tanstack/react-router';
 import { Title, Group, Button, Table, ActionIcon, Text, Center, Loader, Modal, Checkbox, Stack, Paper } from '@mantine/core';
 import { IconPlus, IconEdit, IconTrash, IconAlertTriangle, IconSearch } from '@tabler/icons-react';
-import { Suspense, useState, useEffect } from 'react';
+import { Suspense, useState } from 'react';
 import { useCultos } from '@/features/cultos/hooks/useCultos';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { cultosApi } from '@/features/cultos/api/cultosApi';
@@ -19,7 +19,7 @@ function AdminCultosPage() {
       <Group justify="space-between" mb="xl">
         <Title order={2} c="white">Gerenciar Cultos</Title>
         <Button 
-          component={Link as any} 
+          component={Link as unknown as undefined} 
           to="/admin/cultos/novo" 
           leftSection={<IconPlus size={16} />} 
           color="vibe-purple"
@@ -53,12 +53,11 @@ function CultosTable() {
     enabled: !!selectedCultoId,
   });
 
-  useEffect(() => {
-    if (!deleteModalOpened) {
-      setSelectedCultoId(null);
-      setDeleteAlbum(false);
-    }
-  }, [deleteModalOpened]);
+  const handleDeleteModalClose = () => {
+    closeDeleteModal();
+    setSelectedCultoId(null);
+    setDeleteAlbum(false);
+  };
 
   const deleteMutation = useMutation({
     mutationFn: () => cultosApi.delete(selectedCultoId!, deleteAlbum),
@@ -102,7 +101,7 @@ function CultosTable() {
       <Table.Td>
         <Group gap="xs" justify="flex-end">
           <ActionIcon 
-            component={Link as any}
+            component={Link as unknown as undefined}
             to={`/admin/cultos/${culto.id}/editar`}
             variant="light" 
             color="blue" 
@@ -160,7 +159,7 @@ function CultosTable() {
       {/* Modern Confirmation Modal */}
       <Modal
         opened={deleteModalOpened}
-        onClose={closeDeleteModal}
+        onClose={handleDeleteModalClose}
         title={
           <Group gap="xs" c="red">
             <IconAlertTriangle size={24} />
@@ -194,7 +193,7 @@ function CultosTable() {
           )}
 
           <Group justify="flex-end" mt="md">
-            <Button variant="subtle" color="gray" onClick={closeDeleteModal}>
+            <Button variant="subtle" color="gray" onClick={handleDeleteModalClose}>
               Cancelar
             </Button>
             <Button

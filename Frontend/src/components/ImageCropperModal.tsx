@@ -1,6 +1,7 @@
 import { useState, useCallback } from 'react';
 import { Modal, Button, Group, Slider, Text, Box } from '@mantine/core';
 import Cropper from 'react-easy-crop';
+import type { Area } from 'react-easy-crop';
 import { getCroppedImg } from '@/utils/cropImage';
 
 interface ImageCropperModalProps {
@@ -14,10 +15,10 @@ interface ImageCropperModalProps {
 export function ImageCropperModal({ opened, onClose, imageSrc, fileName, onCropComplete }: ImageCropperModalProps) {
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
-  const [croppedAreaPixels, setCroppedAreaPixels] = useState<any>(null);
+  const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
 
-  const onCropCompleteInternal = useCallback((_croppedArea: any, croppedAreaPixels: any) => {
+  const onCropCompleteInternal = useCallback((_croppedArea: Area, croppedAreaPixels: Area) => {
     setCroppedAreaPixels(croppedAreaPixels);
   }, []);
 
