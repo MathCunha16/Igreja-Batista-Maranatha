@@ -6,20 +6,21 @@
     var(--mantine-color-dark-9)
   );
   border-top: 1px solid light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-6));
+  overflow-x: clip;
 }
 
 .logoWrapper {
   max-width: 170px;
   overflow: visible;
 
-  @media (max-width: mantine-breakpoint-sm) {
+  @media (max-width: 48em) {
     display: flex;
     flex-direction: column;
     align-items: center;
     width: 100%;
-    margin-bottom: 70px; /* Forçar distância manual da logo explodida */
+    margin-bottom: 24px;
     max-width: 100%;
-    overflow: visible; /* A imagem precisa vazar da caixa sem engolir quem ta embaixo */
+    overflow: visible;
   }
 }
 
@@ -28,9 +29,10 @@
   justify-content: space-between;
   flex-wrap: wrap;
 
-  @media (max-width: mantine-breakpoint-sm) {
+  @media (max-width: 48em) {
     flex-direction: column;
     align-items: center;
+    text-align: center;
   }
 }
 
@@ -55,11 +57,11 @@
     opacity: 0.85;
   }
 
-  @media (max-width: mantine-breakpoint-sm) {
+  @media (max-width: 48em) {
     transform-origin: center center;
-    margin: 0 auto calc(var(--mantine-spacing-xl) * 2) auto;
-    transform: scale(1.2);
-    width: 120px;
+    margin: 0 auto;
+    transform: scale(1.12);
+    width: 132px;
     -webkit-mask-position: center center;
     mask-position: center center;
   }
@@ -68,7 +70,7 @@
 .description {
   margin-top: 5px;
 
-  @media (max-width: mantine-breakpoint-sm) {
+  @media (max-width: 48em) {
     margin-top: var(--mantine-spacing-xs);
     text-align: center;
   }
@@ -78,7 +80,7 @@
   display: flex;
   justify-content: space-between;
 
-  @media (max-width: mantine-breakpoint-sm) {
+  @media (max-width: 48em) {
     flex-direction: column;
     align-items: center;
   }
@@ -89,7 +91,7 @@
   flex-wrap: wrap;
   gap: var(--mantine-spacing-xl);
 
-  @media (max-width: mantine-breakpoint-sm) {
+  @media (max-width: 48em) {
     flex-direction: column;
     align-items: center;
     width: 100%;
@@ -100,7 +102,7 @@
 .wrapper {
   width: 160px;
 
-  @media (max-width: mantine-breakpoint-sm) {
+  @media (max-width: 48em) {
     flex: 1 1 100%;
     width: 100%;
     display: flex;
@@ -141,13 +143,15 @@
   border-top: 1px solid
     light-dark(var(--mantine-color-gray-2), var(--mantine-color-dark-4));
 
-  @media (max-width: mantine-breakpoint-sm) {
+  @media (max-width: 48em) {
     flex-direction: column;
+    align-items: center;
+    text-align: center;
   }
 }
 
 .social {
-  @media (max-width: mantine-breakpoint-sm) {
+  @media (max-width: 48em) {
     margin-top: var(--mantine-spacing-xs);
   }
 }

@@ -4,11 +4,12 @@ import { HeaderMenu } from '@/components/HeaderMenu';
 import { Footer } from '@/components/Footer';
 import {
   Container, Title, Text, Stack, Tabs, Center,
-  Loader, Button, Alert, Group, Divider,
+  Loader, Button, Alert, Group,
 } from '@mantine/core';
 import { IconHeartHandshake, IconLock, IconList, IconLogin } from '@tabler/icons-react';
 import { useUserProfile } from '@/features/users/hooks/useUserProfile';
 import { PrayerRequestForm } from '@/features/prayer-requests/components/PrayerRequestForm';
+import heroClasses from '@/components/PageHero.module.css';
 
 const PublicPrayerFeed = lazy(() =>
   import('@/features/prayer-requests/components/PublicPrayerFeed').then((m) => ({
@@ -35,10 +36,10 @@ function OracaoPage() {
       <HeaderMenu />
 
       <main style={{ minHeight: 'calc(100vh - 300px)' }}>
-        <Container size="lg" py="xl">
-
-          {/* Hero Section */}
-          <Stack align="center" mb="xl" pb="xl" gap="md">
+        <div className={heroClasses.pageHero}>
+          <div className={heroClasses.heroGlow} />
+          <Container size="md" style={{ position: 'relative', zIndex: 1 }}>
+            <Stack align="center" gap="md">
             <div
               style={{
                 width: 72,
@@ -56,20 +57,19 @@ function OracaoPage() {
             <Title
               order={1}
               ta="center"
-              style={{ fontFamily: 'Plus Jakarta Sans, sans-serif', fontSize: '2.2rem' }}
+              className={heroClasses.title}
             >
-              Pedidos de Oração
+              Pedidos de <span className={heroClasses.highlight}>Oração</span>
             </Title>
-            <Text ta="center" c="dimmed" maw={560} size="lg">
+            <Text className={heroClasses.subtitle} ta="center">
               Compartilhe o que está no seu coração. Nossa comunidade estará intercedendo por você.
             </Text>
-            <Divider
-              w={60}
-              size="sm"
-              color="vibe-purple"
-              style={{ opacity: 0.5 }}
-            />
-          </Stack>
+            </Stack>
+          </Container>
+          <div className={heroClasses.heroDivider} />
+        </div>
+
+        <Container size="lg" py="xl">
 
           {/* Form */}
           <PrayerRequestForm isLoggedIn={isLoggedIn} />

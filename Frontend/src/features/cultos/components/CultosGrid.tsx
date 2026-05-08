@@ -1,13 +1,21 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { SimpleGrid, Container, Title, Text, Pagination, Group, Center, TextInput, Loader } from "@mantine/core";
 import { IconSearch } from "@tabler/icons-react";
 import { useDebouncedValue } from "@mantine/hooks";
 import { CultoCard } from "./CultoCard";
 import { useCultos } from "../hooks/useCultos";
+import heroClasses from "@/components/PageHero.module.css";
 
-function CultosGridInner({ debouncedQuery, searchQuery, onSearchChange }: { debouncedQuery: string; searchQuery: string; onSearchChange: (value: string) => void }) {
+export function CultosGrid() {
+  const [searchQuery, setSearchQuery] = useState("");
+  const [debouncedQuery] = useDebouncedValue(searchQuery, 300);
   const [activePage, setPage] = useState(1);
   const size = 9; // 9 items per page (3x3 grid)
+
+  // Reset page when search query changes
+  useEffect(() => {
+    setPage(1);
+  }, [debouncedQuery]);
 
   // API pages are 0-indexed, so we pass activePage - 1
   const { data, isLoading, isFetching } = useCultos(activePage - 1, size, debouncedQuery);
@@ -21,22 +29,27 @@ function CultosGridInner({ debouncedQuery, searchQuery, onSearchChange }: { debo
   }
 
   return (
-      <Container size="xl" py="xl">
-        <div style={{ marginBottom: "var(--mantine-spacing-xl)" }}>
-          <Title order={2} ta="center" style={{ color: "var(--mantine-color-white)" }}>
-            Nossos Cultos
+    <section>
+      <div className={heroClasses.pageHero}>
+        <div className={heroClasses.heroGlow} />
+        <Container size="md" style={{ position: "relative", zIndex: 1 }}>
+          <Title className={heroClasses.title}>
+            Nossos <span className={heroClasses.highlight}>Cultos</span>
           </Title>
-          <Text c="dimmed" ta="center" mt="sm" maw={600} mx="auto">
+          <Text className={heroClasses.subtitle}>
             Acompanhe nossas mensagens e momentos de adoração. Você pode assistir às gravações de onde estiver.
           </Text>
-        </div>
-        
+        </Container>
+        <div className={heroClasses.heroDivider} />
+      </div>
+
+      <Container size="xl" py="xl">
       <Center maw={400} mx="auto" mb="xl">
         <TextInput
           placeholder="Buscar cultos por título, preletor ou descrição..."
           leftSection={<IconSearch size={16} />}
           value={searchQuery}
-          onChange={(e) => onSearchChange(e.currentTarget.value)}
+          onChange={(e) => setSearchQuery(e.currentTarget.value)}
           w="100%"
           radius="md"
           size="md"
@@ -74,20 +87,7 @@ function CultosGridInner({ debouncedQuery, searchQuery, onSearchChange }: { debo
           )}
         </>
       )}
-     </Container>
-  );
-}
-
-export function CultosGrid() {
-  const [searchQuery, setSearchQuery] = useState("");
-  const [debouncedQuery] = useDebouncedValue(searchQuery, 300);
-
-  return (
-    <CultosGridInner
-      key={debouncedQuery}
-      debouncedQuery={debouncedQuery}
-      searchQuery={searchQuery}
-      onSearchChange={setSearchQuery}
-    />
+      </Container>
+    </section>
   );
 }

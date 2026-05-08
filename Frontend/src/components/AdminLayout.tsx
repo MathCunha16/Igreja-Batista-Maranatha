@@ -1,4 +1,4 @@
-import { AppShell, Burger, Group, NavLink, Title, UnstyledButton, Text, Avatar, Button } from '@mantine/core';
+import { AppShell, Burger, Group, NavLink, Title, UnstyledButton, Text, Avatar, Button, ScrollArea } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { Outlet, useLocation, useNavigate } from '@tanstack/react-router';
 import { IconVideo, IconLayoutDashboard, IconLogout, IconArrowLeft, IconMusic, IconHeartHandshake, IconBell, IconUsersGroup, IconBuildingChurch, IconCalendarEvent, IconQrcode, IconPhoto } from '@tabler/icons-react';
@@ -20,7 +20,7 @@ const navData = [
 ];
 
 export function AdminLayout() {
-  const [opened, { toggle }] = useDisclosure();
+  const [opened, { toggle, close }] = useDisclosure();
   const { data: user } = useUserProfile();
   const location = useLocation();
   const navigate = useNavigate();
@@ -58,7 +58,7 @@ export function AdminLayout() {
       </AppShell.Header>
 
       <AppShell.Navbar p="md">
-        <AppShell.Section grow>
+        <AppShell.Section grow component={ScrollArea} offsetScrollbars>
           {navData.map((item) => (
             <NavLink
               key={item.label}
@@ -68,7 +68,10 @@ export function AdminLayout() {
               color="vibe-purple"
               variant="light"
               style={{ borderRadius: 'var(--mantine-radius-md)', marginBottom: 4 }}
-              onClick={() => navigate({ to: item.to as never })}
+              onClick={() => {
+                navigate({ to: item.to as never });
+                close();
+              }}
             />
           ))}
         </AppShell.Section>
