@@ -8,6 +8,7 @@ on:
 jobs:
   test:
     name: Run backend tests
+    working-directory: ./Backend
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
