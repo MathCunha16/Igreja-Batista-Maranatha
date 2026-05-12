@@ -33,6 +33,12 @@ maranatha:
   security:
     qr-code-secret: "test-secret-key-for-qr-code-validation"
 
+jwt:
+  public:
+    key: classpath:keys/public_key.pem
+  private:
+    key: classpath:keys/private_key.pem
+
 asaas:
   api-key: "test-key"
   api-url: "http://localhost:8080"
