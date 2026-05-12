@@ -1,10 +1,9 @@
 package br.com.maranatha;
 
+import br.com.maranatha.infrastructure.BaseIntegrationTest;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.context.SpringBootTest;
 
-@SpringBootTest
-class ApiIgrejaBatistaMaranathaApplicationTests {
+class ApiIgrejaBatistaMaranathaApplicationTests extends BaseIntegrationTest {
 
 	@Test
 	void contextLoads() {
