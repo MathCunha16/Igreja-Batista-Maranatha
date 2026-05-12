@@ -23,6 +23,7 @@ dist-ssr
 *.sln
 *.sw?
 .skills
+.env
 
 # Api Documentation
 api-docs.json

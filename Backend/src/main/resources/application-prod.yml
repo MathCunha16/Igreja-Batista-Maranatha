@@ -20,3 +20,7 @@ logging:
   level:
     br.com.maranatha: INFO
     org.springframework: ERROR
+
+app:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS}

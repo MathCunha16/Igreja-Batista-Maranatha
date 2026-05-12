@@ -15,7 +15,7 @@ val zxingVersion = "3.5.4" // Zxing version
 val dotEnvVersion ="5.1.0" // DotEnv version
 
 group = "br.com.maranatha"
-version = "0.0.1-SNAPSHOT"
+version = "1.0.0"
 description = "Api do site da igreja Batista-Maranatha"
 
 java {
@@ -48,7 +48,7 @@ dependencies {
 
     // Dev Tools, DotEnv
     developmentOnly("org.springframework.boot:spring-boot-devtools")
-    developmentOnly("me.paulschwarz:springboot4-dotenv")
+    developmentOnly("me.paulschwarz:springboot4-dotenv:${dotEnvVersion}")
 
     // Driver Postgres
     runtimeOnly("org.postgresql:postgresql")
@@ -127,6 +127,10 @@ tasks.jacocoTestCoverageVerification {
             }
         }
     }
+}
+
+tasks.named<Jar>("jar") {
+     enabled = false
 }
 
 sonarqube {
