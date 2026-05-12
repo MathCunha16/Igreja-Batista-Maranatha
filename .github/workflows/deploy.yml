@@ -8,8 +8,10 @@ on:
 jobs:
   test:
     name: Run backend tests
-    working-directory: ./Backend
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./Backend
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
