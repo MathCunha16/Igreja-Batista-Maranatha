@@ -65,7 +65,7 @@ services:
       MINIO_SECRET_KEY: ${MINIO_SECRET_KEY}
       MINIO_BUCKET_NAME: ${MINIO_BUCKET_NAME}
     volumes:
-      - ./Backend/src/main/resources/keys:/app/keys:ro
+      - ${KEYS_DIR:-./Backend/src/main/resources/keys}:/app/keys:ro
     networks:
       - maranatha-network
 
