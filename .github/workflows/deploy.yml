@@ -25,6 +25,7 @@ jobs:
           cache: 'gradle'
 
       - name: Running tests
+        working-directory: ./Backend
         run: |
           chmod +x ./gradlew
           ./gradlew check --no-daemon
