@@ -27,8 +27,8 @@ jobs:
       - name: Running tests
         working-directory: ./Backend
         run: |
-          chmod +x ./gradlew
-          ./gradlew check --no-daemon
+          chmod +x ./Backend/gradlew
+          ./Backend/gradlew check --project-dir ./Backend --no-daemon
 
   deploy:
     needs: test
