@@ -1,0 +1,16 @@
+.gradle/
+.idea/
+build/
+bin/
+out/
+.git/
+CLAUDE.md
+AGENTS.md
+GEMINI.md
+sonar-scan.sh
+ngrok.sh
+.env
+docker-compose*.yml
+**/*.pem
+**/*.key
+src/main/resources/keys/
