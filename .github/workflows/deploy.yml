@@ -9,9 +9,6 @@ jobs:
   test:
     name: Run backend tests
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: ./Backend
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
@@ -24,6 +21,7 @@ jobs:
           cache: 'gradle'
 
       - name: Running tests
+        working-directory: ./Backend
         run: |
           chmod +x ./gradlew
           ./gradlew check --no-daemon
