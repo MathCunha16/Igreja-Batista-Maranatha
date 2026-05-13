@@ -22,6 +22,7 @@ const RegisterLazyRouteImport = createFileRoute('/register')()
 const LoginLazyRouteImport = createFileRoute('/login')()
 const R503LazyRouteImport = createFileRoute('/503')()
 const IndexLazyRouteImport = createFileRoute('/')()
+const SobreIndexLazyRouteImport = createFileRoute('/sobre/')()
 const PerfilIndexLazyRouteImport = createFileRoute('/perfil/')()
 const OracaoIndexLazyRouteImport = createFileRoute('/oracao/')()
 const MinisteriosIndexLazyRouteImport = createFileRoute('/ministerios/')()
@@ -127,6 +128,11 @@ const IndexLazyRoute = IndexLazyRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() => import('./routes/index.lazy').then((d) => d.Route))
+const SobreIndexLazyRoute = SobreIndexLazyRouteImport.update({
+  id: '/sobre/',
+  path: '/sobre/',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() => import('./routes/sobre/index.lazy').then((d) => d.Route))
 const PerfilIndexLazyRoute = PerfilIndexLazyRouteImport.update({
   id: '/',
   path: '/',
@@ -416,6 +422,7 @@ export interface FileRoutesByFullPath {
   '/ministerios/': typeof MinisteriosIndexLazyRoute
   '/oracao/': typeof OracaoIndexLazyRoute
   '/perfil/': typeof PerfilIndexLazyRoute
+  '/sobre/': typeof SobreIndexLazyRoute
   '/admin/usuarios/$userId': typeof AdminUsuariosUserIdRouteRouteWithChildren
   '/admin/cultos/novo': typeof AdminCultosNovoLazyRoute
   '/admin/eventos/novo': typeof AdminEventosNovoLazyRoute
@@ -459,6 +466,7 @@ export interface FileRoutesByTo {
   '/ministerios': typeof MinisteriosIndexLazyRoute
   '/oracao': typeof OracaoIndexLazyRoute
   '/perfil': typeof PerfilIndexLazyRoute
+  '/sobre': typeof SobreIndexLazyRoute
   '/admin/cultos/novo': typeof AdminCultosNovoLazyRoute
   '/admin/eventos/novo': typeof AdminEventosNovoLazyRoute
   '/admin/galeria/novo': typeof AdminGaleriaNovoLazyRoute
@@ -507,6 +515,7 @@ export interface FileRoutesById {
   '/ministerios/': typeof MinisteriosIndexLazyRoute
   '/oracao/': typeof OracaoIndexLazyRoute
   '/perfil/': typeof PerfilIndexLazyRoute
+  '/sobre/': typeof SobreIndexLazyRoute
   '/admin/usuarios/$userId': typeof AdminUsuariosUserIdRouteRouteWithChildren
   '/admin/cultos/novo': typeof AdminCultosNovoLazyRoute
   '/admin/eventos/novo': typeof AdminEventosNovoLazyRoute
@@ -557,6 +566,7 @@ export interface FileRouteTypes {
     | '/ministerios/'
     | '/oracao/'
     | '/perfil/'
+    | '/sobre/'
     | '/admin/usuarios/$userId'
     | '/admin/cultos/novo'
     | '/admin/eventos/novo'
@@ -600,6 +610,7 @@ export interface FileRouteTypes {
     | '/ministerios'
     | '/oracao'
     | '/perfil'
+    | '/sobre'
     | '/admin/cultos/novo'
     | '/admin/eventos/novo'
     | '/admin/galeria/novo'
@@ -647,6 +658,7 @@ export interface FileRouteTypes {
     | '/ministerios/'
     | '/oracao/'
     | '/perfil/'
+    | '/sobre/'
     | '/admin/usuarios/$userId'
     | '/admin/cultos/novo'
     | '/admin/eventos/novo'
@@ -688,6 +700,7 @@ export interface RootRouteChildren {
   EventosIndexLazyRoute: typeof EventosIndexLazyRoute
   GaleriaIndexLazyRoute: typeof GaleriaIndexLazyRoute
   MinisteriosIndexLazyRoute: typeof MinisteriosIndexLazyRoute
+  SobreIndexLazyRoute: typeof SobreIndexLazyRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -746,6 +759,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexLazyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sobre/': {
+      id: '/sobre/'
+      path: '/sobre'
+      fullPath: '/sobre/'
+      preLoaderRoute: typeof SobreIndexLazyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/perfil/': {
@@ -1156,6 +1176,7 @@ const rootRouteChildren: RootRouteChildren = {
   EventosIndexLazyRoute: EventosIndexLazyRoute,
   GaleriaIndexLazyRoute: GaleriaIndexLazyRoute,
   MinisteriosIndexLazyRoute: MinisteriosIndexLazyRoute,
+  SobreIndexLazyRoute: SobreIndexLazyRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
