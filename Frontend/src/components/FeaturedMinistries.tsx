@@ -1,14 +1,15 @@
 import { useState } from 'react';
 import { Container, Grid, Text, Title, Card, Overlay } from '@mantine/core';
 import { useIntersection } from '@mantine/hooks';
+import { useNavigate } from '@tanstack/react-router';
 import cx from 'clsx';
 import classes from './FeaturedMinistries.module.css';
-import kids_ministry_background from '../assets/kids_ministry_background.jpg';
-import casais_ministry_background from '../assets/casais_ministry_background.jpg';
-import jovens_ministry_background from '../assets/jovens_ministry_background.png';
-import louvor_ministry_background from '../assets/louvor_ministry_background.jpg';
-import midia_ministry_background from '../assets/midia_ministry_background.jpg';
-import outros_ministry_background from '../assets/outros_ministry_background.jpg';
+import kids_ministry_background from '../assets/kids_ministry_background.webp';
+import casais_ministry_background from '../assets/casais_ministry_background.webp';
+import jovens_ministry_background from '../assets/jovens_ministry_background.webp';
+import louvor_ministry_background from '../assets/louvor_ministry_background.webp';
+import midia_ministry_background from '../assets/midia_ministry_background.webp';
+import outros_ministry_background from '../assets/outros_ministry_background.webp';
 
 const ministries = [
   {
@@ -45,10 +46,12 @@ const ministries = [
     description: 'Conheça nossos outros trabalhos dedicados a servir a Deus e à nossa comunidade.',
     image: outros_ministry_background,
     imagePosition: 'center 10%',
+    link: '/ministerios',
   },
 ];
 
 export function FeaturedMinistries() {
+  const navigate = useNavigate();
   const { ref: headerRef, entry: headerEntry } = useIntersection({
     rootMargin: '-100px 0px',
   });
@@ -79,6 +82,8 @@ export function FeaturedMinistries() {
         shadow="md"
         className={classes.card}
         radius="md"
+        onClick={() => ministry.link && navigate({ to: ministry.link as never })}
+        style={{ cursor: ministry.link ? 'pointer' : 'default' }}
       >
         <div
           className={classes.image}

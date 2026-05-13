@@ -1,6 +1,6 @@
 import { Button, Container, Text, Title, Overlay } from '@mantine/core';
 import { useNavigate } from '@tanstack/react-router';
-import image from '../assets/404_page_background.png';
+import image from '../assets/404_page_background.webp';
 import classes from './NotFoundPage.module.css';
 
 export function NotFoundPage() {
