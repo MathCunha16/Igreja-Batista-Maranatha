@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { Container, Grid, Text, Title, Button } from '@mantine/core';
 import { useIntersection } from '@mantine/hooks';
+import { useNavigate } from '@tanstack/react-router';
 import cx from 'clsx';
 import classes from './WelcomeGrid.module.css';
 import fotoOracao from '../assets/pastor_grid.jpg';
 
 export function WelcomeGrid() {
+  const navigate = useNavigate();
   const { ref, entry } = useIntersection({
     rootMargin: '-150px 0px',
   });
@@ -50,6 +52,7 @@ export function WelcomeGrid() {
                 radius="md"
                 w={{ base: '100%', sm: 'auto' }}
                 className={classes.button}
+                onClick={() => navigate({ to: '/sobre' as never })}
               >
                 Conheça Nossa História
               </Button>
