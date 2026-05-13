@@ -7,7 +7,7 @@
 .wrapper::after {
   content: "";
   flex: 1;
-  background-image: url("/src/assets/login_page_background.png");
+  background-image: url("/src/assets/login_page_background.webp");
   background-size: cover;
   background-position: center 15%;
   background-repeat: no-repeat;

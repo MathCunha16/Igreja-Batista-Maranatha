@@ -7,7 +7,7 @@ export function JoinUs() {
   const whatsappMessage = encodeURIComponent("Olá! Gostaria de saber mais sobre a Igreja Batista Maranatha e seus cultos.");
 
   return (
-    <section className={classes.wrapper}>
+    <section className={classes.wrapper} id="mapa-localizacao">
       <Container size="lg">
         <div className={classes.header}>
           <Text className={classes.sectionSubtitle}>Venha nos Visitar!</Text>

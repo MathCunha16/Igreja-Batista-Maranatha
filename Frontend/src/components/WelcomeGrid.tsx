@@ -4,7 +4,7 @@ import { useIntersection } from '@mantine/hooks';
 import { useNavigate } from '@tanstack/react-router';
 import cx from 'clsx';
 import classes from './WelcomeGrid.module.css';
-import fotoOracao from '../assets/pastor_grid.jpg';
+import fotoOracao from '../assets/pastor_grid.webp';
 
 export function WelcomeGrid() {
   const navigate = useNavigate();

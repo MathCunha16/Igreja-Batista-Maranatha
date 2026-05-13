@@ -6,11 +6,11 @@ import heroClasses from '@/components/PageHero.module.css';
 import classes from './sobre.module.css';
 import { useEffect, useRef, useState } from 'react';
 
-import imgBeginnings from '@/assets/church_humble_beginnings_1.jpg';
-import imgGrowth from '@/assets/church_humble_beginnings_2.jpg';
-import imgEvents from '@/assets/about_us_event_photo.jpg';
-import imgSocial from '@/assets/about_us_social_assistence.png';
-import imgEnd from '@/assets/about_us_end.png';
+import imgBeginnings from '@/assets/church_humble_beginnings_1.webp';
+import imgGrowth from '@/assets/church_humble_beginnings_2.webp';
+import imgEvents from '@/assets/about_us_event_photo.webp';
+import imgSocial from '@/assets/about_us_social_assistence.webp';
+import imgEnd from '@/assets/about_us_end.webp';
 
 export const Route = createLazyFileRoute('/sobre/')({
   component: SobrePage,
