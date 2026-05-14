@@ -3,10 +3,13 @@ services:
     image: postgres:17-alpine
     container_name: maranatha-db
     restart: unless-stopped
+    ports:
+      - "127.0.0.1:5432:5432"
     environment:
       POSTGRES_PASSWORD: ${DB_PASSWORD}
       POSTGRES_USER: ${DB_USER}
       POSTGRES_DB: ${DB_NAME}
+      TZ: America/Sao_Paulo
     volumes:
       - pg-maranatha:/var/lib/postgresql/data
     networks:
@@ -24,6 +27,7 @@ services:
     environment:
       MINIO_ROOT_USER: ${S3_ROOT_USER}
       MINIO_ROOT_PASSWORD: ${S3_ROOT_PASSWORD}
+      TZ: America/Sao_Paulo
     command: server /data --console-address ":${S3_CONSOLE_PORT}"
     volumes:
       - minio-data:/data
@@ -64,6 +68,7 @@ services:
       MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY}
       MINIO_SECRET_KEY: ${MINIO_SECRET_KEY}
       MINIO_BUCKET_NAME: ${MINIO_BUCKET_NAME}
+      TZ: America/Sao_Paulo
     volumes:
       - ${KEYS_DIR:-./Backend/src/main/resources/keys}:/app/keys:ro
     networks:
