@@ -7,27 +7,26 @@ const data = [
   {
     title: "Horários",
     links: [
-      { label: "Domingo", link: "#" },
-      { label: "Quarta-feira", link: "#" },
-      { label: "Sábado (Jovens)", link: "#" },
+      { label: "Domingo", link: "/#mapa-localizacao" },
+      { label: "Sábado (Jovens)", link: "/#mapa-localizacao" },
     ],
   },
 
   {
     title: "Canais",
     links: [
-      { label: "Instagram", link: "#" },
-      { label: "YouTube", link: "#" },
-      { label: "Whatsapp", link: "#" },
+      { label: "Instagram", link: "https://www.instagram.com/igreja.maranatha" },
+      { label: "YouTube", link: "https://www.youtube.com/@Igrejamaranathaoficial" },
+      { label: "Grupo Whatsapp", link: "https://chat.whatsapp.com/JaUppzmCwCZ4oUthHoh5Nb" },
     ],
   },
 
   {
     title: "Contato",
     links: [
-      { label: "Localização", link: "#" },
-      { label: "(62) 99999-9999", link: "#" },
-      { label: "contato@maranatha.com", link: "#" },
+      { label: "Localização", link: "https://maps.google.com/maps?q=Igreja%20Batista%20Maranatha,%20Rua%20Presidente%20Tyler,%20R.%20L-14,%20QD%2079%20-%20St.%20Garavelo,%20Goi%C3%A2nia%20-%20GO" },
+      { label: "(62) 9 8599-0199", link: "#" },
+      { label: "igrejamaranathaa@gmail.com ", link: "#" },
     ],
   },
 ];
@@ -40,7 +39,13 @@ export function Footer() {
         className={classes.link}
         component="a"
         href={link.link}
-        onClick={(event) => event.preventDefault()}
+        target={link.link.startsWith("http") ? "_blank" : undefined}
+        rel={link.link.startsWith("http") ? "noopener noreferrer" : undefined}
+        onClick={(event) => {
+          if (link.link === "#") {
+            event.preventDefault();
+          }
+        }}
       >
         {link.label}
       </Text>
@@ -78,6 +83,9 @@ export function Footer() {
             color="gray"
             variant="subtle"
             aria-label="Youtube"
+            component="a"
+            href="https://www.youtube.com/@Igrejamaranathaoficial"
+            target="_blank"
           >
             <IconBrandYoutube size={18} stroke={1.5} />
           </ActionIcon>
@@ -86,6 +94,9 @@ export function Footer() {
             color="gray"
             variant="subtle"
             aria-label="Instagram"
+            component="a"
+            href="https://www.instagram.com/igreja.maranatha"
+            target="_blank"
           >
             <IconBrandInstagram size={18} stroke={1.5} />
           </ActionIcon>

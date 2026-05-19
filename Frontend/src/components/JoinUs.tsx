@@ -3,7 +3,7 @@ import { IconMapPin, IconClock, IconBrandWhatsapp, IconMessageCircle } from '@ta
 import classes from './JoinUs.module.css';
 
 export function JoinUs() {
-  const whatsappNumber = "55000000000"; 
+  const whatsappNumber = "62985990199";
   const whatsappMessage = encodeURIComponent("Olá! Gostaria de saber mais sobre a Igreja Batista Maranatha e seus cultos.");
 
   return (
@@ -50,7 +50,7 @@ export function JoinUs() {
                   <div>
                     <Text className={classes.infoTitle}>Horários dos Cultos</Text>
                     <Text className={classes.infoText}>
-                      Sábado: Encontro de Jovens às 10h<br />
+                      Sábado: Encontro de Jovens às 20h<br />
                       Domingo: Culto às 10h e 19h<br />
                     </Text>
                   </div>
