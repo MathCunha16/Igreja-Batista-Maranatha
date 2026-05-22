@@ -144,6 +144,15 @@ api.interceptors.response.use(
       }
     }
 
+    if (error.response?.status === 429) {
+      if (
+        typeof window !== "undefined" &&
+        window.location.pathname !== "/429"
+      ) {
+        window.location.href = "/429";
+      }
+    }
+
     if (axios.isAxiosError(error)) {
       const status = error.response?.status || 500;
       const payload = error.response?.data || null;
