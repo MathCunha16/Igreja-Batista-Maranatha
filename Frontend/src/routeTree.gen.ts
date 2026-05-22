@@ -21,6 +21,7 @@ import { Route as AdminUsuariosUserIdRouteRouteImport } from './routes/admin/usu
 const RegisterLazyRouteImport = createFileRoute('/register')()
 const LoginLazyRouteImport = createFileRoute('/login')()
 const R503LazyRouteImport = createFileRoute('/503')()
+const R429LazyRouteImport = createFileRoute('/429')()
 const IndexLazyRouteImport = createFileRoute('/')()
 const SobreIndexLazyRouteImport = createFileRoute('/sobre/')()
 const PerfilIndexLazyRouteImport = createFileRoute('/perfil/')()
@@ -103,6 +104,11 @@ const R503LazyRoute = R503LazyRouteImport.update({
   path: '/503',
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() => import('./routes/503.lazy').then((d) => d.Route))
+const R429LazyRoute = R429LazyRouteImport.update({
+  id: '/429',
+  path: '/429',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() => import('./routes/429.lazy').then((d) => d.Route))
 const PerfilRouteRoute = PerfilRouteRouteImport.update({
   id: '/perfil',
   path: '/perfil',
@@ -402,6 +408,7 @@ export interface FileRoutesByFullPath {
   '/avisos': typeof AvisosRouteRouteWithChildren
   '/oracao': typeof OracaoRouteRouteWithChildren
   '/perfil': typeof PerfilRouteRouteWithChildren
+  '/429': typeof R429LazyRoute
   '/503': typeof R503LazyRoute
   '/login': typeof LoginLazyRoute
   '/register': typeof RegisterLazyRoute
@@ -447,6 +454,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexLazyRoute
+  '/429': typeof R429LazyRoute
   '/503': typeof R503LazyRoute
   '/login': typeof LoginLazyRoute
   '/register': typeof RegisterLazyRoute
@@ -495,6 +503,7 @@ export interface FileRoutesById {
   '/avisos': typeof AvisosRouteRouteWithChildren
   '/oracao': typeof OracaoRouteRouteWithChildren
   '/perfil': typeof PerfilRouteRouteWithChildren
+  '/429': typeof R429LazyRoute
   '/503': typeof R503LazyRoute
   '/login': typeof LoginLazyRoute
   '/register': typeof RegisterLazyRoute
@@ -546,6 +555,7 @@ export interface FileRouteTypes {
     | '/avisos'
     | '/oracao'
     | '/perfil'
+    | '/429'
     | '/503'
     | '/login'
     | '/register'
@@ -591,6 +601,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/429'
     | '/503'
     | '/login'
     | '/register'
@@ -638,6 +649,7 @@ export interface FileRouteTypes {
     | '/avisos'
     | '/oracao'
     | '/perfil'
+    | '/429'
     | '/503'
     | '/login'
     | '/register'
@@ -688,6 +700,7 @@ export interface RootRouteChildren {
   AvisosRouteRoute: typeof AvisosRouteRouteWithChildren
   OracaoRouteRoute: typeof OracaoRouteRouteWithChildren
   PerfilRouteRoute: typeof PerfilRouteRouteWithChildren
+  R429LazyRoute: typeof R429LazyRoute
   R503LazyRoute: typeof R503LazyRoute
   LoginLazyRoute: typeof LoginLazyRoute
   RegisterLazyRoute: typeof RegisterLazyRoute
@@ -724,6 +737,13 @@ declare module '@tanstack/react-router' {
       path: '/503'
       fullPath: '/503'
       preLoaderRoute: typeof R503LazyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/429': {
+      id: '/429'
+      path: '/429'
+      fullPath: '/429'
+      preLoaderRoute: typeof R429LazyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/perfil': {
@@ -1164,6 +1184,7 @@ const rootRouteChildren: RootRouteChildren = {
   AvisosRouteRoute: AvisosRouteRouteWithChildren,
   OracaoRouteRoute: OracaoRouteRouteWithChildren,
   PerfilRouteRoute: PerfilRouteRouteWithChildren,
+  R429LazyRoute: R429LazyRoute,
   R503LazyRoute: R503LazyRoute,
   LoginLazyRoute: LoginLazyRoute,
   RegisterLazyRoute: RegisterLazyRoute,
