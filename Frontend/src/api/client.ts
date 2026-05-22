@@ -135,13 +135,20 @@ api.interceptors.response.use(
       }
     }
 
+    // Cloudflare Rate Limiting can return 503 or ERR_NETWORK (without CORS headers)
+    // when blocking a user. In both cases, if it was a login request,
+    // we redirect to /429 (Too Many Requests) instead of /503.
+    const requestUrl = error.config?.url || originalRequest?.url || "";
+    const isLoginRequest = requestUrl.includes("/auth/login");
+
     if (error.code === "ERR_NETWORK" || error.response?.status === 503) {
-      if (
-        typeof window !== "undefined" &&
-        window.location.pathname !== "/503"
-      ) {
-        window.location.href = "/503";
+      if (typeof window !== "undefined") {
+        const target = isLoginRequest ? "/429" : "/503";
+        if (window.location.pathname !== target) {
+          window.location.href = target;
+        }
       }
+      return Promise.reject(error);
     }
 
     if (error.response?.status === 429) {
