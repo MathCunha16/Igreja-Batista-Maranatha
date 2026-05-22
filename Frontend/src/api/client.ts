@@ -151,6 +151,7 @@ api.interceptors.response.use(
       ) {
         window.location.href = "/429";
       }
+      return Promise.reject(error);
     }
 
     if (axios.isAxiosError(error)) {
