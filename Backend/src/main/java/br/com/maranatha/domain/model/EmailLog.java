@@ -18,13 +18,14 @@ public class EmailLog extends BaseEntity {
     private String templateName;
     private Map<String, Object> templateVariables;
     private EmailStatus status;
+    private int attempts;
     private String errorMessage;
 
     public EmailLog() {
         // Empty constructor
     }
 
-    public EmailLog(UUID id, String recipient, String subject, EmailEventType eventType, String templateName, Map<String, Object> templateVariables, EmailStatus status, String errorMessage) {
+    public EmailLog(UUID id, String recipient, String subject, EmailEventType eventType, String templateName, Map<String, Object> templateVariables, EmailStatus status, int attempts, String errorMessage) {
         this.id = id;
         this.recipient = recipient;
         this.subject = subject;
@@ -32,6 +33,7 @@ public class EmailLog extends BaseEntity {
         this.templateName = templateName;
         this.templateVariables = templateVariables;
         this.status = status;
+        this.attempts = attempts;
         this.errorMessage = errorMessage;
     }
 
@@ -91,6 +93,14 @@ public class EmailLog extends BaseEntity {
         this.status = status;
     }
 
+    public int getAttempts() {
+        return attempts;
+    }
+
+    public void setAttempts(int attempts) {
+        this.attempts = attempts;
+    }
+
     public String getErrorMessage() {
         return errorMessage;
     }
@@ -104,8 +114,14 @@ public class EmailLog extends BaseEntity {
         if (this.status == newStatus) return;
 
         if (this.status != null && !this.status.canTransitionTo(newStatus)) {
-                throw new BusinessRuleException("Cannot change status from " + this.status + " to " + newStatus);
-            }
+            throw new BusinessRuleException("Cannot change status from " + this.status + " to " + newStatus);
+        }
+
+        this.status = newStatus;
+    }
+
+    public void incrementAttempts() {
+        this.attempts++;
     }
 
     @Override

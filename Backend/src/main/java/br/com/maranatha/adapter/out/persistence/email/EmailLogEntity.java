@@ -3,10 +3,7 @@ package br.com.maranatha.adapter.out.persistence.email;
 import br.com.maranatha.adapter.out.persistence.base.BaseJpaEntity;
 import br.com.maranatha.domain.model.enums.EmailEventType;
 import br.com.maranatha.domain.model.enums.EmailStatus;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
@@ -27,6 +24,7 @@ public class EmailLogEntity extends BaseJpaEntity {
     @Column(nullable = false)
     private String subject;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "event_type", nullable = false)
     private EmailEventType eventType;
 
@@ -37,6 +35,7 @@ public class EmailLogEntity extends BaseJpaEntity {
     @JdbcTypeCode(SqlTypes.JSON)
     private Map<String, Object> templateVariables;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private EmailStatus status;
 

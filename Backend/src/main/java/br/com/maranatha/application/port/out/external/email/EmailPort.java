@@ -1,7 +1,7 @@
 package br.com.maranatha.application.port.out.external.email;
 
-import jakarta.validation.constraints.Email;
+import br.com.maranatha.domain.model.EmailLog;
 
 public interface EmailPort {
-    void sendEmail(Email email);
+    void sendEmail(EmailLog email);
 }

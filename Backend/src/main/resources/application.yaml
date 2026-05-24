@@ -23,8 +23,8 @@ spring:
   mail:
     host: ${MAIL_HOST}
     port: ${MAIL_PORT}
-    username: ${MAIL_USERNAME}
-    password: ${MAIL_PASSWORD}
+    username: ${MAIL_USER}
+    password: ${MAIL_KEY}
     properties:
       mail:
         smtp:
@@ -53,6 +53,9 @@ asaas:
   api-url: ${ASAAS_API_URL}
   webhook-url: ${ASAAS_WEBHOOK_URL}
   webhook-secret: ${ASAAS_WEBHOOK_SECRET}
+
+brevo:
+  webhook-secret: ${BREVO_WEBHOOK_SECRET}
 
 maranatha:
   security:
