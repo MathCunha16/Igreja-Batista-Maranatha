@@ -36,6 +36,8 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
     implementation("org.springframework.boot:spring-boot-starter-security")
     implementation("org.springframework.boot:spring-boot-starter-security-oauth2-resource-server")
+    implementation("org.springframework.boot:spring-boot-starter-mail")
+    implementation("org.springframework.boot:spring-boot-starter-thymeleaf")
     implementation("org.flywaydb:flyway-database-postgresql")
     implementation("org.springframework.boot:spring-boot-starter-webclient")
     implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:${swaggerOpenAPIVersion}")
@@ -85,7 +87,8 @@ val exclusionList = listOf(
     "**/application/mapper/**",
     "**/domain/model/**",
     "**/infrastructure/**",
-    "**/*Application*"
+    "**/*Application*",
+    "src/main/resources/templates/**/*.html"
 )
 
 tasks.jacocoTestReport {
@@ -136,5 +139,6 @@ tasks.named<Jar>("jar") {
 sonarqube {
     properties {
         property("sonar.coverage.exclusions", exclusionList.joinToString(","))
+        property("sonar.exclusions", "**/*.html")
     }
 }

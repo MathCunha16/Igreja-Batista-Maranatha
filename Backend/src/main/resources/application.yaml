@@ -20,6 +20,18 @@ spring:
       max-file-size: 10MB
       max-request-size: 10MB
 
+  mail:
+    host: ${MAIL_HOST}
+    port: ${MAIL_PORT}
+    username: ${MAIL_USER}
+    password: ${MAIL_KEY}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
 minio:
   url: ${MINIO_URL:http://localhost:9000}
   access-key: ${MINIO_ACCESS_KEY:admin}
@@ -42,6 +54,11 @@ asaas:
   webhook-url: ${ASAAS_WEBHOOK_URL}
   webhook-secret: ${ASAAS_WEBHOOK_SECRET}
 
+brevo:
+  webhook-secret: ${BREVO_WEBHOOK_SECRET}
+
 maranatha:
   security:
     qr-code-secret: ${QR_CODE_SECRET}
+    jwt-recovery-secret: ${JWT_RECOVERY_SECRET}
+    frontend-url: ${FRONTEND_URL:http://localhost:5173}

@@ -19,6 +19,12 @@ spring:
     user: ${spring.datasource.username}
     password: ${spring.datasource.password}
 
+  mail:
+    host: localhost
+    port: 25
+    username: test
+    password: test
+
 minio:
   bucket-name: maranatha-storage
   url: http://localhost:9000
@@ -32,6 +38,8 @@ app:
 maranatha:
   security:
     qr-code-secret: "test-secret-key-for-qr-code-validation"
+    jwt-recovery-secret: "test-recovery-secret-key-at-least-256-bits-long-to-prevent-errors"
+    frontend-url: "http://localhost:3000"
 
 jwt:
   public:
@@ -44,3 +52,6 @@ asaas:
   api-url: "http://localhost:8080"
   webhook-url: "/api/v1/asaas/webhooks"
   webhook-secret: "test-secret"
+
+brevo:
+  webhook-secret: "test-brevo-secret"

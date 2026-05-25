@@ -8,6 +8,7 @@ import br.com.maranatha.application.port.out.storage.FileStoragePort;
 import br.com.maranatha.infrastructure.configuration.properties.StorageProperties;
 import br.com.maranatha.application.utils.FileStorageUtil;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -18,12 +19,14 @@ public class UserBeanConfig {
     public CreateUserUseCase createUserUseCase(
             UserRepositoryPort userRepositoryPort,
             PasswordEncoderPort passwordEncoderPort,
-            StorageProperties storageProperties
+            StorageProperties storageProperties,
+            ApplicationEventPublisher publisher
     ) {
         return new CreateUserImpl(
                 userRepositoryPort,
                 passwordEncoderPort,
-                storageProperties.getDefaultProfileImageKey());
+                storageProperties.getDefaultProfileImageKey(),
+                publisher);
     }
 
     @Bean
