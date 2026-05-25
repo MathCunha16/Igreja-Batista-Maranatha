@@ -1,8 +1,8 @@
 package br.com.maranatha.adapter.in.web.auth;
 
-import br.com.maranatha.adapter.in.web.auth.dto.LoginRequest;
-import br.com.maranatha.adapter.in.web.auth.dto.LogoutRequest;
-import br.com.maranatha.adapter.in.web.auth.dto.RefreshTokenRequest;
+import br.com.maranatha.adapter.in.web.auth.dto.*;
+import br.com.maranatha.adapter.out.persistence.email.EmailLogEntity;
+import br.com.maranatha.adapter.out.persistence.email.SpringDataEmailLogRepository;
 import br.com.maranatha.application.port.out.persistence.RefreshTokenRepositoryPort;
 import br.com.maranatha.application.port.out.persistence.UserRepositoryPort;
 import br.com.maranatha.application.port.out.security.PasswordEncoderPort;
@@ -20,6 +20,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -44,6 +45,9 @@ class AuthControllerIT extends BaseIntegrationTest {
 
     @Autowired
     private PasswordEncoderPort passwordEncoderPort;
+
+    @Autowired
+    private SpringDataEmailLogRepository emailLogRepository;
 
     @Test
     @DisplayName("Should login successfully and return tokens")
@@ -144,6 +148,63 @@ class AuthControllerIT extends BaseIntegrationTest {
         // ASSERT (SIDE EFFECT)
         Optional<RefreshToken> previousToken = refreshTokenRepositoryPort.findByToken(tokens.refreshToken());
         Assertions.assertTrue(previousToken.isEmpty(), "Refresh token should be deleted from DB after logout");
+    }
+
+    @Test
+    @DisplayName("Should complete password recovery flow successfully end-to-end")
+    void shouldCompletePasswordRecoveryFlowSuccessfully() throws Exception {
+        // ARRANGE
+        String email = "recovery@test.com";
+        String oldPassword = "OldPassword123";
+        String newPassword = "NewPassword1234";
+        createAndSaveUser("User Recovery", email, oldPassword);
+
+        // 1. Request recovery link
+        ForgotPasswordRequest forgotRequest = new ForgotPasswordRequest(email);
+        mockMvc.perform(post("/api/v1/auth/forgot-password")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(jsonMapper.writeValueAsString(forgotRequest)))
+                .andExpect(status().isOk());
+
+        // 2. Fetch the generated email log to extract the token
+        List<EmailLogEntity> emailLogs = emailLogRepository.findAll();
+        Assertions.assertEquals(1, emailLogs.size(), "An email log should be generated");
+        EmailLogEntity log = emailLogs.getFirst();
+        Assertions.assertEquals(email, log.getRecipient());
+
+        String recoveryLink = (String) log.getTemplateVariables().get("recoveryLink");
+        Assertions.assertNotNull(recoveryLink);
+        String token = recoveryLink.substring(recoveryLink.indexOf("token=") + 6);
+        Assertions.assertFalse(token.isBlank(), "Recovery token must not be blank");
+
+        // 3. Reset the password using the token
+        ResetPasswordRequest resetRequest = new ResetPasswordRequest(token, newPassword);
+        mockMvc.perform(post("/api/v1/auth/reset-password")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(jsonMapper.writeValueAsString(resetRequest)))
+                .andExpect(status().isOk());
+
+        // 4. Try to login with old password - should fail
+        LoginRequest loginOldRequest = new LoginRequest(email, oldPassword);
+        mockMvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(jsonMapper.writeValueAsString(loginOldRequest)))
+                .andExpect(status().isUnauthorized());
+
+        // 5. Try to login with new password - should succeed
+        LoginRequest loginNewRequest = new LoginRequest(email, newPassword);
+        mockMvc.perform(post("/api/v1/auth/login")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(jsonMapper.writeValueAsString(loginNewRequest)))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.accessToken").isNotEmpty());
+
+        // 6. Try to reuse the token - should fail (single-use constraint)
+        ResetPasswordRequest reuseRequest = new ResetPasswordRequest(token, "AnotherNewPassword123");
+        mockMvc.perform(post("/api/v1/auth/reset-password")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(jsonMapper.writeValueAsString(reuseRequest)))
+                .andExpect(status().isBadRequest());
     }
 
     // Helpers methods
