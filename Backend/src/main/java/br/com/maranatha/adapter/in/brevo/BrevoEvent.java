@@ -23,6 +23,5 @@ public enum BrevoEvent {
     HARD_BOUNCE,
 
     @JsonProperty("soft_bounce")
-    SOFT_BOUNCE,
-
+    SOFT_BOUNCE
 }

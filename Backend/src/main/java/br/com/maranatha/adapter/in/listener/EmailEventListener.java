@@ -40,6 +40,7 @@ public class EmailEventListener {
         try {
             emailPort.sendEmail(emailLog);
             emailLog.changeStatusTo(EmailStatus.SENT);
+            emailLog.setErrorMessage(null);
             emailLog.setUpdatedAt(now);
             emailLogRepositoryPort.save(emailLog);
         } catch (Exception e) {

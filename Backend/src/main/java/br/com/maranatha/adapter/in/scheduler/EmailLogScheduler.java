@@ -43,6 +43,7 @@ public class EmailLogScheduler {
             emailLog.changeStatusTo(EmailStatus.PROCESSING);
             LocalDateTime now = LocalDateTime.now();
             emailLog.setUpdatedAt(now);
+            emailLogRepositoryPort.save(emailLog);
             try {
                 emailPort.sendEmail(emailLog);
                 emailLog.changeStatusTo(EmailStatus.SENT);

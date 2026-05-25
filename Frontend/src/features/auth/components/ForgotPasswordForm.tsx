@@ -1,11 +1,4 @@
-import {
-  Anchor,
-  Button,
-  Paper,
-  Text,
-  TextInput,
-  Title,
-} from "@mantine/core";
+import { Anchor, Button, Paper, Text, TextInput, Title } from "@mantine/core";
 import { useForm } from "@mantine/form";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
@@ -60,7 +53,10 @@ export function ForgotPasswordForm() {
       if (erro instanceof ApiError) {
         form.setFieldError("email", erro.message);
       } else {
-        form.setFieldError("email", "Ocorreu um erro ao tentar recuperar a senha.");
+        form.setFieldError(
+          "email",
+          "Ocorreu um erro ao tentar recuperar a senha.",
+        );
       }
     },
   });
@@ -102,7 +98,12 @@ export function ForgotPasswordForm() {
 
         <Text ta="center" mt="md">
           Lembrou a senha?{" "}
-          <Anchor onClick={() => navigate({ to: "/login" })} fw={500} style={{ cursor: "pointer" }}>
+          <Anchor
+            component="button"
+            type="button"
+            onClick={() => navigate({ to: "/login" })}
+            fw={500}
+          >
             Fazer login
           </Anchor>
         </Text>

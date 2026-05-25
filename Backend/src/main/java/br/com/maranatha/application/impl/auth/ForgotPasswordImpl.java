@@ -17,7 +17,7 @@ public class ForgotPasswordImpl implements ForgotPasswordUseCase {
     private final SecurityProperties securityProperties;
     private final ApplicationEventPublisher applicationEventPublisher;
 
-    private static final String FRONTEND_URI_PATH = "trocar-senha";
+    private static final String FRONTEND_URI_PATH = "redefinir-senha";
 
     public ForgotPasswordImpl(UserRepositoryPort userRepositoryPort, RecoveryTokenPort recoveryTokenPort, SecurityProperties securityProperties, ApplicationEventPublisher applicationEventPublisher) {
         this.userRepositoryPort = userRepositoryPort;
