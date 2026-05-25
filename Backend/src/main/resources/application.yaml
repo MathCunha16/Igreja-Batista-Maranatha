@@ -60,3 +60,5 @@ brevo:
 maranatha:
   security:
     qr-code-secret: ${QR_CODE_SECRET}
+    jwt-recovery-secret: ${JWT_RECOVERY_SECRET}
+    frontend-url: ${FRONTEND_URL:http://localhost:3000}

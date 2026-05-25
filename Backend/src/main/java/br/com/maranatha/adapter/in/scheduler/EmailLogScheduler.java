@@ -23,7 +23,6 @@ public class EmailLogScheduler {
         this.emailPort = emailPort;
     }
 
-
     /**
      * Scheduled job that acts as the Outbox pattern sweep.
      * Fetches pending emails that haven't exceeded the maximum retry limit,

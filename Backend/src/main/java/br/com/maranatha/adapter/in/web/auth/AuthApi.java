@@ -1,9 +1,11 @@
 package br.com.maranatha.adapter.in.web.auth;
 
+import br.com.maranatha.adapter.in.web.auth.dto.ForgotPasswordRequest;
 import br.com.maranatha.adapter.in.web.auth.dto.LoginRequest;
 import br.com.maranatha.adapter.in.web.auth.dto.LoginResponse;
 import br.com.maranatha.adapter.in.web.auth.dto.LogoutRequest;
 import br.com.maranatha.adapter.in.web.auth.dto.RefreshTokenRequest;
+import br.com.maranatha.adapter.in.web.auth.dto.ResetPasswordRequest;
 import br.com.maranatha.adapter.in.web.exception.ApiErrorResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -42,5 +44,23 @@ public interface AuthApi {
                     content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
     })
     ResponseEntity<Void> logout(LogoutRequest request);
+
+    @Operation(summary = "Request Password Recovery", description = "Generates a password recovery token and sends it to the user's email if they exist")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Operation completed (returns success even if email does not exist to prevent enumeration)"),
+            @ApiResponse(responseCode = "400", description = "Invalid input data",
+                    content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
+    })
+    ResponseEntity<Void> forgotPassword(ForgotPasswordRequest request);
+
+    @Operation(summary = "Reset Password", description = "Changes the user's password using a valid recovery token")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Password reset successfully"),
+            @ApiResponse(responseCode = "400", description = "Invalid input data or invalid/expired token",
+                    content = @Content(schema = @Schema(implementation = ApiErrorResponse.class))),
+            @ApiResponse(responseCode = "404", description = "User not found",
+                    content = @Content(schema = @Schema(implementation = ApiErrorResponse.class)))
+    })
+    ResponseEntity<Void> resetPassword(ResetPasswordRequest request);
 
 }
