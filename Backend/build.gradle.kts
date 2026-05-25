@@ -87,7 +87,8 @@ val exclusionList = listOf(
     "**/application/mapper/**",
     "**/domain/model/**",
     "**/infrastructure/**",
-    "**/*Application*"
+    "**/*Application*",
+    "src/main/resources/templates/**/*.html"
 )
 
 tasks.jacocoTestReport {
@@ -138,5 +139,6 @@ tasks.named<Jar>("jar") {
 sonarqube {
     properties {
         property("sonar.coverage.exclusions", exclusionList.joinToString(","))
+        property("sonar.exclusions", "**/*.html")
     }
 }

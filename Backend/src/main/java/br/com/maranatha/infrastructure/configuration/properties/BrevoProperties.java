@@ -9,7 +9,7 @@ import org.springframework.validation.annotation.Validated;
 @Validated
 @ConfigurationProperties(prefix = "brevo")
 public class BrevoProperties {
-    @NotBlank(message = "The api key must be provided in application.yml")
+    @NotBlank(message = "The webhook secret must be provided in application.yml")
     private String webhookSecret;
 
     public String getWebhookSecret() {

@@ -52,7 +52,7 @@ class EmailEventListenerTest {
         // ASSERT
         verify(emailLogRepositoryPort, times(1)).findById(logId);
         verify(emailPort, times(1)).sendEmail(emailLog);
-        verify(emailLogRepositoryPort, times(1)).save(emailLog);
+        verify(emailLogRepositoryPort, times(2)).save(emailLog); // 1 for PROCESSING, 1 for SENT
         assertEquals(EmailStatus.SENT, emailLog.getStatus());
     }
 
@@ -74,15 +74,15 @@ class EmailEventListenerTest {
     }
 
     @Test
-    @DisplayName("Should mark EmailLog as FAILED when sending throws an exception")
-    void shouldMarkAsFailedWhenSendingThrows() {
+    @DisplayName("Should mark EmailLog as PENDING (for retry) when sending throws and attempts < 3")
+    void shouldMarkAsPendingForRetryWhenSendingThrows() {
         // ARRANGE
         UUID logId = UUID.randomUUID();
         EmailEnqueuedEvent event = new EmailEnqueuedEvent(logId);
 
         EmailLog emailLog = new EmailLog();
         emailLog.setId(logId);
-        emailLog.changeStatusTo(EmailStatus.PENDING);
+        emailLog.changeStatusTo(EmailStatus.PENDING); // starts with 0 attempts
 
         when(emailLogRepositoryPort.findById(logId)).thenReturn(Optional.of(emailLog));
         doThrow(new RuntimeException("Connection timed out")).when(emailPort).sendEmail(emailLog);
@@ -93,8 +93,36 @@ class EmailEventListenerTest {
         // ASSERT
         verify(emailLogRepositoryPort, times(1)).findById(logId);
         verify(emailPort, times(1)).sendEmail(emailLog);
-        verify(emailLogRepositoryPort, times(1)).save(emailLog);
-        assertEquals(EmailStatus.FAILED, emailLog.getStatus());
+        verify(emailLogRepositoryPort, times(2)).save(emailLog); // 1 for PROCESSING, 1 for PENDING (retry)
+        assertEquals(EmailStatus.PENDING, emailLog.getStatus());
+        assertEquals(1, emailLog.getAttempts());
         assertEquals("Connection timed out", emailLog.getErrorMessage());
+    }
+
+    @Test
+    @DisplayName("Should mark EmailLog as FAILED when sending throws and attempts reach max (3)")
+    void shouldMarkAsFailedWhenSendingThrowsAndMaxAttemptsReached() {
+        // ARRANGE
+        UUID logId = UUID.randomUUID();
+        EmailEnqueuedEvent event = new EmailEnqueuedEvent(logId);
+
+        EmailLog emailLog = new EmailLog();
+        emailLog.setId(logId);
+        emailLog.changeStatusTo(EmailStatus.PENDING);
+        emailLog.setAttempts(2); // starts with 2 attempts; next failure will make it 3
+
+        when(emailLogRepositoryPort.findById(logId)).thenReturn(Optional.of(emailLog));
+        doThrow(new RuntimeException("SMTP Connection refused")).when(emailPort).sendEmail(emailLog);
+
+        // ACT
+        listener.handleEmailEnqueued(event);
+
+        // ASSERT
+        verify(emailLogRepositoryPort, times(1)).findById(logId);
+        verify(emailPort, times(1)).sendEmail(emailLog);
+        verify(emailLogRepositoryPort, times(2)).save(emailLog); // 1 for PROCESSING, 1 for FAILED
+        assertEquals(EmailStatus.FAILED, emailLog.getStatus());
+        assertEquals(3, emailLog.getAttempts());
+        assertEquals("SMTP Connection refused", emailLog.getErrorMessage());
     }
 }

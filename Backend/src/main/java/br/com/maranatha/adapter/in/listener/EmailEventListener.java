@@ -36,18 +36,23 @@ public class EmailEventListener {
 
         emailLog.changeStatusTo(EmailStatus.PROCESSING);
         emailLog.setUpdatedAt(now);
+        emailLogRepositoryPort.save(emailLog);
         try {
             emailPort.sendEmail(emailLog);
             emailLog.changeStatusTo(EmailStatus.SENT);
             emailLog.setUpdatedAt(now);
             emailLogRepositoryPort.save(emailLog);
         } catch (Exception e) {
+            emailLog.incrementAttempts();
             emailLog.changeStatusTo(EmailStatus.FAILED);
+            if (emailLog.getAttempts() < 3){
+                emailLog.changeStatusTo(EmailStatus.PENDING);
+            }
             emailLog.setErrorMessage(e.getMessage());
             emailLog.setUpdatedAt(now);
             emailLogRepositoryPort.save(emailLog);
 
-            logger.warn("Listener failed sending email: {}, Scheduler will try to send again soon", e.getMessage());
+            logger.warn("Listener failed sending email: {}, attempts: {}", e.getMessage(), emailLog.getAttempts());
         }
     }
 }

@@ -8,6 +8,7 @@ import org.slf4j.Logger;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Component
@@ -31,29 +32,34 @@ public class EmailLogScheduler {
      * to strictly respect the state machine rules, keeping the email eligible for the next retry cycle.
      */
     @Scheduled(fixedDelay = 300000)
-    public void processPendingEmails(){
+    public void processPendingEmails() {
         List<EmailLog> pendingEmails = emailLogRepositoryPort.findAllByStatusAndAttemptsLessThan(
                 EmailStatus.PENDING,
                 50,
                 3
         );
 
-        for(EmailLog emailLog: pendingEmails){
+        for (EmailLog emailLog : pendingEmails) {
             emailLog.changeStatusTo(EmailStatus.PROCESSING);
+            LocalDateTime now = LocalDateTime.now();
+            emailLog.setUpdatedAt(now);
             try {
                 emailPort.sendEmail(emailLog);
                 emailLog.changeStatusTo(EmailStatus.SENT);
+                emailLog.setErrorMessage(null);
+                emailLog.setUpdatedAt(now);
                 emailLogRepositoryPort.save(emailLog);
             } catch (Exception e) {
                 emailLog.incrementAttempts();
 
                 emailLog.changeStatusTo(EmailStatus.FAILED);
 
-                if(emailLog.getAttempts() < 3){
+                if (emailLog.getAttempts() < 3) {
                     emailLog.changeStatusTo(EmailStatus.PENDING);
                 }
 
                 emailLog.setErrorMessage(e.getMessage());
+                emailLog.setUpdatedAt(now);
                 emailLogRepositoryPort.save(emailLog);
                 logger.warn("Failed sending email: {}, attempts: {}", e.getMessage(), emailLog.getAttempts());
             }

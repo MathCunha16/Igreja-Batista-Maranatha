@@ -62,6 +62,7 @@ public class ProcessEmailWebhookImpl implements ProcessEmailWebhookUseCase {
 
             case "hard_bounce" -> {
                 emailLog.changeStatusTo(EmailStatus.HARD_BOUNCE);
+                emailLog.setUpdatedAt(now);
                 emailLogRepositoryPort.save(emailLog);
             }
 
