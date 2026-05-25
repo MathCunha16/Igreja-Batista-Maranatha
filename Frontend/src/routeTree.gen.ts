@@ -11,6 +11,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as RedefinirSenhaRouteImport } from './routes/redefinir-senha'
 import { Route as PerfilRouteRouteImport } from './routes/perfil/route'
 import { Route as OracaoRouteRouteImport } from './routes/oracao/route'
 import { Route as AvisosRouteRouteImport } from './routes/avisos/route'
@@ -19,6 +20,7 @@ import { Route as AdminUsuariosRouteRouteImport } from './routes/admin/usuarios/
 import { Route as AdminUsuariosUserIdRouteRouteImport } from './routes/admin/usuarios/$userId/route'
 
 const RegisterLazyRouteImport = createFileRoute('/register')()
+const RecuperarSenhaLazyRouteImport = createFileRoute('/recuperar-senha')()
 const LoginLazyRouteImport = createFileRoute('/login')()
 const R503LazyRouteImport = createFileRoute('/503')()
 const R429LazyRouteImport = createFileRoute('/429')()
@@ -94,6 +96,13 @@ const RegisterLazyRoute = RegisterLazyRouteImport.update({
   path: '/register',
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() => import('./routes/register.lazy').then((d) => d.Route))
+const RecuperarSenhaLazyRoute = RecuperarSenhaLazyRouteImport.update({
+  id: '/recuperar-senha',
+  path: '/recuperar-senha',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() =>
+  import('./routes/recuperar-senha.lazy').then((d) => d.Route),
+)
 const LoginLazyRoute = LoginLazyRouteImport.update({
   id: '/login',
   path: '/login',
@@ -109,6 +118,13 @@ const R429LazyRoute = R429LazyRouteImport.update({
   path: '/429',
   getParentRoute: () => rootRouteImport,
 } as any).lazy(() => import('./routes/429.lazy').then((d) => d.Route))
+const RedefinirSenhaRoute = RedefinirSenhaRouteImport.update({
+  id: '/redefinir-senha',
+  path: '/redefinir-senha',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() =>
+  import('./routes/redefinir-senha.lazy').then((d) => d.Route),
+)
 const PerfilRouteRoute = PerfilRouteRouteImport.update({
   id: '/perfil',
   path: '/perfil',
@@ -408,9 +424,11 @@ export interface FileRoutesByFullPath {
   '/avisos': typeof AvisosRouteRouteWithChildren
   '/oracao': typeof OracaoRouteRouteWithChildren
   '/perfil': typeof PerfilRouteRouteWithChildren
+  '/redefinir-senha': typeof RedefinirSenhaRoute
   '/429': typeof R429LazyRoute
   '/503': typeof R503LazyRoute
   '/login': typeof LoginLazyRoute
+  '/recuperar-senha': typeof RecuperarSenhaLazyRoute
   '/register': typeof RegisterLazyRoute
   '/admin/usuarios': typeof AdminUsuariosRouteRouteWithChildren
   '/admin/scanner': typeof AdminScannerLazyRoute
@@ -454,9 +472,11 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexLazyRoute
+  '/redefinir-senha': typeof RedefinirSenhaRoute
   '/429': typeof R429LazyRoute
   '/503': typeof R503LazyRoute
   '/login': typeof LoginLazyRoute
+  '/recuperar-senha': typeof RecuperarSenhaLazyRoute
   '/register': typeof RegisterLazyRoute
   '/admin/scanner': typeof AdminScannerLazyRoute
   '/cultos/$cultoId': typeof CultosCultoIdLazyRoute
@@ -503,9 +523,11 @@ export interface FileRoutesById {
   '/avisos': typeof AvisosRouteRouteWithChildren
   '/oracao': typeof OracaoRouteRouteWithChildren
   '/perfil': typeof PerfilRouteRouteWithChildren
+  '/redefinir-senha': typeof RedefinirSenhaRoute
   '/429': typeof R429LazyRoute
   '/503': typeof R503LazyRoute
   '/login': typeof LoginLazyRoute
+  '/recuperar-senha': typeof RecuperarSenhaLazyRoute
   '/register': typeof RegisterLazyRoute
   '/admin/usuarios': typeof AdminUsuariosRouteRouteWithChildren
   '/admin/scanner': typeof AdminScannerLazyRoute
@@ -555,9 +577,11 @@ export interface FileRouteTypes {
     | '/avisos'
     | '/oracao'
     | '/perfil'
+    | '/redefinir-senha'
     | '/429'
     | '/503'
     | '/login'
+    | '/recuperar-senha'
     | '/register'
     | '/admin/usuarios'
     | '/admin/scanner'
@@ -601,9 +625,11 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/redefinir-senha'
     | '/429'
     | '/503'
     | '/login'
+    | '/recuperar-senha'
     | '/register'
     | '/admin/scanner'
     | '/cultos/$cultoId'
@@ -649,9 +675,11 @@ export interface FileRouteTypes {
     | '/avisos'
     | '/oracao'
     | '/perfil'
+    | '/redefinir-senha'
     | '/429'
     | '/503'
     | '/login'
+    | '/recuperar-senha'
     | '/register'
     | '/admin/usuarios'
     | '/admin/scanner'
@@ -700,9 +728,11 @@ export interface RootRouteChildren {
   AvisosRouteRoute: typeof AvisosRouteRouteWithChildren
   OracaoRouteRoute: typeof OracaoRouteRouteWithChildren
   PerfilRouteRoute: typeof PerfilRouteRouteWithChildren
+  RedefinirSenhaRoute: typeof RedefinirSenhaRoute
   R429LazyRoute: typeof R429LazyRoute
   R503LazyRoute: typeof R503LazyRoute
   LoginLazyRoute: typeof LoginLazyRoute
+  RecuperarSenhaLazyRoute: typeof RecuperarSenhaLazyRoute
   RegisterLazyRoute: typeof RegisterLazyRoute
   CultosCultoIdLazyRoute: typeof CultosCultoIdLazyRoute
   EventosEventSlugLazyRoute: typeof EventosEventSlugLazyRoute
@@ -725,6 +755,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RegisterLazyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/recuperar-senha': {
+      id: '/recuperar-senha'
+      path: '/recuperar-senha'
+      fullPath: '/recuperar-senha'
+      preLoaderRoute: typeof RecuperarSenhaLazyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
@@ -744,6 +781,13 @@ declare module '@tanstack/react-router' {
       path: '/429'
       fullPath: '/429'
       preLoaderRoute: typeof R429LazyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/redefinir-senha': {
+      id: '/redefinir-senha'
+      path: '/redefinir-senha'
+      fullPath: '/redefinir-senha'
+      preLoaderRoute: typeof RedefinirSenhaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/perfil': {
@@ -1184,9 +1228,11 @@ const rootRouteChildren: RootRouteChildren = {
   AvisosRouteRoute: AvisosRouteRouteWithChildren,
   OracaoRouteRoute: OracaoRouteRouteWithChildren,
   PerfilRouteRoute: PerfilRouteRouteWithChildren,
+  RedefinirSenhaRoute: RedefinirSenhaRoute,
   R429LazyRoute: R429LazyRoute,
   R503LazyRoute: R503LazyRoute,
   LoginLazyRoute: LoginLazyRoute,
+  RecuperarSenhaLazyRoute: RecuperarSenhaLazyRoute,
   RegisterLazyRoute: RegisterLazyRoute,
   CultosCultoIdLazyRoute: CultosCultoIdLazyRoute,
   EventosEventSlugLazyRoute: EventosEventSlugLazyRoute,

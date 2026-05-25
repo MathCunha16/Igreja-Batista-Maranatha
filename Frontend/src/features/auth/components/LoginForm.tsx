@@ -2,6 +2,7 @@ import {
   Anchor,
   Button,
   Checkbox,
+  Group,
   Paper,
   PasswordInput,
   Text,
@@ -98,12 +99,16 @@ export function LoginForm() {
             radius="md"
             {...form.getInputProps("senha")}
           />
-          <Checkbox
-            label="Lembrar-me"
-            mt="xl"
-            size="md"
-            {...form.getInputProps("lembrarMe", { type: "checkbox" })}
-          />
+          <Group justify="space-between" mt="xl">
+            <Checkbox
+              label="Lembrar-me"
+              size="md"
+              {...form.getInputProps("lembrarMe", { type: "checkbox" })}
+            />
+            <Anchor component="button" type="button" onClick={() => navigate({ to: "/recuperar-senha" })} size="sm" fw={500}>
+              Esqueceu a senha?
+            </Anchor>
+          </Group>
 
           <Button
             type="submit"

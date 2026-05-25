@@ -6,6 +6,6 @@ public class InvalidTokenException extends BusinessRuleException {
     }
 
     public InvalidTokenException() {
-        super("Invalid Refresh Token");
+        super("Invalid Token");
     }
 }
