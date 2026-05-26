@@ -2,6 +2,7 @@ package br.com.maranatha.adapter.in.web.event;
 
 import br.com.maranatha.adapter.in.web.event.dto.CreateEventRequest;
 import br.com.maranatha.adapter.in.web.event.dto.EventViewResponse;
+import br.com.maranatha.adapter.in.web.event.dto.SpecificEventViewResponse;
 import br.com.maranatha.adapter.in.web.event.dto.UpdateEventRequest;
 import br.com.maranatha.adapter.in.web.event.dto.UpdateEventStatusRequest;
 import br.com.maranatha.adapter.in.web.exception.ApiErrorResponse;
@@ -45,28 +46,29 @@ public interface EventApi {
             @RequestParam(defaultValue = "10") int size
     );
 
-    @Operation(summary = "Get event by slug", description = "Retrieves detailed information about a specific event using its unique slug.")
+    @Operation(summary = "Get event by slug", description = "Retrieves detailed information about a specific event using its unique slug, including the UUID of the linked album if it exists.")
     @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "Event found"),
-            @ApiResponse(responseCode = "404", description = "Event not found")
+            @ApiResponse(responseCode = "200", description = "Event found", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = SpecificEventViewResponse.class))),
+            @ApiResponse(responseCode = "404", description = "Event not found", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class)))
     })
     @GetMapping("/slug/{slug}")
-    ResponseEntity<EventViewResponse> getBySlug(@PathVariable String slug);
+    ResponseEntity<SpecificEventViewResponse> getBySlug(@PathVariable String slug);
 
-    @Operation(summary = "Get event by ID", description = "Retrieves detailed information about a specific event using its unique UUID.")
+    @Operation(summary = "Get event by ID", description = "Retrieves detailed information about a specific event using its unique UUID, including the UUID of the linked album if it exists.")
     @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "Event found"),
-            @ApiResponse(responseCode = "404", description = "Event not found")
+            @ApiResponse(responseCode = "200", description = "Event found", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = SpecificEventViewResponse.class))),
+            @ApiResponse(responseCode = "404", description = "Event not found", content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class)))
     })
     @GetMapping("/{id}")
-    ResponseEntity<EventViewResponse> getById(@PathVariable UUID id);
+    ResponseEntity<SpecificEventViewResponse> getById(@PathVariable UUID id);
+//
+//    @Operation(summary = "Update event", description = "Updates an existing event's details and/or banner image.")
+//    @ApiResponses(value = {
+//            @ApiResponse(responseCode = "200", description = "Event updated successfully"),
+//            @ApiResponse(responseCode = "400", description = "Validation error"),
+//            @ApiResponse(responseCode = "404", description = "Event not found")
+//    })
 
-    @Operation(summary = "Update event", description = "Updates an existing event's details and/or banner image.")
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "Event updated successfully"),
-            @ApiResponse(responseCode = "400", description = "Validation error"),
-            @ApiResponse(responseCode = "404", description = "Event not found")
-    })
     @PatchMapping(value = "/{id}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     ResponseEntity<EventViewResponse> update(
             @PathVariable UUID id,

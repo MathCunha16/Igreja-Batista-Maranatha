@@ -8,5 +8,5 @@ import java.util.UUID;
 public interface SpringDataAlbumRepository extends JpaRepository<AlbumEntity, UUID> {
     Optional<AlbumEntity> findByCulto_Id(UUID cultoId);
 
-    boolean existsByCulto_Id(UUID cultoId);
+    Optional<AlbumEntity> findByEvent_Id(UUID eventId);
 }

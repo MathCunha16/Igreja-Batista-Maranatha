@@ -1,5 +1,5 @@
 import { Container, Title, Text, Group, Badge, Paper, Grid, Stack, ThemeIcon, Box, Button } from "@mantine/core";
-import { IconCalendar, IconMusic, IconMicrophone2, IconArrowLeft } from "@tabler/icons-react";
+import { IconCalendar, IconMusic, IconMicrophone2, IconArrowLeft, IconPhoto } from "@tabler/icons-react";
 import { useNavigate } from "@tanstack/react-router";
 import { useCulto } from "../hooks/useCultos";
 
@@ -84,6 +84,28 @@ export function CultoDetail({ cultoId }: { cultoId: string }) {
                 </div>
               </Group>
             </Paper>
+
+            {culto.linkedAlbumId && (
+              <Paper withBorder radius="md" p="md" bg="dark.7" style={{ borderColor: 'var(--mantine-color-dark-6)' }}>
+                <Group gap="xs" mb="sm">
+                  <ThemeIcon size={36} radius="md" color="vibe-purple" variant="light">
+                    <IconPhoto size={20} />
+                  </ThemeIcon>
+                  <Title order={4}>Álbum de Fotos</Title>
+                </Group>
+                <Text size="sm" c="dimmed" mb="md">
+                  Confira os registros fotográficos desse culto especial em nossa galeria.
+                </Text>
+                <Button 
+                  onClick={() => navigate({ to: `/galeria/${culto.linkedAlbumId}` })}
+                  fullWidth 
+                  variant="light" 
+                  color="vibe-purple"
+                >
+                  Visualizar Fotos
+                </Button>
+              </Paper>
+            )}
 
             {culto.setList && culto.setList.length > 0 && (
               <Paper withBorder radius="md" p="md" bg="dark.7" style={{ borderColor: 'var(--mantine-color-dark-6)' }}>

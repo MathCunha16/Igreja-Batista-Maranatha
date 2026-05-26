@@ -28,8 +28,8 @@ public record GetCultoByIdResponse(
         List<SetListItemResponse> setList,
         @Schema(description = "Creation timestamp", example = "2026-04-20T14:30:00")
         LocalDateTime createdAt,
-        @Schema(description = "Indicates whether the culto currently has an album linked to it", example = "true")
-        boolean hasLinkedAlbum
+        @Schema(description = "UUID of the linked album, if it exists", example = "123e4567-e89b-12d3-a456-426614174000")
+        UUID linkedAlbumId
 ) {
     
 }

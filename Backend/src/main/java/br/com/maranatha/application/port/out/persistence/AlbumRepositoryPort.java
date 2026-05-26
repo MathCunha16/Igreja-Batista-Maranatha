@@ -16,9 +16,9 @@ public interface AlbumRepositoryPort {
 
     boolean existsById(UUID id);
 
-    boolean existsByCultoId(UUID cultoId);
-
     void deleteById(UUID id);
 
     Optional<Album> findByCultoId(UUID cultoId);
+
+    Optional<Album> findByEventId(UUID eventId);
 }

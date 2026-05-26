@@ -318,16 +318,16 @@ class CultoControllerIT extends BaseIntegrationTest {
     }
 
     @Test
-    @DisplayName("Should return hasLinkedAlbum true when culto has linked album")
-    void shouldReturnCultoByIdWithLinkedAlbumFlag() throws Exception {
+    @DisplayName("Should return linkedAlbumId when culto has linked album")
+    void shouldReturnCultoByIdWithLinkedAlbumId() throws Exception {
         CultoEntity culto = createAndSaveCultoEntity("Evening Worship", "A great service today", LocalDateTime.now(), "Pr. Smith");
-        createAndSaveAlbumEntity("Album do culto", culto);
+        AlbumEntity album = createAndSaveAlbumEntity("Album do culto", culto);
 
         mockMvc.perform(get("/api/v1/cultos/{id}", culto.getId())
                         .with(jwt()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(culto.getId().toString()))
-                .andExpect(jsonPath("$.hasLinkedAlbum").value(true));
+                .andExpect(jsonPath("$.linkedAlbumId").value(album.getId().toString()));
     }
 
     // ========== GET BY ID TESTS ==========

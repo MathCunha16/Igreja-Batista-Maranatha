@@ -43,8 +43,13 @@ class GetCultoByIdImplTest {
         expectedCulto.setPreacherName("Pr. Joao");
         expectedCulto.setThumbnailUrl("https://img.youtube.com/vi/abc123/hqdefault.jpg");
 
+        UUID albumId = UUID.randomUUID();
+        br.com.maranatha.domain.model.Album expectedAlbum = new br.com.maranatha.domain.model.Album();
+        expectedAlbum.setId(albumId);
+        expectedAlbum.setCultoId(id);
+
         when(cultoRepositoryPort.findById(id)).thenReturn(Optional.of(expectedCulto));
-        when(albumRepositoryPort.existsByCultoId(id)).thenReturn(true);
+        when(albumRepositoryPort.findByCultoId(id)).thenReturn(Optional.of(expectedAlbum));
 
         // ACT
         GetCultoByIdOutput result = useCase.execute(id);
@@ -54,10 +59,10 @@ class GetCultoByIdImplTest {
         assertEquals(id, result.culto().getId());
         assertEquals("Culto de Domingo", result.culto().getTitle());
         assertEquals("Pr. Joao", result.culto().getPreacherName());
-        assertTrue(result.hasLinkedAlbum());
+        assertEquals(albumId, result.linkedAlbumId());
 
         verify(cultoRepositoryPort, times(1)).findById(id);
-        verify(albumRepositoryPort, times(1)).existsByCultoId(id);
+        verify(albumRepositoryPort, times(1)).findByCultoId(id);
     }
 
     @Test
@@ -71,6 +76,6 @@ class GetCultoByIdImplTest {
         assertThrows(ResourceNotFoundException.class, () -> useCase.execute(id));
 
         verify(cultoRepositoryPort, times(1)).findById(id);
-        verify(albumRepositoryPort, never()).existsByCultoId(any());
+        verify(albumRepositoryPort, never()).findByCultoId(any());
     }
 }

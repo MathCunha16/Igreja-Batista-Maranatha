@@ -62,13 +62,14 @@ public class AlbumPersistenceAdapter implements AlbumRepositoryPort {
     }
 
     @Override
-    public boolean existsById(UUID id) {
-        return springDataAlbumRepository.existsById(id);
+    public Optional<Album> findByEventId(UUID eventId) {
+        Optional<AlbumEntity> entity = springDataAlbumRepository.findByEvent_Id(eventId);
+        return entity.map(mapper::toDomain);
     }
 
     @Override
-    public boolean existsByCultoId(UUID cultoId) {
-        return springDataAlbumRepository.existsByCulto_Id(cultoId);
+    public boolean existsById(UUID id) {
+        return springDataAlbumRepository.existsById(id);
     }
 
     @Override

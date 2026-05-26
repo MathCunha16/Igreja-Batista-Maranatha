@@ -16,7 +16,7 @@ export interface CultoViewResponse {
   thumbnailUrl?: string;
   setList: SetListItem[];
   createdAt: string;
-  hasLinkedAlbum?: boolean;
+  linkedAlbumId?: string;
 }
 
 export interface CultoSummaryResponse {

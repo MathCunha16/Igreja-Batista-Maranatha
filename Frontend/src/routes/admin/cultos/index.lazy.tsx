@@ -179,7 +179,7 @@ function CultosTable() {
               <Loader size="sm" color="red" />
             </Center>
           ) : (
-            selectedCultoDetails?.hasLinkedAlbum && (
+            !!selectedCultoDetails?.linkedAlbumId && (
               <Paper p="sm" bg="dark.6" withBorder style={{ borderColor: 'var(--mantine-color-dark-4)' }}>
                 <Checkbox
                   color="red"

@@ -1,9 +1,6 @@
 package br.com.maranatha.adapter.in.web.event;
 
-import br.com.maranatha.adapter.in.web.event.dto.CreateEventRequest;
-import br.com.maranatha.adapter.in.web.event.dto.EventViewResponse;
-import br.com.maranatha.adapter.in.web.event.dto.UpdateEventRequest;
-import br.com.maranatha.adapter.in.web.event.dto.UpdateEventStatusRequest;
+import br.com.maranatha.adapter.in.web.event.dto.*;
 import br.com.maranatha.adapter.in.web.util.UriLocationBuilderHelper;
 import br.com.maranatha.application.port.in.event.*;
 import br.com.maranatha.domain.model.Event;
@@ -71,16 +68,16 @@ public class EventController implements EventApi {
 
     @Override
     @GetMapping(value = "/slug/{slug}")
-    public ResponseEntity<EventViewResponse> getBySlug(@PathVariable String slug) {
-        Event event = getEventBySlugUseCase.execute(slug);
-        return ResponseEntity.ok(eventWebMapper.toResponse(event));
+    public ResponseEntity<SpecificEventViewResponse> getBySlug(@PathVariable String slug) {
+        GetSpecificEventOutput output = getEventBySlugUseCase.execute(slug);
+        return ResponseEntity.ok(eventWebMapper.toSpecificEventViewResponse(output));
     }
 
     @Override
     @GetMapping("/{id}")
-    public ResponseEntity<EventViewResponse> getById(@PathVariable UUID id) {
-        Event event = getEventByIdUseCase.execute(id);
-        return ResponseEntity.ok(eventWebMapper.toResponse(event));
+    public ResponseEntity<SpecificEventViewResponse> getById(@PathVariable UUID id) {
+        GetSpecificEventOutput output = getEventByIdUseCase.execute(id);
+        return ResponseEntity.ok(eventWebMapper.toSpecificEventViewResponse(output));
     }
 
     @Override

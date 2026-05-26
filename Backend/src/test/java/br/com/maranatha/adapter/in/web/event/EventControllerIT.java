@@ -3,6 +3,8 @@ package br.com.maranatha.adapter.in.web.event;
 import br.com.maranatha.adapter.in.web.event.dto.CreateEventRequest;
 import br.com.maranatha.adapter.in.web.event.dto.UpdateEventRequest;
 import br.com.maranatha.adapter.in.web.event.dto.UpdateEventStatusRequest;
+import br.com.maranatha.adapter.out.persistence.album.AlbumEntity;
+import br.com.maranatha.adapter.out.persistence.album.SpringDataAlbumRepository;
 import br.com.maranatha.adapter.out.persistence.billing.BillingEntity;
 import br.com.maranatha.adapter.out.persistence.billing.SpringDataBillingRepository;
 import br.com.maranatha.adapter.out.persistence.event.EventEntity;
@@ -59,6 +61,9 @@ class EventControllerIT extends BaseIntegrationTest {
 
     @Autowired
     private SpringDataBillingRepository billingRepository;
+
+    @Autowired
+    private SpringDataAlbumRepository jpaAlbumRepository;
 
     @Autowired
     private UserRepositoryPort userRepositoryPort;
@@ -196,11 +201,19 @@ class EventControllerIT extends BaseIntegrationTest {
     @DisplayName("Should get event by ID successfully")
     void shouldGetEventByIdSuccessfully() throws Exception {
         EventEntity event = createAndSaveEventEntity("Special Event", "special-event", "Description long enough", "Main Hall");
+        
+        AlbumEntity album = new AlbumEntity();
+        album.setId(UUID.randomUUID());
+        album.setTitle("Test Album");
+        album.setEvent(event);
+        album.setCreatedAt(LocalDateTime.now());
+        jpaAlbumRepository.save(album);
 
         mockMvc.perform(get("/api/v1/events/{id}", event.getId()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(event.getId().toString()))
-                .andExpect(jsonPath("$.title").value("Special Event"));
+                .andExpect(jsonPath("$.title").value("Special Event"))
+                .andExpect(jsonPath("$.linkedAlbumId").value(album.getId().toString()));
     }
 
     @Test
@@ -213,12 +226,20 @@ class EventControllerIT extends BaseIntegrationTest {
     @Test
     @DisplayName("Should get event by slug successfully")
     void shouldGetEventBySlugSuccessfully() throws Exception {
-        createAndSaveEventEntity("Slug Event", "slug-event", "Description long enough", "Main Hall");
+        EventEntity event = createAndSaveEventEntity("Slug Event", "slug-event", "Description long enough", "Main Hall");
+        
+        AlbumEntity album = new AlbumEntity();
+        album.setId(UUID.randomUUID());
+        album.setTitle("Test Album");
+        album.setEvent(event);
+        album.setCreatedAt(LocalDateTime.now());
+        jpaAlbumRepository.save(album);
 
         mockMvc.perform(get("/api/v1/events/slug/{slug}", "slug-event"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.slug").value("slug-event"))
-                .andExpect(jsonPath("$.title").value("Slug Event"));
+                .andExpect(jsonPath("$.title").value("Slug Event"))
+                .andExpect(jsonPath("$.linkedAlbumId").value(album.getId().toString()));
     }
 
     @Test
