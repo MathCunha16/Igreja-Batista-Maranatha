@@ -109,6 +109,7 @@ export const AdminCreateMinistry: React.FC = () => {
           placeholder="Descreva o propósito do ministério"
           mb="md"
           withAsterisk
+          autosize
           minRows={4}
           {...form.getInputProps('description')}
         />

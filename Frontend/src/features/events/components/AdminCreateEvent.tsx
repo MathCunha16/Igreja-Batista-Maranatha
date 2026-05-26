@@ -56,11 +56,18 @@ export const AdminCreateEvent: React.FC = () => {
       return;
     }
 
-    // Format dates to ISO string if needed, assuming the form returns local datetime-local format
+    const formatLocalDatetime = (val: string) => {
+      if (val && val.length === 16) {
+        return `${val}:00`;
+      }
+      return val;
+    };
+
+    // Send local date-time without timezone conversion to match LocalDateTime backend expectation
     const payload = {
       ...values,
-      startDate: new Date(values.startDate).toISOString(),
-      endDate: new Date(values.endDate).toISOString(),
+      startDate: formatLocalDatetime(values.startDate),
+      endDate: formatLocalDatetime(values.endDate),
     };
 
     createMutation.mutate({ request: payload, file }, {

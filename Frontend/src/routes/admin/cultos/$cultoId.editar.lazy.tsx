@@ -45,6 +45,18 @@ function AdminCultosEditarPage() {
       date: (value) => (!value ? 'A data é obrigatória' : null),
       preacherName: (value) => (!value ? 'O nome do preletor é obrigatório' : null),
       description: (value) => (value.length < 10 ? 'A descrição deve ter no mínimo 10 caracteres' : null),
+      youtubeVideoUrl: (value, values) => {
+        if (!value && !values.file && !culto?.thumbnailUrl) {
+          return 'Você deve fornecer o link do YouTube ou uma thumbnail personalizada.';
+        }
+        return null;
+      },
+      file: (value, values) => {
+        if (!value && !values.youtubeVideoUrl && !culto?.thumbnailUrl) {
+          return 'Você deve fornecer uma thumbnail personalizada ou o link do YouTube.';
+        }
+        return null;
+      },
     },
   });
 
@@ -78,12 +90,17 @@ function AdminCultosEditarPage() {
         finalDate = `${finalDate}T20:00:00`;
       }
 
+      const originalYoutubeUrl = culto?.youtubeVideoId 
+        ? `https://youtube.com/watch?v=${culto.youtubeVideoId}` 
+        : '';
+      const hasYoutubeUrlChanged = requestData.youtubeVideoUrl !== originalYoutubeUrl;
+
       const payload: UpdateCultoRequest = {
         title: requestData.title,
         date: finalDate,
         description: requestData.description,
         preacherName: requestData.preacherName,
-        youtubeVideoUrl: requestData.youtubeVideoUrl || undefined,
+        youtubeVideoUrl: hasYoutubeUrlChanged ? (requestData.youtubeVideoUrl || undefined) : undefined,
         documentUrl: requestData.documentUrl || undefined,
         setList: requestData.setList.map(s => ({ songId: s.songId, position: s.position })),
       };
@@ -180,12 +197,14 @@ function AdminCultosEditarPage() {
               required
               label="Descrição / Mensagem"
               placeholder="Descreva sobre o que foi a mensagem do culto"
+              autosize
               minRows={4}
               {...form.getInputProps('description')}
             />
 
             <TextInput
-              label="Link do Vídeo no YouTube (Opcional)"
+              label="Link do Vídeo no YouTube"
+              description="Necessário se o culto não tiver uma thumbnail (ou imagem de capa). Se ambos forem fornecidos, o vídeo é vinculado mas a thumbnail personalizada será usada como capa nas listagens."
               placeholder="https://youtube.com/watch?v=..."
               {...form.getInputProps('youtubeVideoUrl')}
             />
@@ -202,8 +221,8 @@ function AdminCultosEditarPage() {
             />
 
             <FileInput
-              label="Nova Thumbnail (Opcional)"
-              description="Envie uma imagem apenas se quiser substituir a atual."
+              label="Nova Thumbnail"
+              description="Envie uma imagem apenas se quiser substituir a atual ou se o culto não possuir nem link do YouTube e nem uma thumbnail ativa."
               placeholder="Clique para selecionar uma imagem"
               leftSection={<IconUpload size={16} />}
               accept="image/png,image/jpeg"
