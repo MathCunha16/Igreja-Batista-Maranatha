@@ -31,12 +31,8 @@ import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.matchesPattern;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @DisplayName("Integration Tests for AlbumController")
 class AlbumControllerIT extends BaseIntegrationTest {
@@ -283,6 +279,23 @@ class AlbumControllerIT extends BaseIntegrationTest {
     void shouldDeleteAlbumSuccessfully() throws Exception {
         User admin = createAndSaveUser("Admin", "album-delete-admin@test.com", UserRole.ADMIN);
         AlbumEntity album = createAndSaveAlbumEntity("Delete Album", null, null);
+
+        mockMvc.perform(delete("/api/v1/albums/{id}", album.getId())
+                        .with(jwt().jwt(builder -> builder
+                                .subject(admin.getId().toString())
+                                .claim("scope", "ADMIN"))))
+                .andExpect(status().isNoContent());
+
+        assertFalse(albumRepository.existsById(album.getId()));
+    }
+
+    @Test
+    @DisplayName("Should delete an album with photos successfully (Admin Only)")
+    void shouldDeleteAlbumWithPhotosSuccessfully() throws Exception {
+        User admin = createAndSaveUser("Admin", "album-delete-photos-admin@test.com", UserRole.ADMIN);
+        AlbumEntity album = createAndSaveAlbumEntity("Delete Album With Photos", null, null);
+        createAndSavePhotoEntity(album, "Photo 1");
+        createAndSavePhotoEntity(album, "Photo 2");
 
         mockMvc.perform(delete("/api/v1/albums/{id}", album.getId())
                         .with(jwt().jwt(builder -> builder

@@ -10,11 +10,13 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 @Component
 public class PhotoPersistenceAdapter implements PhotoRepositoryPort {
+
 
     private final SpringDataPhotoRepository springDataPhotoRepository;
     private final PhotoMapper mapper;
@@ -52,6 +54,12 @@ public class PhotoPersistenceAdapter implements PhotoRepositoryPort {
     }
 
     @Override
+    public List<Photo> findAllByAlbumId(UUID albumId) {
+        List<PhotoEntity> photoEntitiesList = springDataPhotoRepository.findAllByAlbum_Id(albumId);
+        return photoEntitiesList.stream().map(mapper::toDomain).toList();
+    }
+
+    @Override
     public boolean existsById(UUID id) {
         return springDataPhotoRepository.existsById(id);
     }
@@ -59,5 +67,9 @@ public class PhotoPersistenceAdapter implements PhotoRepositoryPort {
     @Override
     public void deleteById(UUID id) {
         springDataPhotoRepository.deleteById(id);
+    }
+
+    @Override
+    public boolean existsByAlbumId(UUID albumId){return springDataPhotoRepository.existsByAlbum_Id(albumId);
     }
 }

@@ -1,11 +1,9 @@
 package br.com.maranatha.adapter.in.web.event;
 
-import br.com.maranatha.adapter.in.web.event.dto.CreateEventRequest;
-import br.com.maranatha.adapter.in.web.event.dto.EventViewResponse;
-import br.com.maranatha.adapter.in.web.event.dto.UpdateEventRequest;
-import br.com.maranatha.adapter.in.web.event.dto.UpdateEventStatusRequest;
+import br.com.maranatha.adapter.in.web.event.dto.*;
 import br.com.maranatha.application.exception.FileUploadException;
 import br.com.maranatha.application.port.in.event.CreateEventCommand;
+import br.com.maranatha.application.port.in.event.GetSpecificEventOutput;
 import br.com.maranatha.application.port.in.event.UpdateEventCommand;
 import br.com.maranatha.application.port.in.event.UpdateEventStatusCommand;
 import br.com.maranatha.application.port.out.persistence.RegistrationRepositoryPort;
@@ -35,6 +33,20 @@ public abstract class EventWebMapper {
     @Mapping(target = "id", source = "id")
     @Mapping(target = "active", source = "request.active")
     public abstract UpdateEventStatusCommand toUpdateStatusCommand(UUID id, UpdateEventStatusRequest request);
+
+    @Mapping(target = "hasRegistrations", expression = "java(registrationRepositoryPort.existsByEventId(output.event().getId()))")
+    @Mapping(target = "id", source = "event.id")
+    @Mapping(target = "title", source = "event.title")
+    @Mapping(target = "slug", source = "event.slug")
+    @Mapping(target = "description", source = "event.description")
+    @Mapping(target = "location", source = "event.location")
+    @Mapping(target = "startDate", source = "event.startDate")
+    @Mapping(target = "endDate", source = "event.endDate")
+    @Mapping(target = "bannerUrl", source = "event.bannerUrl")
+    @Mapping(target = "active", source = "event.active")
+    @Mapping(target = "createdAt", source = "event.createdAt")
+    @Mapping(target = "linkedAlbumId", source = "linkedAlbumId")
+    public abstract SpecificEventViewResponse toSpecificEventViewResponse(GetSpecificEventOutput output);
 
     public CreateEventCommand toCommand(CreateEventRequest request, MultipartFile file) {
         try {

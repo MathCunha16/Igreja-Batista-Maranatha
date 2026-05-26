@@ -2,10 +2,7 @@ package br.com.maranatha.infrastructure.configuration;
 
 import br.com.maranatha.application.impl.event.*;
 import br.com.maranatha.application.port.in.event.*;
-import br.com.maranatha.application.port.out.persistence.BillingRepositoryPort;
-import br.com.maranatha.application.port.out.persistence.EventRepositoryPort;
-import br.com.maranatha.application.port.out.persistence.EventTicketRepositoryPort;
-import br.com.maranatha.application.port.out.persistence.RegistrationRepositoryPort;
+import br.com.maranatha.application.port.out.persistence.*;
 import br.com.maranatha.application.port.out.storage.FileStoragePort;
 import br.com.maranatha.application.utils.FileStorageUtil;
 import br.com.maranatha.application.utils.SlugGeneratorUtil;
@@ -31,13 +28,19 @@ public class EventBeanConfig {
     }
 
     @Bean
-    public GetEventBySlugUseCase getEventBySlugUseCase(EventRepositoryPort eventRepositoryPort){
-        return new GetEventBySlugImpl(eventRepositoryPort);
+    public GetEventBySlugUseCase getEventBySlugUseCase(EventRepositoryPort eventRepositoryPort, AlbumRepositoryPort albumRepositoryPort){
+        return new GetEventBySlugImpl(
+                eventRepositoryPort,
+                albumRepositoryPort
+        );
     }
 
     @Bean
-    public GetEventByIdUseCase getEventByIdUseCase(EventRepositoryPort eventRepositoryPort){
-        return new GetEventByIdImpl(eventRepositoryPort);
+    public GetEventByIdUseCase getEventByIdUseCase(EventRepositoryPort eventRepositoryPort, AlbumRepositoryPort albumRepositoryPort){
+        return new GetEventByIdImpl(
+                eventRepositoryPort,
+                albumRepositoryPort
+        );
     }
 
     @Bean

@@ -5,6 +5,7 @@ import br.com.maranatha.application.port.in.album.*;
 import br.com.maranatha.application.port.out.persistence.AlbumRepositoryPort;
 import br.com.maranatha.application.port.out.persistence.CultoRepositoryPort;
 import br.com.maranatha.application.port.out.persistence.EventRepositoryPort;
+import br.com.maranatha.application.port.out.persistence.PhotoRepositoryPort;
 import br.com.maranatha.application.port.out.storage.FileStoragePort;
 import br.com.maranatha.application.utils.FileStorageUtil;
 import org.springframework.context.annotation.Bean;
@@ -34,9 +35,10 @@ public class AlbumBeanConfig {
     }
 
     @Bean
-    public DeleteAlbumUseCase deleteAlbumUseCase (AlbumRepositoryPort albumRepositoryPort, FileStoragePort fileStoragePort, FileStorageUtil fileStorageUtil) {
+    public DeleteAlbumUseCase deleteAlbumUseCase (AlbumRepositoryPort albumRepositoryPort, PhotoRepositoryPort photoRepositoryPort, FileStoragePort fileStoragePort, FileStorageUtil fileStorageUtil) {
         return new DeleteAlbumImpl(
                 albumRepositoryPort,
+                photoRepositoryPort,
                 fileStoragePort,
                 fileStorageUtil
         );

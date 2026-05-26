@@ -1,5 +1,5 @@
 import { createLazyFileRoute, useNavigate } from "@tanstack/react-router";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import {
   ActionIcon,
   Alert,
@@ -68,10 +68,12 @@ function PublishedPhotoCard({
 }) {
   const queryClient = useQueryClient();
   const [caption, setCaption] = useState(photo.caption || "");
+  const [prevPhoto, setPrevPhoto] = useState(photo);
 
-  useEffect(() => {
+  if (photo.id !== prevPhoto.id || photo.caption !== prevPhoto.caption) {
+    setPrevPhoto(photo);
     setCaption(photo.caption || "");
-  }, [photo.caption, photo.id]);
+  }
 
   const updateCaptionMutation = useMutation({
     mutationFn: () =>
@@ -89,7 +91,7 @@ function PublishedPhotoCard({
     onError: (error: Error) => {
       notifications.show({
         title: "Erro ao salvar legenda",
-        message: error.message || "Nao foi possivel atualizar a legenda.",
+        message: error.message || "Não foi possível atualizar a legenda.",
         color: "red",
       });
     },
@@ -192,7 +194,7 @@ function AlbumPhotosManager({ albumId }: { albumId: string }) {
       if (imageFiles.length !== files.length) {
         notifications.show({
           title: "Alguns arquivos foram ignorados",
-          message: "Somente imagens JPG e PNG podem ser adicionadas ao album.",
+          message: "Somente imagens JPG e PNG podem ser adicionadas ao álbum.",
           color: "yellow",
         });
       }
@@ -290,16 +292,16 @@ function AlbumPhotosManager({ albumId }: { albumId: string }) {
 
       if (successful.length > 0 && failed.length === 0) {
         notifications.show({
-          title: "Envio concluido",
-          message: `${successful.length} foto(s) adicionada(s) com sucesso ao album.`,
+          title: "Envio concluído",
+          message: `${successful.length} foto(s) adicionada(s) com sucesso ao álbum.`,
           color: "green",
         });
       }
 
       if (successful.length > 0 && failed.length > 0) {
         notifications.show({
-          title: "Envio concluido com avisos",
-          message: `${successful.length} foto(s) enviada(s) e ${failed.length} falharam. Veja a lista para corrigir apenas o necessario.`,
+          title: "Envio concluído com avisos",
+          message: `${successful.length} foto(s) enviada(s) e ${failed.length} falharam. Veja a lista para corrigir apenas o necessário.`,
           color: "yellow",
         });
       }
@@ -320,7 +322,7 @@ function AlbumPhotosManager({ albumId }: { albumId: string }) {
     onError: (error: Error) => {
       notifications.show({
         title: "Falha ao iniciar o envio",
-        message: error.message || "Nao foi possivel processar as fotos selecionadas.",
+        message: error.message || "Não foi possível processar as fotos selecionadas.",
         color: "red",
       });
     },
@@ -340,7 +342,7 @@ function AlbumPhotosManager({ albumId }: { albumId: string }) {
       queryClient.invalidateQueries({ queryKey: ["albums", albumId, "photos"] });
       notifications.show({
         title: "Foto removida",
-        message: "A foto foi excluida do album.",
+        message: "A foto foi excluída do álbum.",
         color: "green",
       });
       closeDeleteModal();
@@ -349,7 +351,7 @@ function AlbumPhotosManager({ albumId }: { albumId: string }) {
     onError: (error: Error) => {
       notifications.show({
         title: "Erro ao excluir foto",
-        message: error.message || "Nao foi possivel excluir a foto.",
+        message: error.message || "Não foi possível excluir a foto.",
         color: "red",
       });
     },
@@ -373,16 +375,16 @@ function AlbumPhotosManager({ albumId }: { albumId: string }) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["albums"] });
       notifications.show({
-        title: "Album removido",
-        message: "O album foi excluido com sucesso.",
+        title: "Álbum removido",
+        message: "O álbum foi excluído com sucesso.",
         color: "green",
       });
       navigate({ to: "/admin/galeria" });
     },
     onError: (error: Error) => {
       notifications.show({
-        title: "Erro ao excluir album",
-        message: error.message || "Nao foi possivel excluir o album.",
+        title: "Erro ao excluir álbum",
+        message: error.message || "Não foi possível excluir o álbum.",
         color: "red",
       });
     },
@@ -399,13 +401,13 @@ function AlbumPhotosManager({ albumId }: { albumId: string }) {
             px={0}
             onClick={() => navigate({ to: "/admin/galeria" })}
           >
-            Voltar aos albuns
+            Voltar aos álbuns
           </Button>
           <Title order={2} c="white" mt="xs">
-            Detalhes do album
+            Detalhes do álbum
           </Title>
           <Text c="dimmed" mt={6} maw={720}>
-            Veja as informacoes do album, ajuste o cadastro quando necessario e gerencie as fotos no mesmo fluxo.
+            Veja as informações do álbum, ajuste o cadastro quando necessário e gerencie as fotos no mesmo fluxo.
           </Text>
         </div>
 
@@ -419,7 +421,7 @@ function AlbumPhotosManager({ albumId }: { albumId: string }) {
             variant="subtle"
             onClick={openDeleteAlbumModal}
           >
-            Excluir album
+            Excluir álbum
           </Button>
           <Button
             leftSection={<IconEdit size={16} />}
@@ -432,7 +434,7 @@ function AlbumPhotosManager({ albumId }: { albumId: string }) {
               })
             }
           >
-            Editar album
+            Editar álbum
           </Button>
         </Group>
       </Group>
@@ -455,7 +457,7 @@ function AlbumPhotosManager({ albumId }: { albumId: string }) {
               <Stack gap="md">
                 <div>
                   <Text c="dimmed" size="sm" tt="uppercase" fw={700}>
-                    Informacoes do album
+                    Informações do álbum
                   </Text>
                   <Title order={3} c="white" mt={6} style={{ overflowWrap: "anywhere" }}>
                     {album.title}
@@ -476,10 +478,10 @@ function AlbumPhotosManager({ albumId }: { albumId: string }) {
 
                 <div>
                   <Text size="xs" c="dimmed" mb={4}>
-                    Descricao
+                    Descrição
                   </Text>
                   <Text c="white" style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
-                    {album.description || "Sem descricao cadastrada."}
+                    {album.description || "Sem descrição cadastrada."}
                   </Text>
                 </div>
 
@@ -619,7 +621,7 @@ function AlbumPhotosManager({ albumId }: { albumId: string }) {
       <div>
         <Group justify="space-between" mb="md">
           <Title order={3} c="white">
-            Fotos ja publicadas
+            Fotos já publicadas
           </Title>
           {photosData.content.length > 0 && (
             <Text c="dimmed" size="sm">
@@ -631,7 +633,7 @@ function AlbumPhotosManager({ albumId }: { albumId: string }) {
         {photosData.content.length === 0 ? (
           <Paper p="xl" radius="lg" bg="dark.7" withBorder>
             <Text c="dimmed" ta="center">
-              Este album ainda nao possui fotos publicadas.
+              Este álbum ainda não possui fotos publicadas.
             </Text>
           </Paper>
         ) : (
@@ -653,12 +655,18 @@ function AlbumPhotosManager({ albumId }: { albumId: string }) {
         opened={deleteAlbumModalOpened}
         onClose={closeDeleteAlbumModal}
         centered
-        title="Excluir album"
+        title="Excluir álbum"
       >
         <Stack gap="md">
-          <Text c="dimmed">
-            Deseja remover este album e todas as fotos associadas? Essa acao nao pode ser desfeita.
+          <Text c="gray.3" size="sm">
+            Tem certeza de que deseja remover este álbum?
           </Text>
+
+          <Alert color="red" title="Aviso importante" icon={<IconTrash size={16} />}>
+            <Text size="sm">
+              Esta ação é irreversível. Ao excluir o álbum, <strong>todas as fotos contidas nele também serão permanentemente deletadas</strong>.
+            </Text>
+          </Alert>
 
           <Card radius="md" bg="dark.6" withBorder padding="xs">
             <Card.Section>
@@ -673,7 +681,7 @@ function AlbumPhotosManager({ albumId }: { albumId: string }) {
               {album.title}
             </Text>
             <Text c="dimmed" size="sm" lineClamp={2}>
-              {album.description || "Sem descricao cadastrada."}
+              {album.description || "Sem descrição cadastrada."}
             </Text>
           </Card>
 
@@ -682,7 +690,7 @@ function AlbumPhotosManager({ albumId }: { albumId: string }) {
               Cancelar
             </Button>
             <Button color="red" loading={deleteAlbumMutation.isPending} onClick={() => deleteAlbumMutation.mutate()}>
-              Excluir album
+              Excluir álbum
             </Button>
           </Group>
         </Stack>
@@ -696,7 +704,7 @@ function AlbumPhotosManager({ albumId }: { albumId: string }) {
       >
         <Stack gap="md">
           <Text c="dimmed">
-            Deseja remover esta foto do album? Essa acao nao pode ser desfeita.
+            Deseja remover esta foto do álbum? Essa ação não pode ser desfeita.
           </Text>
 
           {photoToDelete && (

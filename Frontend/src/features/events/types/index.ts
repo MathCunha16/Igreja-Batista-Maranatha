@@ -12,6 +12,7 @@ export interface EventViewResponse {
   active: boolean;
   hasRegistrations: boolean;
   createdAt: string;
+  linkedAlbumId?: string;
 }
 
 export interface CreateEventRequest {

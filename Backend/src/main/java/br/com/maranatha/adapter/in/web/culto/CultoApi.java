@@ -81,7 +81,7 @@ public interface CultoApi {
     );
 
     @Operation(summary = "Get worship service by ID",
-            description = "Retrieves detailed information about a specific worship service, including its ordered setlist and whether there is currently an album linked to it.")
+            description = "Retrieves detailed information about a specific worship service, including its ordered setlist and the UUID of the linked album if it exists.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Worship service found",
                     content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = GetCultoByIdResponse.class))),
