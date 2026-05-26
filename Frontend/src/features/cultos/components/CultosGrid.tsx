@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { SimpleGrid, Container, Title, Text, Pagination, Group, Center, TextInput, Loader } from "@mantine/core";
 import { IconSearch } from "@tabler/icons-react";
 import { useDebouncedValue } from "@mantine/hooks";
@@ -12,10 +12,12 @@ export function CultosGrid() {
   const [activePage, setPage] = useState(1);
   const size = 9; // 9 items per page (3x3 grid)
 
-  // Reset page when search query changes
-  useEffect(() => {
+  const [prevQuery, setPrevQuery] = useState(debouncedQuery);
+
+  if (debouncedQuery !== prevQuery) {
+    setPrevQuery(debouncedQuery);
     setPage(1);
-  }, [debouncedQuery]);
+  }
 
   // API pages are 0-indexed, so we pass activePage - 1
   const { data, isLoading, isFetching } = useCultos(activePage - 1, size, debouncedQuery);

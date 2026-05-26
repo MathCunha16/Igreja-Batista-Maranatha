@@ -258,7 +258,7 @@ function EditAlbumForm({ albumId }: { albumId: string }) {
           onClose={() => setCropperOpened(false)}
           imageSrc={imageToCrop}
           fileName={originalFileName}
-          title="Ajustar nova capa do album"
+          title="Ajustar nova capa do álbum"
           onCropComplete={handleCropComplete}
         />
       )}

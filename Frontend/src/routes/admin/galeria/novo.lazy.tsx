@@ -204,7 +204,7 @@ function AdminGaleriaNovoPage() {
           onClose={() => setCropperOpened(false)}
           imageSrc={imageToCrop}
           fileName={originalFileName}
-          title="Ajustar capa do album"
+          title="Ajustar capa do álbum"
           onCropComplete={handleCropComplete}
         />
       )}
