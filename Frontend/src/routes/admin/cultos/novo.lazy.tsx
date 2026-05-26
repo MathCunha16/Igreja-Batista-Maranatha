@@ -38,6 +38,18 @@ function AdminCultosNovoPage() {
       date: (value) => (!value ? 'A data é obrigatória' : null),
       preacherName: (value) => (!value ? 'O nome do preletor é obrigatório' : null),
       description: (value) => (value.length < 10 ? 'A descrição deve ter no mínimo 10 caracteres' : null),
+      youtubeVideoUrl: (value, values) => {
+        if (!value && !values.file) {
+          return 'Você deve fornecer o link do YouTube ou uma thumbnail personalizada.';
+        }
+        return null;
+      },
+      file: (value, values) => {
+        if (!value && !values.youtubeVideoUrl) {
+          return 'Você deve fornecer uma thumbnail personalizada ou o link do YouTube.';
+        }
+        return null;
+      },
     },
   });
 
@@ -144,12 +156,14 @@ function AdminCultosNovoPage() {
               required
               label="Descrição / Mensagem"
               placeholder="Descreva sobre o que foi a mensagem do culto"
+              autosize
               minRows={4}
               {...form.getInputProps('description')}
             />
 
             <TextInput
-              label="Link do Vídeo no YouTube (Opcional)"
+              label="Link do Vídeo no YouTube"
+              description="Obrigatório se não enviar uma thumbnail personalizada. Se ambos forem fornecidos, o vídeo é vinculado mas a thumbnail personalizada será usada como capa nas listagens."
               placeholder="https://youtube.com/watch?v=..."
               {...form.getInputProps('youtubeVideoUrl')}
             />
@@ -166,7 +180,8 @@ function AdminCultosNovoPage() {
             />
 
             <FileInput
-              label="Thumbnail Personalizada (Opcional)"
+              label="Thumbnail Personalizada"
+              description="Obrigatória se não informar o link do YouTube. Se ambos forem fornecidos, esta imagem será usada como capa nas listagens."
               placeholder="Clique para selecionar uma imagem"
               leftSection={<IconUpload size={16} />}
               accept="image/png,image/jpeg"

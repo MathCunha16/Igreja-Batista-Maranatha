@@ -58,12 +58,19 @@ export const AdminEditEvent: React.FC<{ eventId: string }> = ({ eventId }) => {
   };
 
   const handleSubmit = (values: typeof form.values) => {
+    const formatLocalDatetime = (val: string) => {
+      if (val && val.length === 16) {
+        return `${val}:00`;
+      }
+      return val;
+    };
+
     const payload = {
       title: values.title,
       description: values.description,
       location: values.location,
-      startDate: new Date(values.startDate).toISOString(),
-      endDate: new Date(values.endDate).toISOString(),
+      startDate: formatLocalDatetime(values.startDate),
+      endDate: formatLocalDatetime(values.endDate),
     };
 
     updateMutation.mutate({ eventId, request: payload, file }, {

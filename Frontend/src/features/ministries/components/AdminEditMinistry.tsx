@@ -153,6 +153,7 @@ export const AdminEditMinistry: React.FC<Props> = ({ ministryId }) => {
           placeholder="Descreva o propósito do ministério"
           mb="md"
           withAsterisk
+          autosize
           minRows={4}
           {...form.getInputProps('description')}
         />

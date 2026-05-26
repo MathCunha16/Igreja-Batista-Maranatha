@@ -143,6 +143,7 @@ function AdminGaleriaNovoPage() {
             <Textarea
               label="Descrição (Opcional)"
               placeholder="Descreva o conteúdo do álbum"
+              autosize
               minRows={3}
               {...form.getInputProps("description")}
             />
