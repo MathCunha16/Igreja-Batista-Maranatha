@@ -10,17 +10,17 @@ import org.springframework.validation.annotation.Validated;
 @ConfigurationProperties(prefix = "app.n8n")
 public class N8nProperties {
 
-    @NotBlank(message = "The webhook url must be provided in application.yml")
-    private String webhookUrl;
+    @NotBlank(message = "The n8n webhook url must be provided in application.yml")
+    private String n8nWebhookUrl;
 
     private String n8nPhotoExtractorSecret;
 
-    public String getWebhookUrl() {
-        return webhookUrl;
+    public String getN8nWebhookUrl() {
+        return n8nWebhookUrl;
     }
 
-    public void setWebhookUrl(String webhookUrl) {
-        this.webhookUrl = webhookUrl;
+    public void setN8nWebhookUrl(String webhookUrl) {
+        this.n8nWebhookUrl = webhookUrl;
     }
 
     public String getN8nPhotoExtractorSecret() {

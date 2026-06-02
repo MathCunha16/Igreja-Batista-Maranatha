@@ -23,7 +23,7 @@ public class N8nPhotoImporterAdapter implements ImportPhotosNotifierPort {
     @Override
     public void notifyImport(UUID albumId, String googlePhotosUrl, UUID adminId) {
         webClient.post()
-                .uri(n8nProperties.getWebhookUrl() + "/photo-extract")
+                .uri(n8nProperties.getN8nWebhookUrl() + "/webhook/photo-extract")
                 .accept(MediaType.APPLICATION_JSON)
                 .bodyValue(new N8nPhotoExtractRequest(albumId, googlePhotosUrl, adminId))
                 .header("maranatha-api-token", n8nProperties.getN8nPhotoExtractorSecret())
