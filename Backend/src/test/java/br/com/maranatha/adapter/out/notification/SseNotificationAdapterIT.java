@@ -70,6 +70,27 @@ class SseNotificationAdapterIT extends BaseIntegrationTest {
     }
 
     @Test
+    @DisplayName("Should complete existing emitter when creating a new emitter for the same user")
+    void shouldCompleteExistingEmitterWhenCreatingNewEmitter() throws Exception {
+        UUID userId = UUID.randomUUID();
+        
+        // Mock existing emitter
+        SseEmitter mockExistingEmitter = mock(SseEmitter.class);
+        getEmittersMap().put(userId, mockExistingEmitter);
+
+        // Call createSseEmitter (which should complete the existing one)
+        SseEmitter newEmitter = sseNotificationAdapter.createSseEmitter(userId);
+
+        // Verify existing emitter was completed
+        verify(mockExistingEmitter).complete();
+
+        // Verify map now has the new emitter
+        Map<UUID, SseEmitter> emitters = getEmittersMap();
+        assertTrue(emitters.containsKey(userId));
+        assertSame(newEmitter, emitters.get(userId));
+    }
+
+    @Test
     @DisplayName("Should invoke callbacks to clean up emitters map on completion, timeout, and error")
     void shouldCleanUpEmittersMapOnCallbacks() throws Exception {
         UUID userId = UUID.randomUUID();
@@ -99,6 +120,31 @@ class SseNotificationAdapterIT extends BaseIntegrationTest {
         assertNotNull(errorCallback);
         errorCallback.accept(new RuntimeException("Connection error"));
         assertFalse(emitters.containsKey(userId));
+    }
+
+    @Test
+    @DisplayName("Should not remove new emitter when old emitter callback is fired")
+    void shouldNotRemoveNewEmitterWhenOldEmitterCallbackFires() throws Exception {
+        UUID userId = UUID.randomUUID();
+        
+        // Create first emitter (old) and get its callback
+        SseEmitter oldEmitter = sseNotificationAdapter.createSseEmitter(userId);
+        Runnable oldCompletionCallback = getCompletionCallback(oldEmitter);
+        assertNotNull(oldCompletionCallback);
+
+        // Create second emitter (new) which replaces the old one
+        SseEmitter newEmitter = sseNotificationAdapter.createSseEmitter(userId);
+        
+        Map<UUID, SseEmitter> emitters = getEmittersMap();
+        assertTrue(emitters.containsKey(userId));
+        assertSame(newEmitter, emitters.get(userId));
+
+        // Trigger old emitter's completion callback
+        oldCompletionCallback.run();
+
+        // The map should still contain the new emitter
+        assertTrue(emitters.containsKey(userId));
+        assertSame(newEmitter, emitters.get(userId));
     }
 
     @Test

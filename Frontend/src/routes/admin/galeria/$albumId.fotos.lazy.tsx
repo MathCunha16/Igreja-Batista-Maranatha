@@ -17,6 +17,7 @@ import {
   ScrollArea,
   SimpleGrid,
   Stack,
+  Tabs,
   Text,
   TextInput,
   Textarea,
@@ -25,10 +26,12 @@ import {
 import { useDisclosure } from "@mantine/hooks";
 import {
   IconArrowLeft,
+  IconBrandGoogle,
   IconCalendar,
   IconCheck,
   IconEdit,
   IconExternalLink,
+  IconPhoto,
   IconPhotoPlus,
   IconTrash,
   IconUpload,
@@ -38,6 +41,7 @@ import { notifications } from "@mantine/notifications";
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { albumsApi } from "@/features/albums/api/albumsApi";
 import { useAlbumPhotos } from "@/features/albums/hooks/useAlbums";
+import { usePhotoImportSse } from "@/features/albums/hooks/usePhotoImportSse";
 import type { CreatePhotoRequest, PhotoViewResponse } from "@/features/albums/types";
 
 interface PendingPhotoItem {
@@ -175,6 +179,73 @@ function AlbumPhotosManager({ albumId }: { albumId: string }) {
     null,
   );
   const [photoToDelete, setPhotoToDelete] = useState<PhotoViewResponse | null>(null);
+
+  const [activeTab, setActiveTab] = useState<string>("manual");
+  const [googlePhotosUrl, setGooglePhotosUrl] = useState("");
+  const [isImporting, setIsImporting] = useState(false);
+  const [importStatus, setImportStatus] = useState<"idle" | "processing" | "success" | "error">("idle");
+
+  const handleImportFinished = useCallback((status: string, errorMessage?: string | null) => {
+    setIsImporting(false);
+    
+    queryClient.invalidateQueries({ queryKey: ["albums", albumId, "photos"] });
+    queryClient.invalidateQueries({ queryKey: ["albums", albumId] });
+
+    const isSuccess = ["SUCCESS", "COMPLETED", "FINISHED"].includes(status.toUpperCase());
+    
+    if (isSuccess) {
+      setImportStatus("success");
+      setGooglePhotosUrl("");
+      notifications.show({
+        title: "Importação concluída!",
+        message: "As fotos do Google Photos foram importadas com sucesso.",
+        color: "green",
+      });
+    } else {
+      setImportStatus("error");
+      notifications.show({
+        title: "Erro na importação",
+        message: errorMessage || "Ocorreu uma falha ao importar fotos do Google Photos.",
+        color: "red",
+      });
+    }
+  }, [albumId, queryClient]);
+
+  usePhotoImportSse(albumId, handleImportFinished);
+
+  const importMutation = useMutation({
+    mutationFn: () => albumsApi.importGooglePhotos(albumId, { googlePhotosUrl }),
+    onSuccess: () => {
+      setIsImporting(true);
+      setImportStatus("processing");
+      notifications.show({
+        title: "Importação iniciada",
+        message: "Processo iniciado. Por favor, permaneça nesta página até ser notificado de que o envio foi concluído.",
+        color: "blue",
+        autoClose: 10000,
+      });
+    },
+    onError: (error: Error) => {
+      setIsImporting(false);
+      setImportStatus("error");
+      notifications.show({
+        title: "Erro ao iniciar importação",
+        message: error.message || "Verifique o link e tente novamente.",
+        color: "red",
+      });
+    },
+  });
+
+  const isValidGooglePhotosUrl = useMemo(() => {
+    if (!googlePhotosUrl) return false;
+    try {
+      const urlObj = new URL(googlePhotosUrl);
+      return urlObj.hostname === "photos.app.goo.gl" || urlObj.hostname.endsWith("photos.google.com");
+    } catch {
+      return false;
+    }
+  }, [googlePhotosUrl]);
+
 
   const revokePreview = useCallback((previewUrl: string) => {
     URL.revokeObjectURL(previewUrl);
@@ -503,118 +574,204 @@ function AlbumPhotosManager({ albumId }: { albumId: string }) {
             </Paper>
           </SimpleGrid>
 
-          <Group justify="space-between" align="center">
-            <FileButton
-              onChange={(files) => appendFiles(files ? (Array.isArray(files) ? files : [files]) : [])}
-              accept="image/png,image/jpeg"
-              multiple
-            >
-              {(props) => (
-                <Button
-                  {...props}
-                  leftSection={<IconPhotoPlus size={16} />}
-                  color="vibe-purple"
-                  radius="md"
-                >
-                  Selecionar imagens
-                </Button>
-              )}
-            </FileButton>
+            <Tabs value={activeTab} onChange={(val) => val && setActiveTab(val)} color="vibe-purple" variant="outline" radius="lg">
+              <Tabs.List mb="lg">
+                <Tabs.Tab value="manual" leftSection={<IconPhoto size={16} />}>
+                  Upload Manual
+                </Tabs.Tab>
+                <Tabs.Tab value="google" leftSection={<IconBrandGoogle size={16} />}>
+                  Importar do Google Photos
+                </Tabs.Tab>
+              </Tabs.List>
 
-            <Group gap="sm">
-              {pendingPhotos.length > 0 && (
-                <Button variant="subtle" color="gray" onClick={clearPendingPhotos}>
-                  Limpar selecao
-                </Button>
-              )}
-              <Button
-                leftSection={<IconUpload size={16} />}
-                color="vibe-purple"
-                disabled={pendingPhotos.length === 0}
-                onClick={openConfirm}
-              >
-                Confirmar envio ({pendingPhotos.length})
-              </Button>
-            </Group>
-          </Group>
+              <Tabs.Panel value="manual">
+                <Stack gap="lg">
+                  <Group justify="space-between" align="center">
+                    <FileButton
+                      onChange={(files) => appendFiles(files ? (Array.isArray(files) ? files : [files]) : [])}
+                      accept="image/png,image/jpeg"
+                      multiple
+                    >
+                      {(props) => (
+                        <Button
+                          {...props}
+                          leftSection={<IconPhotoPlus size={16} />}
+                          color="vibe-purple"
+                          radius="md"
+                        >
+                          Selecionar imagens
+                        </Button>
+                      )}
+                    </FileButton>
 
-          {pendingPhotos.length === 0 ? (
-            <Paper p="xl" radius="lg" bg="dark.6" withBorder>
-              <Text c="dimmed" ta="center">
-                Nenhuma imagem selecionada ainda. Escolha as fotos para revisar antes do envio.
-              </Text>
-            </Paper>
-          ) : (
-            <SimpleGrid cols={{ base: 1, md: 2 }} spacing="lg">
-              {pendingPhotos.map((item, index) => (
-                <Card key={item.id} radius="lg" bg="dark.6" withBorder padding="md">
-                  <Card.Section>
-                    <Image src={item.previewUrl} alt={item.file.name} h={220} fit="cover" />
-                  </Card.Section>
-
-                  <Stack gap="sm" mt="md">
-                    <Group justify="space-between" align="flex-start" wrap="nowrap">
-                      <div>
-                        <Text c="white" fw={600} lineClamp={1}>
-                          {index + 1}. {item.file.name}
-                        </Text>
-                        <Text c="dimmed" size="sm">
-                          {(item.file.size / 1024 / 1024).toFixed(2)} MB
-                        </Text>
-                      </div>
-                      <ActionIcon
-                        variant="subtle"
-                        color="red"
-                        aria-label={`Remover ${item.file.name}`}
-                        onClick={() => removePendingPhoto(item.id)}
+                    <Group gap="sm">
+                      {pendingPhotos.length > 0 && (
+                        <Button variant="subtle" color="gray" onClick={clearPendingPhotos}>
+                          Limpar seleção
+                        </Button>
+                      )}
+                      <Button
+                        leftSection={<IconUpload size={16} />}
+                        color="vibe-purple"
+                        disabled={pendingPhotos.length === 0}
+                        onClick={openConfirm}
                       >
-                        <IconTrash size={16} />
-                      </ActionIcon>
+                        Confirmar envio ({pendingPhotos.length})
+                      </Button>
                     </Group>
+                  </Group>
 
-                    <TextInput
-                      label="Legenda opcional"
-                      placeholder="Ex: Momento da oracao final"
-                      value={item.caption}
-                      onChange={(event) => updateCaption(item.id, event.currentTarget.value)}
-                      maxLength={180}
-                    />
-                  </Stack>
-                </Card>
-              ))}
-            </SimpleGrid>
-          )}
-
-          {uploadProgress && (
-            <Paper p="md" radius="lg" bg="dark.6" withBorder>
-              <Stack gap="xs">
-                <Group justify="space-between">
-                  <Text c="white" fw={600}>
-                    Progresso do envio
-                  </Text>
-                  <Text c="dimmed" size="sm">
-                    {uploadProgress.completed}/{uploadProgress.total}
-                  </Text>
-                </Group>
-                <Progress value={progressPercent} color="vibe-purple" radius="xl" />
-                <Text c="dimmed" size="sm">
-                  {uploadProgress.currentFileName
-                    ? `Enviando agora: ${uploadProgress.currentFileName}`
-                    : "Lote finalizado."}
-                </Text>
-
-                {uploadProgress.failed.length > 0 && (
-                  <Stack gap={4} mt="xs">
-                    {uploadProgress.failed.map((failure) => (
-                      <Text key={`${failure.index}-${failure.fileName}`} c="red.3" size="sm">
-                        {failure.fileName}: {failure.message}
+                  {pendingPhotos.length === 0 ? (
+                    <Paper p="xl" radius="lg" bg="dark.6" withBorder>
+                      <Text c="dimmed" ta="center">
+                        Nenhuma imagem selecionada ainda. Escolha as fotos para revisar antes do envio.
                       </Text>
-                    ))}
-                  </Stack>
-                )}
-              </Stack>
-            </Paper>
-          )}
+                    </Paper>
+                  ) : (
+                    <SimpleGrid cols={{ base: 1, md: 2 }} spacing="lg">
+                      {pendingPhotos.map((item, index) => (
+                        <Card key={item.id} radius="lg" bg="dark.6" withBorder padding="md">
+                          <Card.Section>
+                            <Image src={item.previewUrl} alt={item.file.name} h={220} fit="cover" />
+                          </Card.Section>
+
+                          <Stack gap="sm" mt="md">
+                            <Group justify="space-between" align="flex-start" wrap="nowrap">
+                              <div>
+                                <Text c="white" fw={600} lineClamp={1}>
+                                  {index + 1}. {item.file.name}
+                                </Text>
+                                <Text c="dimmed" size="sm">
+                                  {(item.file.size / 1024 / 1024).toFixed(2)} MB
+                                </Text>
+                              </div>
+                              <ActionIcon
+                                variant="subtle"
+                                color="red"
+                                aria-label={`Remover ${item.file.name}`}
+                                onClick={() => removePendingPhoto(item.id)}
+                              >
+                                <IconTrash size={16} />
+                              </ActionIcon>
+                            </Group>
+
+                            <TextInput
+                              label="Legenda opcional"
+                              placeholder="Ex: Momento da oração final"
+                              value={item.caption}
+                              onChange={(event) => updateCaption(item.id, event.currentTarget.value)}
+                              maxLength={180}
+                            />
+                          </Stack>
+                        </Card>
+                      ))}
+                    </SimpleGrid>
+                  )}
+
+                  {uploadProgress && (
+                    <Paper p="md" radius="lg" bg="dark.6" withBorder>
+                      <Stack gap="xs">
+                        <Group justify="space-between">
+                          <Text c="white" fw={600}>
+                            Progresso do envio
+                          </Text>
+                          <Text c="dimmed" size="sm">
+                            {uploadProgress.completed}/{uploadProgress.total}
+                          </Text>
+                        </Group>
+                        <Progress value={progressPercent} color="vibe-purple" radius="xl" />
+                        <Text c="dimmed" size="sm">
+                          {uploadProgress.currentFileName
+                            ? `Enviando agora: ${uploadProgress.currentFileName}`
+                            : "Lote finalizado."}
+                        </Text>
+
+                        {uploadProgress.failed.length > 0 && (
+                          <Stack gap={4} mt="xs">
+                            {uploadProgress.failed.map((failure) => (
+                              <Text key={`${failure.index}-${failure.fileName}`} c="red.3" size="sm">
+                                {failure.fileName}: {failure.message}
+                              </Text>
+                            ))}
+                          </Stack>
+                        )}
+                      </Stack>
+                    </Paper>
+                  )}
+                </Stack>
+              </Tabs.Panel>
+
+              <Tabs.Panel value="google">
+                <Stack gap="lg">
+                  <Alert
+                    title="Importação Automática via Google Photos"
+                    color="vibe-purple"
+                    variant="light"
+                    radius="lg"
+                    icon={<IconBrandGoogle size={20} />}
+                  >
+                    <Text size="sm">
+                      Esta ferramenta permite povoar o álbum do site utilizando apenas o link de compartilhamento público de um álbum do Google Photos. O processo roda de forma assíncrona, e você deve permanecer nesta página para ser notificado da conclusão.
+                    </Text>
+                  </Alert>
+
+                  <Group align="flex-end" wrap="nowrap">
+                    <TextInput
+                      style={{ flexGrow: 1 }}
+                      label="Link do álbum do Google Photos"
+                      placeholder="https://photos.app.goo.gl/... ou https://photos.google.com/share/..."
+                      value={googlePhotosUrl}
+                      onChange={(e) => setGooglePhotosUrl(e.currentTarget.value)}
+                      disabled={isImporting}
+                      error={
+                        googlePhotosUrl && !isValidGooglePhotosUrl
+                          ? "Por favor, insira um link válido do Google Photos (photos.app.goo.gl ou photos.google.com)"
+                          : null
+                      }
+                    />
+                    <Button
+                      onClick={() => importMutation.mutate()}
+                      disabled={!isValidGooglePhotosUrl || isImporting}
+                      loading={importMutation.isPending}
+                      color="vibe-purple"
+                    >
+                      Importar Fotos
+                    </Button>
+                  </Group>
+
+                  {isImporting && (
+                    <Paper p="xl" radius="lg" bg="dark.6" withBorder>
+                      <Stack align="center" gap="md">
+                        <Loader size="md" color="vibe-purple" />
+                        <Text fw={600} c="white" ta="center">
+                          Importação em andamento...
+                        </Text>
+                        <Text size="sm" c="dimmed" ta="center" maw={500}>
+                          As fotos estão sendo baixadas e adicionadas ao álbum. Por favor, permaneça nesta página até que o processo seja concluído e você seja notificado.
+                        </Text>
+                        <Progress value={100} animated color="vibe-purple" w="100%" />
+                      </Stack>
+                    </Paper>
+                  )}
+
+                  {!isImporting && importStatus === "success" && (
+                    <Alert title="Sucesso" color="green" radius="lg" variant="light" icon={<IconCheck size={20} />}>
+                      <Text size="sm">
+                        O último lote do Google Photos foi importado com sucesso! As fotos foram atualizadas abaixo.
+                      </Text>
+                    </Alert>
+                  )}
+
+                  {!isImporting && importStatus === "error" && (
+                    <Alert title="Ocorreu um problema" color="red" radius="lg" variant="light" icon={<IconX size={20} />}>
+                      <Text size="sm">
+                        A importação falhou ou foi interrompida. Por favor, verifique o link do Google Photos e tente novamente.
+                      </Text>
+                    </Alert>
+                  )}
+                </Stack>
+              </Tabs.Panel>
+            </Tabs>
         </Stack>
       </Paper>
 

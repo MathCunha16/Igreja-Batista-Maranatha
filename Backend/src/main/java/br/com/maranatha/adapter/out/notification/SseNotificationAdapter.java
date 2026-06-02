@@ -21,23 +21,27 @@ public class SseNotificationAdapter implements NotificationPort {
 
     @Override
     public SseEmitter createSseEmitter(UUID userId) {
+        SseEmitter existingEmitter = emitters.get(userId);
+        if (existingEmitter != null) {
+            existingEmitter.complete();
+            emitters.remove(userId);
+        }
+
         SseEmitter emitter = new SseEmitter(TIMEOUT);
 
         try {
             emitter.send(SseEmitter.event().name("connect").data("connected"));
         } catch (IOException e) {
-            // If fails in initial connection, discard the emitter
             return emitter;
         }
 
-        emitter.onCompletion(() -> emitters.remove(userId));
-        emitter.onTimeout(() -> emitters.remove(userId));
-        emitter.onError(t -> emitters.remove(userId));
+        emitter.onCompletion(() -> emitters.remove(userId, emitter));
+        emitter.onTimeout(() -> emitters.remove(userId, emitter));
+        emitter.onError(t -> emitters.remove(userId, emitter));
 
         emitters.put(userId, emitter);
 
         return emitter;
-
     }
 
     @Override
@@ -51,14 +55,19 @@ public class SseNotificationAdapter implements NotificationPort {
                                 .name(notificationEvent.type())
                                 .data(notificationEvent)
                 );
-                emitter.complete();
 
-            } catch (IOException e) {
-                emitter.completeWithError(e);
+            } catch (Exception e) {
+                logger.warn("Fail trying to send SSE notification to User: {}: {}", userId, e.getMessage());
+                try {
+                    emitter.completeWithError(e);
+                } catch (Exception ex) {
+                    // Ignores an exception for a broken channel
+                }
                 emitters.remove(userId);
             }
         } else {
             logger.warn("User {} not found in the emitters map", userId);
         }
     }
+
 }

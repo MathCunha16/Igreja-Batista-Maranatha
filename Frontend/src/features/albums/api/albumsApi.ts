@@ -6,6 +6,7 @@ import type {
   PhotoViewResponse,
   CreateAlbumRequest,
   CreatePhotoRequest,
+  ImportGooglePhotosRequest,
 } from "../types";
 
 export const albumsApi = {
@@ -176,5 +177,12 @@ export const albumsApi = {
 
   deletePhoto: async (photoId: string): Promise<void> => {
     await api.delete(`/albums/photos/${photoId}`);
+  },
+
+  importGooglePhotos: async (
+    albumId: string,
+    request: ImportGooglePhotosRequest,
+  ): Promise<void> => {
+    await api.post(`/albums/${albumId}/import-google-photos`, request);
   },
 };
