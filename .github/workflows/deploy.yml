@@ -31,10 +31,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Copy files to VPS (SCP)
-        uses: appleboy/scp-action@v1.0.1  
+        uses: appleboy/scp-action@v1.0.0
         with:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USER }}
@@ -43,18 +43,16 @@ jobs:
           source: "docker-compose.yml,Backend/,Frontend/"
           target: "/opt/maranatha"
           overwrite: true
-    
+
       - name: Running Docker Compose (SSH)
-        uses: appleboy/ssh-action@v1.0.3 
+        uses: appleboy/ssh-action@v1.0.0
         with:
           host: ${{ secrets.VPS_HOST }}
           username: ${{ secrets.VPS_USER }}
           password: ${{ secrets.VPS_PASSWORD }}
           port: ${{ secrets.VPS_PORT }}
-          command_timeout: 10m
-          script_stop: true
+          command_timeout: 20m
           script: |
             cd /opt/maranatha
-            docker compose down
             docker compose up -d --build
             docker image prune -f
