@@ -15,7 +15,7 @@ public class FileStorageUtil {
     private final StorageProperties storageProperties;
 
     private static final Set<String> ALLOWED_IMAGE_EXTENSIONS = new HashSet<>(
-            Arrays.asList(".png", ".jpg", ".jpeg")
+            Arrays.asList(".png", ".jpg", ".jpeg", ".webp")
     );
 
     private final Logger logger = LoggerFactory.getLogger(FileStorageUtil.class);
@@ -41,7 +41,8 @@ public class FileStorageUtil {
                 extension = ".png";
             } else if (normalizedContentType.contains("jpeg") || normalizedContentType.contains("jpg")) {
                 extension = ".jpg";
-
+            } else if (normalizedContentType.equals("image/webp")) {
+                extension = ".webp";
             }
         }
         // Format: folder/random-uuid.extension
@@ -81,7 +82,7 @@ public class FileStorageUtil {
         // 2. Validate content-type
         if (contentType != null) {
             String ct = contentType.toLowerCase();
-            contentTypeValid = ct.equals("image/png") || ct.contains("jpeg") || ct.contains("jpg");
+            contentTypeValid = ct.equals("image/png") || ct.equals("image/webp") || ct.contains("jpeg") || ct.contains("jpg");
         }
 
         // Allow files with no extension as long as they have a valid image content-type

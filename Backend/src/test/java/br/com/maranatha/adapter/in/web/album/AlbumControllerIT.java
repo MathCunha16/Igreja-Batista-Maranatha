@@ -23,6 +23,13 @@ import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.web.servlet.MockMvc;
 import tools.jackson.databind.json.JsonMapper;
+import br.com.maranatha.adapter.in.web.album.dto.ImportGooglePhotosRequest;
+import br.com.maranatha.adapter.in.web.album.dto.N8nImportCallbackRequest;
+import br.com.maranatha.application.port.out.external.photo.ImportPhotosNotifierPort;
+import br.com.maranatha.application.port.out.notification.NotificationPort;
+import br.com.maranatha.application.port.out.notification.dto.NotificationEvent;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import static org.mockito.Mockito.verify;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -42,6 +49,12 @@ class AlbumControllerIT extends BaseIntegrationTest {
 
     @Autowired
     private JsonMapper jsonMapper;
+
+    @MockitoBean
+    private ImportPhotosNotifierPort importPhotosNotifierPort;
+
+    @MockitoBean
+    private NotificationPort notificationPort;
 
     @Autowired
     private SpringDataAlbumRepository albumRepository;
@@ -471,6 +484,134 @@ class AlbumControllerIT extends BaseIntegrationTest {
         AlbumEntity album = createAndSaveAlbumEntity("Delete Album", null, null);
 
         mockMvc.perform(delete("/api/v1/albums/{id}", album.getId())
+                        .with(jwt().jwt(builder -> builder
+                                .subject(member.getId().toString())
+                                .claim("scope", "MEMBER"))))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @DisplayName("Should import Google Photos successfully (Admin Only)")
+    void shouldImportGooglePhotosSuccessfully() throws Exception {
+        User admin = createAndSaveUser("Admin", "album-import-admin@test.com", UserRole.ADMIN);
+        AlbumEntity album = createAndSaveAlbumEntity("Import Album", null, null);
+        ImportGooglePhotosRequest request = new ImportGooglePhotosRequest("https://photos.google.com/share/some-album");
+
+        mockMvc.perform(post("/api/v1/albums/{albumId}/import-google-photos", album.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(jsonMapper.writeValueAsString(request))
+                        .with(jwt().jwt(builder -> builder
+                                .subject(admin.getId().toString())
+                                .claim("scope", "ADMIN"))))
+                .andExpect(status().isAccepted());
+
+        verify(importPhotosNotifierPort).notifyImport(
+                album.getId(),
+                "https://photos.google.com/share/some-album",
+                admin.getId()
+        );
+    }
+
+    @Test
+    @DisplayName("Should return 400 Bad Request when importing with invalid Google Photos URL")
+    void shouldReturn400WhenImportingWithInvalidUrl() throws Exception {
+        User admin = createAndSaveUser("Admin", "album-import-invalid-url@test.com", UserRole.ADMIN);
+        AlbumEntity album = createAndSaveAlbumEntity("Import Album", null, null);
+        ImportGooglePhotosRequest request = new ImportGooglePhotosRequest("invalid-url");
+
+        mockMvc.perform(post("/api/v1/albums/{albumId}/import-google-photos", album.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(jsonMapper.writeValueAsString(request))
+                        .with(jwt().jwt(builder -> builder
+                                .subject(admin.getId().toString())
+                                .claim("scope", "ADMIN"))))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("Should return 404 Not Found when importing Google Photos for non-existent album")
+    void shouldReturn404WhenImportingForNonExistentAlbum() throws Exception {
+        User admin = createAndSaveUser("Admin", "album-import-non-existent@test.com", UserRole.ADMIN);
+        UUID nonExistentId = UUID.randomUUID();
+        ImportGooglePhotosRequest request = new ImportGooglePhotosRequest("https://photos.google.com/share/some-album");
+
+        mockMvc.perform(post("/api/v1/albums/{albumId}/import-google-photos", nonExistentId)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(jsonMapper.writeValueAsString(request))
+                        .with(jwt().jwt(builder -> builder
+                                .subject(admin.getId().toString())
+                                .claim("scope", "ADMIN"))))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @DisplayName("Should return 403 Forbidden when non-admin tries to import Google Photos")
+    void shouldReturn403WhenNonAdminImportsGooglePhotos() throws Exception {
+        User member = createAndSaveUser("Member", "album-import-member@test.com", UserRole.MEMBER);
+        AlbumEntity album = createAndSaveAlbumEntity("Import Album", null, null);
+        ImportGooglePhotosRequest request = new ImportGooglePhotosRequest("https://photos.google.com/share/some-album");
+
+        mockMvc.perform(post("/api/v1/albums/{albumId}/import-google-photos", album.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(jsonMapper.writeValueAsString(request))
+                        .with(jwt().jwt(builder -> builder
+                                .subject(member.getId().toString())
+                                .claim("scope", "MEMBER"))))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @DisplayName("Should process import callback successfully with SUCCESS status")
+    void shouldProcessImportCallbackWithSuccess() throws Exception {
+        User admin = createAndSaveUser("Admin", "album-callback-admin@test.com", UserRole.ADMIN);
+        UUID albumId = UUID.randomUUID();
+        N8nImportCallbackRequest request = new N8nImportCallbackRequest(albumId, admin.getId(), "SUCCESS", null);
+
+        mockMvc.perform(post("/api/v1/albums/import-callback")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(jsonMapper.writeValueAsString(request))
+                        .with(jwt().jwt(builder -> builder
+                                .subject(admin.getId().toString())
+                                .claim("scope", "ADMIN"))))
+                .andExpect(status().isOk());
+
+        verify(notificationPort).sendNotification(
+                admin.getId(),
+                new NotificationEvent("IMPORT_STATUS", "SUCCESS", albumId, "The Album was Imported Successfully!")
+        );
+    }
+
+    @Test
+    @DisplayName("Should process import callback successfully with FAILED status")
+    void shouldProcessImportCallbackWithFailure() throws Exception {
+        User admin = createAndSaveUser("Admin", "album-callback-admin-fail@test.com", UserRole.ADMIN);
+        UUID albumId = UUID.randomUUID();
+        N8nImportCallbackRequest request = new N8nImportCallbackRequest(albumId, admin.getId(), "FAILED", "Error scraping photos");
+
+        mockMvc.perform(post("/api/v1/albums/import-callback")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(jsonMapper.writeValueAsString(request))
+                        .with(jwt().jwt(builder -> builder
+                                .subject(admin.getId().toString())
+                                .claim("scope", "ADMIN"))))
+                .andExpect(status().isOk());
+
+        verify(notificationPort).sendNotification(
+                admin.getId(),
+                new NotificationEvent("IMPORT_STATUS", "FAILED", albumId, "Error scraping photos")
+        );
+    }
+
+    @Test
+    @DisplayName("Should return 403 Forbidden when non-admin calls import callback")
+    void shouldReturn403WhenNonAdminCallsCallback() throws Exception {
+        User member = createAndSaveUser("Member", "album-callback-member@test.com", UserRole.MEMBER);
+        UUID albumId = UUID.randomUUID();
+        N8nImportCallbackRequest request = new N8nImportCallbackRequest(albumId, member.getId(), "SUCCESS", null);
+
+        mockMvc.perform(post("/api/v1/albums/import-callback")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(jsonMapper.writeValueAsString(request))
                         .with(jwt().jwt(builder -> builder
                                 .subject(member.getId().toString())
                                 .claim("scope", "MEMBER"))))

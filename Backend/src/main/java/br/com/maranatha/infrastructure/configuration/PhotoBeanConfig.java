@@ -2,6 +2,8 @@ package br.com.maranatha.infrastructure.configuration;
 
 import br.com.maranatha.application.impl.album.photo.*;
 import br.com.maranatha.application.port.in.album.photo.*;
+import br.com.maranatha.application.port.out.external.photo.ImportPhotosNotifierPort;
+import br.com.maranatha.application.port.out.notification.NotificationPort;
 import br.com.maranatha.application.port.out.persistence.AlbumRepositoryPort;
 import br.com.maranatha.application.port.out.persistence.PhotoRepositoryPort;
 import br.com.maranatha.application.port.out.storage.FileStoragePort;
@@ -40,5 +42,18 @@ public class PhotoBeanConfig {
     @Bean
     public UpdatePhotoCaptionUseCase updatePhotoCaptionUseCase(PhotoRepositoryPort photoRepositoryPort){
         return new UpdatePhotoCaptionImpl(photoRepositoryPort);
+    }
+
+    @Bean
+    public ImportGooglePhotosUseCase importGooglePhotosUseCase(AlbumRepositoryPort albumRepositoryPort, ImportPhotosNotifierPort importPhotosNotifierPort){
+        return new ImportGooglePhotosImpl(
+                albumRepositoryPort,
+                importPhotosNotifierPort
+        );
+    }
+
+    @Bean
+    public ProcessImportCallbackUseCase processImportCallbackUseCase (NotificationPort notificationPort){
+        return new ProcessImportCallbackImpl(notificationPort);
     }
 }

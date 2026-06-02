@@ -4,7 +4,11 @@ import br.com.maranatha.adapter.in.web.album.dto.AlbumViewResponse;
 import br.com.maranatha.adapter.in.web.album.dto.CreateAlbumRequest;
 import br.com.maranatha.adapter.in.web.album.dto.CreatePhotoRequest;
 import br.com.maranatha.adapter.in.web.album.dto.PhotoViewResponse;
+import br.com.maranatha.adapter.in.web.album.dto.ImportGooglePhotosRequest;
+import br.com.maranatha.adapter.in.web.album.dto.N8nImportCallbackRequest;
 import br.com.maranatha.adapter.in.web.exception.ApiErrorResponse;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -172,5 +176,37 @@ public interface AlbumApi {
             @Parameter(description = "Photo ID") @PathVariable UUID photoId,
             @io.swagger.v3.oas.annotations.parameters.RequestBody(description = "Updated caption data", required = true)
             @RequestBody @Valid CreatePhotoRequest updateRequest
+    );
+
+    @Operation(summary = "Import photos from Google Photos", description = "Triggers an asynchronous background process via n8n to import photos from a public shared Google Photos album link.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "202", description = "Import process accepted and started in background"),
+            @ApiResponse(responseCode = "400", description = "Invalid URL or parameters",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class))),
+            @ApiResponse(responseCode = "403", description = "Access denied (ADMIN scope required)",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class))),
+            @ApiResponse(responseCode = "404", description = "Album not found",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class)))
+    })
+    @PostMapping(value = "/{albumId}/import-google-photos", consumes = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<Void> importGooglePhotos(
+            @Parameter(description = "Local Album ID") @PathVariable UUID albumId,
+            @RequestBody @Valid ImportGooglePhotosRequest request,
+            @Parameter(hidden = true) @AuthenticationPrincipal Jwt jwt
+    );
+
+    @Operation(summary = "Callback webhook for Google Photos import", description = "Webhook endpoint called by n8n to report the success or failure of the Google Photos import process.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Callback processed successfully"),
+            @ApiResponse(responseCode = "400", description = "Invalid request body or parameters",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class))),
+            @ApiResponse(responseCode = "403", description = "Access denied (ADMIN scope required)",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class))),
+            @ApiResponse(responseCode = "404", description = "Album or user not found",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class)))
+    })
+    @PostMapping(value = "/import-callback", consumes = MediaType.APPLICATION_JSON_VALUE)
+    ResponseEntity<Void> importCallback(
+            @RequestBody @Valid N8nImportCallbackRequest request
     );
 }
