@@ -54,3 +54,17 @@ export interface CreateAlbumRequest {
 export interface CreatePhotoRequest {
   caption?: string;
 }
+
+/** Payload for importing photos from Google Photos */
+export interface ImportGooglePhotosRequest {
+  googlePhotosUrl: string;
+}
+
+/** Payload for Google Photos import SSE event notifications */
+export interface PhotoImportEvent {
+  albumId: string;
+  adminId?: string;
+  status: string;
+  errorMessage?: string | null;
+}
+

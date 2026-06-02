@@ -143,6 +143,33 @@ class FileStorageUtilTest {
         assertTrue(result.endsWith(".png"));
     }
 
+    @Test
+    @DisplayName("Should generate key using .webp when original filename is .webp")
+    void shouldGenerateKeyFromOriginalFilenameWebpExtension() {
+        String folder = "users";
+        String originalName = "photo.WEBP";
+        String contentType = "image/webp";
+
+        String result = fileStorageUtil.generateUniqueFileKey(folder, originalName, contentType);
+
+        assertNotNull(result);
+        assertTrue(result.startsWith(folder + "/"));
+        assertTrue(result.endsWith(".webp"));
+    }
+
+    @Test
+    @DisplayName("Should fallback to webp extension when content-type is image/webp and filename has no extension")
+    void shouldFallbackToContentTypeWebpWhenNameHasNoExtension() {
+        String folder = "notices";
+        String originalName = "my-file";
+        String contentType = "image/webp";
+
+        String result = fileStorageUtil.generateUniqueFileKey(folder, originalName, contentType);
+
+        assertTrue(result.startsWith(folder + "/"));
+        assertTrue(result.endsWith(".webp"));
+    }
+
     // -----------------------
     // buildPublicUrl TESTS
     // -----------------------
@@ -203,6 +230,7 @@ class FileStorageUtilTest {
         assertTrue(fileStorageUtil.isAllowedImage("photo.jpg", "image/jpeg"));
         assertTrue(fileStorageUtil.isAllowedImage("image.png", "image/png"));
         assertTrue(fileStorageUtil.isAllowedImage("pic.JPEG", "image/jpeg"));
+        assertTrue(fileStorageUtil.isAllowedImage("photo.webp", "image/webp"));
     }
 
     @Test
@@ -210,6 +238,7 @@ class FileStorageUtilTest {
     void shouldAllowWhenNoExtensionButValidContentType() {
         assertTrue(fileStorageUtil.isAllowedImage("file", "image/png"));
         assertTrue(fileStorageUtil.isAllowedImage("file", "image/jpeg"));
+        assertTrue(fileStorageUtil.isAllowedImage("file", "image/webp"));
     }
 
     @Test

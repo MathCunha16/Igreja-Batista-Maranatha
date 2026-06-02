@@ -1,12 +1,10 @@
 package br.com.maranatha.adapter.in.web.album;
 
-import br.com.maranatha.adapter.in.web.album.dto.AlbumViewResponse;
-import br.com.maranatha.adapter.in.web.album.dto.CreateAlbumRequest;
-import br.com.maranatha.adapter.in.web.album.dto.CreatePhotoRequest;
-import br.com.maranatha.adapter.in.web.album.dto.PhotoViewResponse;
+import br.com.maranatha.adapter.in.web.album.dto.*;
 import br.com.maranatha.application.exception.FileUploadException;
 import br.com.maranatha.application.port.in.album.CreateAlbumCommand;
 import br.com.maranatha.application.port.in.album.photo.CreatePhotoCommand;
+import br.com.maranatha.application.port.in.album.photo.ProcessImportCallbackCommand;
 import br.com.maranatha.domain.model.Album;
 import br.com.maranatha.domain.model.Photo;
 import org.mapstruct.Mapper;
@@ -22,6 +20,8 @@ public interface AlbumWebMapper {
     AlbumViewResponse toResponse(Album album);
 
     PhotoViewResponse toPhotoResponse(Photo photo);
+
+    ProcessImportCallbackCommand toProcessImportCallbackCommand(N8nImportCallbackRequest request);
 
     default CreateAlbumCommand toCommand(CreateAlbumRequest request, MultipartFile file) {
         try {

@@ -92,10 +92,40 @@ services:
     networks:
       - maranatha-network
   
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: maranatha-n8n
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      - FRONTEND_URL=${FRONTEND_URL}
+      - BACKEND_URL=${BACKEND_URL}
+      - N8N_PHOTO_EXTRACTOR_SECRET=${N8N_PHOTO_EXTRACTOR_SECRET}
+      - IBM_ACCOUNT_EMAIL=${IBM_ACCOUNT_EMAIL}
+      - IBM_ACCOUNT_PASSWORD=${IBM_ACCOUNT_PASSWORD}
+      - N8N_BLOCK_ENV_ACCESS_IN_NODE=false
+      - WEBHOOK_URL=${WEBHOOK_URL}
+      - N8N_ENCRYPTION_KEY=${N8N_ENCRYPTION_KEY}
+      - DB_TYPE=postgresdb
+      - DB_POSTGRESDB_HOST=postgres
+      - DB_POSTGRESDB_PORT=5432
+      - DB_POSTGRESDB_DATABASE=n8n_db
+      - DB_POSTGRESDB_USER=${DB_USER}
+      - DB_POSTGRESDB_PASSWORD=${DB_PASSWORD}
+      - TZ=America/Sao_Paulo
+    volumes:
+      - n8n-data:/home/node/.n8n
+    networks:
+      - maranatha-network
+
   nginx-proxy-manager:
     image: jc21/nginx-proxy-manager:latest
     container_name: maranatha-nginx-proxy-manager
     restart: unless-stopped
+    environment:
+      - TZ: America/Sao_Paulo
     ports:
       - "80:80"
       - "443:443"
@@ -109,6 +139,7 @@ services:
 volumes:
   pg-maranatha:
   minio-data:
+  n8n-data:
   npm_data:
   npm_letsencrypt:
   
