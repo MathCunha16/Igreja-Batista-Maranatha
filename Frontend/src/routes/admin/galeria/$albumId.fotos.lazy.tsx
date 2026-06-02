@@ -211,13 +211,14 @@ function AlbumPhotosManager({ albumId }: { albumId: string }) {
     }
   }, [albumId, queryClient]);
 
-  usePhotoImportSse(albumId, handleImportFinished);
+  const { reconnect } = usePhotoImportSse(albumId, handleImportFinished);
 
   const importMutation = useMutation({
     mutationFn: () => albumsApi.importGooglePhotos(albumId, { googlePhotosUrl }),
     onSuccess: () => {
       setIsImporting(true);
       setImportStatus("processing");
+      reconnect();
       notifications.show({
         title: "Importação iniciada",
         message: "Processo iniciado. Por favor, permaneça nesta página até ser notificado de que o envio foi concluído.",

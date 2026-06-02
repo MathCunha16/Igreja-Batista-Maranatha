@@ -8,8 +8,19 @@ export function usePhotoImportSse(
 ) {
   const [isConnected, setIsConnected] = useState(false);
   const [connectionError, setConnectionError] = useState<string | null>(null);
+  const [hasFinished, setHasFinished] = useState(false);
   const activeReaderRef = useRef<ReadableStreamDefaultReader<Uint8Array> | null>(null);
   const accessToken = useAuthStore((state) => state.accessToken);
+
+  const onImportFinishedRef = useRef(onImportFinished);
+  useEffect(() => {
+    onImportFinishedRef.current = onImportFinished;
+  }, [onImportFinished]);
+
+  const hasFinishedRef = useRef(hasFinished);
+  useEffect(() => {
+    hasFinishedRef.current = hasFinished;
+  }, [hasFinished]);
 
   const disconnect = useCallback(() => {
     if (activeReaderRef.current) {
@@ -24,6 +35,9 @@ export function usePhotoImportSse(
     if (activeReaderRef.current) {
       return;
     }
+
+    setHasFinished(false);
+    hasFinishedRef.current = false;
 
     const baseUrl = import.meta.env.VITE_API_URL || "http://localhost:8080/api/v1";
     const url = `${baseUrl}/notifications/photo-importer/subscribe`;
@@ -82,7 +96,9 @@ export function usePhotoImportSse(
               
               // Only trigger callback if the event corresponds to this album
               if (eventData.albumId === albumId) {
-                onImportFinished(eventData.status, eventData.errorMessage);
+                setHasFinished(true);
+                hasFinishedRef.current = true;
+                onImportFinishedRef.current(eventData.status, eventData.errorMessage);
               }
             } catch (e) {
               console.warn("Falha ao analisar evento SSE como JSON:", dataContent, e);
@@ -99,7 +115,7 @@ export function usePhotoImportSse(
       activeReaderRef.current = null;
       setIsConnected(false);
     }
-  }, [albumId, onImportFinished, accessToken]);
+  }, [albumId, accessToken]);
 
   useEffect(() => {
     let active = true;
@@ -108,8 +124,8 @@ export function usePhotoImportSse(
     const startConnection = async () => {
       if (!active) return;
       await connect();
-      // If we got disconnected and are still active, retry after 5 seconds
-      if (active) {
+      // If we got disconnected and are still active, and we haven't finished, retry after 5 seconds
+      if (active && !hasFinishedRef.current) {
         timeoutId = setTimeout(startConnection, 5000);
       }
     };
