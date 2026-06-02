@@ -65,5 +65,5 @@ maranatha:
 
 app:
   n8n:
-    webhook-url: ${N8N_WEBHOOK_URL}
+    n8n_webhook-url: ${N8N_WEBHOOK_URL}
     n8n-photo-extractor-secret: ${N8N_PHOTO_EXTRACTOR_SECRET}
