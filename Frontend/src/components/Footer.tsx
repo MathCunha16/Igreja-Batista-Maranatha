@@ -5,7 +5,7 @@ import classes from "./Footer.module.css";
 
 const data = [
   {
-    title: "Horários",
+    title: "Cultos",
     links: [
       { label: "Domingo", link: "/#mapa-localizacao" },
       { label: "Sábado (Jovens)", link: "/#mapa-localizacao" },

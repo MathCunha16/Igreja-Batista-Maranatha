@@ -1,7 +1,6 @@
 import {
   Anchor,
   Button,
-  Checkbox,
   Group,
   Paper,
   PasswordInput,
@@ -23,7 +22,6 @@ const loginSchema = z.object({
   senha: z
     .string()
     .min(6, { message: "A senha deve ter pelo menos 6 caracteres" }),
-  lembrarMe: z.boolean().default(false),
 });
 
 export function LoginForm() {
@@ -34,7 +32,6 @@ export function LoginForm() {
     initialValues: {
       email: "",
       senha: "",
-      lembrarMe: false,
     },
     validate: (values) => {
       const resultado = loginSchema.safeParse(values);
@@ -99,12 +96,7 @@ export function LoginForm() {
             radius="md"
             {...form.getInputProps("senha")}
           />
-          <Group justify="space-between" mt="xl">
-            <Checkbox
-              label="Lembrar-me"
-              size="md"
-              {...form.getInputProps("lembrarMe", { type: "checkbox" })}
-            />
+          <Group justify="flex-end" mt="xl">
             <Anchor component="button" type="button" onClick={() => navigate({ to: "/recuperar-senha" })} size="sm" fw={500}>
               Esqueceu a senha?
             </Anchor>
