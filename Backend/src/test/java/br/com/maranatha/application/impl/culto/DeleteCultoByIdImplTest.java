@@ -1,6 +1,7 @@
 package br.com.maranatha.application.impl.culto;
 
 import br.com.maranatha.application.exception.ResourceNotFoundException;
+import br.com.maranatha.application.port.in.album.DeleteAlbumUseCase;
 import br.com.maranatha.application.port.in.culto.DeleteCultoCommand;
 import br.com.maranatha.application.port.out.persistence.AlbumRepositoryPort;
 import br.com.maranatha.application.port.out.persistence.CultoRepositoryPort;
@@ -31,6 +32,9 @@ class DeleteCultoByIdImplTest {
 
     @Mock
     private AlbumRepositoryPort albumRepositoryPort;
+
+    @Mock
+    private DeleteAlbumUseCase deleteAlbumUseCase;
 
     @Mock
     private FileStoragePort fileStoragePort;
@@ -131,7 +135,8 @@ class DeleteCultoByIdImplTest {
 
         useCase.execute(command);
 
-        verify(albumRepositoryPort).deleteById(albumId);
+        verify(deleteAlbumUseCase).execute(albumId);
+        verify(albumRepositoryPort, never()).deleteById(any());
         verify(albumRepositoryPort, never()).save(any());
         verify(cultoRepositoryPort).deleteById(cultoId);
     }

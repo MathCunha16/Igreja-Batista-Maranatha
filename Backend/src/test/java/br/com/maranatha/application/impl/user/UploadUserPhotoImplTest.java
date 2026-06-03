@@ -8,10 +8,10 @@ import br.com.maranatha.application.port.out.persistence.UserRepositoryPort;
 import br.com.maranatha.application.port.out.storage.FileStoragePort;
 import br.com.maranatha.application.utils.FileStorageUtil;
 import br.com.maranatha.domain.model.User;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.mock.web.MockMultipartFile;
@@ -35,8 +35,14 @@ class UploadUserPhotoImplTest {
     @Mock
     private FileStorageUtil fileStorageUtil;
 
-    @InjectMocks
+    private final String defaultProfileImageKey = "defaults/user-avatar.png";
+
     private UploadUserPhotoImpl useCase;
+
+    @BeforeEach
+    void setUp() {
+        useCase = new UploadUserPhotoImpl(userRepositoryPort, fileStoragePort, fileStorageUtil, defaultProfileImageKey);
+    }
 
     @Test
     @DisplayName("Should upload a photo successfully when user has no previous photo")
@@ -207,5 +213,32 @@ class UploadUserPhotoImplTest {
 
         assertEquals(expectedKey, result.photoUrl());
         verify(fileStorageUtil).deleteSilently(fileStoragePort, "   ");
+    }
+
+    @Test
+    @DisplayName("Should not delete old photo when user old photo is the default avatar")
+    void shouldNotDeleteOldPhotoWhenItIsDefaultAvatar() {
+        UUID userID = UUID.randomUUID();
+        String newKey = "users/" + userID + "/new_photo.jpg";
+        MockMultipartFile file = new MockMultipartFile("file", "new_photo.jpg", "image/jpeg", "image_content".getBytes());
+
+        User user = new User();
+        user.setId(userID);
+        user.setProfileImageKey(defaultProfileImageKey);
+
+        when(userRepositoryPort.findById(userID)).thenReturn(Optional.of(user));
+        when(fileStorageUtil.isAllowedImage("new_photo.jpg", "image/jpeg")).thenReturn(true);
+        when(fileStorageUtil.generateUniqueFileKey(anyString(), eq("new_photo.jpg"), eq("image/jpeg")))
+                .thenReturn(newKey);
+
+        UploadUserPhotoResult result = useCase.execute(new UploadUserPhotoCommand(userID, file));
+
+        assertNotNull(result);
+        assertEquals(newKey, result.photoUrl());
+        assertEquals(newKey, user.getProfileImageKey());
+
+        verify(fileStorageUtil, never()).deleteSilently(any(), eq(defaultProfileImageKey));
+        verify(fileStoragePort).upload(eq(newKey), any(), eq("image/jpeg"));
+        verify(userRepositoryPort).save(user);
     }
 }

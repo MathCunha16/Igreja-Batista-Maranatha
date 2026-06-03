@@ -37,9 +37,10 @@ public class UserBeanConfig {
     @Bean
     public UploadUserPhotoUseCase uploadUserPhotoUseCase(UserRepositoryPort userRepositoryPort,
                                                          FileStoragePort fileStoragePort,
-                                                         FileStorageUtil fileStorageUtil) {
+                                                         FileStorageUtil fileStorageUtil,
+                                                         StorageProperties storageProperties) {
 
-        return new UploadUserPhotoImpl(userRepositoryPort, fileStoragePort, fileStorageUtil);
+        return new UploadUserPhotoImpl(userRepositoryPort, fileStoragePort, fileStorageUtil, storageProperties.getDefaultProfileImageKey());
     }
 
     @Bean

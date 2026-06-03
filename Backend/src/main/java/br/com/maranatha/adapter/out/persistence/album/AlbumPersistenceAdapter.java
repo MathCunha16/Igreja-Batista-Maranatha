@@ -9,6 +9,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
@@ -44,7 +45,7 @@ public class AlbumPersistenceAdapter implements AlbumRepositoryPort {
 
     @Override
     public Page<Album> findAll(int page, int size) {
-        Pageable pageable = PageRequest.of(page, size);
+        Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
         Page<AlbumEntity> entities = springDataAlbumRepository.findAll(pageable);
         return entities.map(mapper::toDomain);
     }

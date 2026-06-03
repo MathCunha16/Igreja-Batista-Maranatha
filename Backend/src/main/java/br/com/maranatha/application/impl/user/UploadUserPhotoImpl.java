@@ -20,13 +20,15 @@ public class UploadUserPhotoImpl implements UploadUserPhotoUseCase {
     private final UserRepositoryPort userRepositoryPort;
     private final FileStoragePort fileStoragePort;
     private final FileStorageUtil fileStorageUtil;
+    private final String defaultProfileImageKey;
 
     private static final Logger logger = LoggerFactory.getLogger(UploadUserPhotoImpl.class);
 
-    public UploadUserPhotoImpl(UserRepositoryPort userRepositoryPort, FileStoragePort fileStoragePort, FileStorageUtil fileStorageUtil) {
+    public UploadUserPhotoImpl(UserRepositoryPort userRepositoryPort, FileStoragePort fileStoragePort, FileStorageUtil fileStorageUtil, String defaultProfileImageKey) {
         this.userRepositoryPort = userRepositoryPort;
         this.fileStoragePort = fileStoragePort;
         this.fileStorageUtil = fileStorageUtil;
+        this.defaultProfileImageKey = defaultProfileImageKey;
     }
 
     @Override
@@ -68,7 +70,7 @@ public class UploadUserPhotoImpl implements UploadUserPhotoUseCase {
             throw dbException;
         }
 
-        if (oldFileKey != null && !oldFileKey.equals(newFileKey)) {
+        if (oldFileKey != null && !oldFileKey.equals(newFileKey) && !oldFileKey.equals(defaultProfileImageKey)) {
             fileStorageUtil.deleteSilently(fileStoragePort, oldFileKey);
         }
 
