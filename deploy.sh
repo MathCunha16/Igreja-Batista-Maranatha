@@ -53,7 +53,7 @@ log "nginx.conf backed up to $NGINX_CONF_BAK"
 
 # 3. Build and start the new version
 log "Building and starting '$TARGET' containers..."
-docker compose up -d --build "backend-$TARGET" "frontend-$TARGET"
+docker compose up -d --build "backend-$TARGET" "frontend-$TARGET" router
 
 # 4. Health check — wait for both backend and frontend to be ready
 log "Running health check on '$TARGET'..."
