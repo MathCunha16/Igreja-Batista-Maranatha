@@ -1,6 +1,7 @@
 package br.com.maranatha.application.impl.culto;
 
 import br.com.maranatha.application.exception.ResourceNotFoundException;
+import br.com.maranatha.application.port.in.album.DeleteAlbumUseCase;
 import br.com.maranatha.application.port.in.culto.DeleteCultoByIdUseCase;
 import br.com.maranatha.application.port.in.culto.DeleteCultoCommand;
 import br.com.maranatha.application.port.out.persistence.AlbumRepositoryPort;
@@ -16,16 +17,18 @@ public class DeleteCultoByIdImpl implements DeleteCultoByIdUseCase {
 
     private final CultoRepositoryPort cultoRepositoryPort;
     private final AlbumRepositoryPort albumRepositoryPort;
+    private final DeleteAlbumUseCase deleteAlbumUseCase;
     private final FileStoragePort fileStoragePort;
     private final FileStorageUtil fileStorageUtil;
 
     private static final String YOUTUBE_THUMBNAIL_PREFIX = "https://img.youtube.com/vi/";
     private static final Logger logger = LoggerFactory.getLogger(DeleteCultoByIdImpl.class);
 
-    public DeleteCultoByIdImpl(CultoRepositoryPort cultoRepositoryPort, 
-    AlbumRepositoryPort albumRepositoryPort, FileStoragePort fileStoragePort, FileStorageUtil fileStorageUtil) {
+    public DeleteCultoByIdImpl(CultoRepositoryPort cultoRepositoryPort,
+                               AlbumRepositoryPort albumRepositoryPort, DeleteAlbumUseCase deleteAlbumUseCase, FileStoragePort fileStoragePort, FileStorageUtil fileStorageUtil) {
         this.cultoRepositoryPort = cultoRepositoryPort;
         this.albumRepositoryPort = albumRepositoryPort;
+        this.deleteAlbumUseCase = deleteAlbumUseCase;
         this.fileStoragePort = fileStoragePort;
         this.fileStorageUtil = fileStorageUtil;
     }
@@ -38,7 +41,7 @@ public class DeleteCultoByIdImpl implements DeleteCultoByIdUseCase {
 
         albumRepositoryPort.findByCultoId(command.cultoId()).ifPresent(album -> {
             if (command.shouldDeleteAlbum()) {
-                albumRepositoryPort.deleteById(album.getId());
+                deleteAlbumUseCase.execute(album.getId());
                 logger.info("Deleted album '{}' along with culto '{}'.", album.getId(), command.cultoId());
             } else {
                 album.setCultoId(null);

@@ -1,6 +1,6 @@
-import { Button, Container, Text, Title, Group, Badge } from '@mantine/core';
-import { IconClock, IconMapPin, IconCalendarEvent } from '@tabler/icons-react';
+import { Button, Container, Text, Title, Group } from '@mantine/core';
 import { useNavigate } from '@tanstack/react-router';
+import { IconChevronDown } from '@tabler/icons-react';
 import classes from './HeroHeader.module.css';
 import videoSrc from '../assets/video_hero_header_compressed.mp4';
 import posterSrc from '../assets/poster_hero.webp';
@@ -55,47 +55,21 @@ export function HeroHeader() {
               Assistir Cultos
             </Button>
           </Group>
-
-          <Group className={classes.infoPills} mt="xl" gap="sm">
-            <Badge 
-              size="lg" 
-              radius="sm" 
-              className={classes.pill}
-              leftSection={<IconClock size={16} />}
-              style={{ cursor: 'pointer' }}
-              onClick={() => {
-                const element = document.getElementById('mapa-localizacao');
-                element?.scrollIntoView({ behavior: 'smooth' });
-              }}
-            >
-              Domingos: 10h e 19h
-            </Badge>
-            <Badge 
-              size="lg" 
-              radius="sm" 
-              className={classes.pill}
-              leftSection={<IconMapPin size={16} />}
-              style={{ cursor: 'pointer' }}
-              onClick={() => {
-                const element = document.getElementById('mapa-localizacao');
-                element?.scrollIntoView({ behavior: 'smooth' });
-              }}
-            >
-              Goiânia - GO
-            </Badge>
-            <Badge 
-              size="lg" 
-              radius="sm" 
-              className={classes.pill}
-              leftSection={<IconCalendarEvent size={16} />}
-              style={{ cursor: 'pointer' }}
-              onClick={() => navigate({ to: '/eventos' })}
-            >
-              Ver Próximos Eventos
-            </Badge>
-          </Group>
         </div>
       </Container>
+
+      <div
+        className={classes.scrollIndicator}
+        onClick={() => {
+          window.scrollTo({
+            top: window.innerHeight - 90,
+            behavior: 'smooth',
+          });
+        }}
+      >
+        <Text className={classes.scrollText}>Role para explorar</Text>
+        <IconChevronDown size={22} className={classes.scrollIcon} />
+      </div>
     </div>
   );
 }
