@@ -22,7 +22,7 @@ export const registrationsApi = {
   /**
    * POST /events/{eventId}/registrations/guest
    * Creates account (if it doesn't exist) and registers the user in a single flow.
-   * Used by both guests and logged in users with incomplete profiles.
+   * Used for unauthenticated visitors (guests) only.
    */
   createForGuest: async (
     eventId: string,

@@ -3,8 +3,8 @@ import { PixPaymentPage } from '@/features/billing/components/PixPaymentPage';
 
 function BillingPage() {
   const { billingId } = Route.useParams();
-  const { guest, email } = Route.useSearch();
-  return <PixPaymentPage billingId={billingId} isGuestMode={guest} guestEmail={email} />;
+  const { guest } = Route.useSearch();
+  return <PixPaymentPage billingId={billingId} isGuestMode={guest} />;
 }
 
 export const Route = createLazyFileRoute('/pagamento/$billingId')({

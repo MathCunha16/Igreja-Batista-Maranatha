@@ -324,8 +324,8 @@ class BillingControllerIT extends BaseIntegrationTest {
     }
 
     @Test
-    @DisplayName("Should return 403 when guest billing is already paid")
-    void shouldReturn403WhenGuestBillingIsAlreadyPaid() throws Exception {
+    @DisplayName("Should get guest billing by ID successfully when paid")
+    void shouldGetGuestBillingByIdSuccessfullyWhenPaid() throws Exception {
         UserEntity user = createAndSaveUser("Guest User 2", "guest-user2@test.com", UserRole.MEMBER);
         userRepositoryPort.save(mapToDomain(user));
         EventEntity event = createAndSaveEvent("Billing Guest Event 2", "billing-guest-event-2");
@@ -334,7 +334,9 @@ class BillingControllerIT extends BaseIntegrationTest {
         BillingEntity billing = createAndSaveBilling(registration, BillingStatus.PAID, "ext-guest-paid");
 
         mockMvc.perform(get("/api/v1/billings/guest/{id}", billing.getId()))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(billing.getId().toString()))
+                .andExpect(jsonPath("$.status").value("PAID"));
     }
 
     @Test

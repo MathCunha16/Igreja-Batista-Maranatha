@@ -74,10 +74,10 @@ const StepIndicator: React.FC<{ current: Step; showBothSteps: boolean }> = ({
     return (
       <div className={classes.stepBar}>
         <div className={classes.stepDot}>
-          <div className={classes.stepCircle} data-active={true as unknown as undefined}>
+          <div className={classes.stepCircle} data-active={true}>
             1
           </div>
-          <span className={classes.stepLabel} data-active={true as unknown as undefined}>
+          <span className={classes.stepLabel} data-active={true}>
             Complete seu perfil
           </span>
         </div>
@@ -295,13 +295,14 @@ export const GuestCheckoutPage: React.FC<GuestCheckoutPageProps> = ({
               } as never);
             } catch {
               // Auto-login failed (e.g. wrong password for existing email)
+              // Store email in sessionStorage to prevent PII leak in URL query params
+              sessionStorage.setItem('guestCheckoutEmail', step1Form.values.email.trim());
               // Redirect to payment page as guest
               navigate({
                 to: '/pagamento/$billingId',
                 params: { billingId: registration.billingId },
                 search: {
                   guest: 'true',
-                  email: step1Form.values.email.trim(),
                 },
               } as never);
             }
@@ -430,7 +431,7 @@ export const GuestCheckoutPage: React.FC<GuestCheckoutPageProps> = ({
                   autoComplete="name"
                   {...step1Form.getInputProps('fullName')}
                   onChange={(event) => {
-                    const cleanValue = event.currentTarget.value.replace(/[^A-Za-zÀ-ÿ\s]/g, "");
+                    const cleanValue = event.currentTarget.value.replace(/[^A-Za-zÀ-ÿ\s'-]/g, "");
                     step1Form.setFieldValue('fullName', cleanValue);
                   }}
                 />

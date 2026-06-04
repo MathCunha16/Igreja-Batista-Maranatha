@@ -55,7 +55,15 @@ const PaidState: React.FC<PaidStateProps> = ({ amount, onContinue, isGuestMode, 
         {isGuestMode ? (
           <>
             Sua inscrição está confirmada. O comprovante foi enviado para o seu e-mail.<br /><br />
-            <b>Importante:</b> Você precisa fazer login com a conta do e-mail <b>{guestEmail}</b> para visualizar seu ingresso no site.
+            {guestEmail ? (
+              <>
+                <b>Importante:</b> Você precisa fazer login com a conta do e-mail <b>{guestEmail}</b> para visualizar seu ingresso no site.
+              </>
+            ) : (
+              <>
+                <b>Importante:</b> Você precisa fazer login com a conta do seu e-mail para visualizar seu ingresso no site.
+              </>
+            )}
           </>
         ) : (
           <>Sua inscrição está confirmada. Você já pode acessar seu ingresso em <b>Meus Ingressos</b>.</>
@@ -76,16 +84,21 @@ const PaidState: React.FC<PaidStateProps> = ({ amount, onContinue, isGuestMode, 
 );
 
 // ─── Main PIX Page ─────────────────────────────────────────────────────────────
-const PixContent: React.FC<{ billingId: string; isGuestMode?: boolean; guestEmail?: string }> = ({
+const PixContent: React.FC<{ billingId: string; isGuestMode?: boolean }> = ({
   billingId,
   isGuestMode = false,
-  guestEmail,
 }) => {
   const navigate = useNavigate();
-  const { data: billing } = useBillingStatus(billingId, isGuestMode);
+
+  const guestEmail = React.useMemo(() => {
+    if (!isGuestMode) return undefined;
+    return sessionStorage.getItem('guestCheckoutEmail') || undefined;
+  }, [isGuestMode]);
+
+  const { data: billing, isLoading: loadingBilling, isError: errorBilling } = useBillingStatus(billingId, isGuestMode);
   const { data: pixData, isLoading: loadingPix, isError: errorPix } = usePixData(
     billingId,
-    !!billing && billing.status === 'PENDING',
+    !!billing && billing.status === 'PENDING' && !errorBilling,
     isGuestMode
   );
 
@@ -158,7 +171,23 @@ const PixContent: React.FC<{ billingId: string; isGuestMode?: boolean; guestEmai
 
           {/* Body */}
           <div className={classes.cardBody}>
-            {isFailed ? (
+            {errorBilling || (!loadingBilling && !billing) ? (
+              <div className={classes.errorState}>
+                <IconAlertCircleFilled size={48} style={{ color: 'var(--mantine-color-red-5)' }} />
+                <Text fw={600} c="white" mt="md">Erro ao carregar cobrança</Text>
+                <Text c="dimmed" size="sm" ta="center">
+                  Esta cobrança pode ter expirado, sido cancelada ou não foi encontrada.
+                </Text>
+                <Button variant="light" color="red" mt="lg" onClick={() => navigate({ to: '/eventos' })}>
+                  Ver Eventos
+                </Button>
+              </div>
+            ) : (loadingBilling && !billing) ? (
+              <div className={classes.loadingState}>
+                <Loader size="xl" color="vibe-purple" type="dots" />
+                <Text c="dimmed" mt="md">Carregando dados da cobrança…</Text>
+              </div>
+            ) : isFailed ? (
               <div className={classes.errorState}>
                 <IconAlertCircleFilled size={48} style={{ color: 'var(--mantine-color-red-5)' }} />
                 <Text fw={600} c="white" mt="md">Cobrança expirada ou cancelada</Text>
@@ -270,8 +299,7 @@ const PixContent: React.FC<{ billingId: string; isGuestMode?: boolean; guestEmai
 export const PixPaymentPage: React.FC<{
   billingId: string;
   isGuestMode?: boolean;
-  guestEmail?: string;
-}> = ({ billingId, isGuestMode, guestEmail }) => (
+}> = ({ billingId, isGuestMode }) => (
   <Suspense
     fallback={
       <div style={{ display: 'flex', height: '100vh', alignItems: 'center', justifyContent: 'center' }}>
@@ -279,6 +307,6 @@ export const PixPaymentPage: React.FC<{
       </div>
     }
   >
-    <PixContent billingId={billingId} isGuestMode={isGuestMode} guestEmail={guestEmail} />
+    <PixContent billingId={billingId} isGuestMode={isGuestMode} />
   </Suspense>
 );

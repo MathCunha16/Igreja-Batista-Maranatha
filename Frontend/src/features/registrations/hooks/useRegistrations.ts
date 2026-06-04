@@ -48,7 +48,7 @@ export function useCreateRegistration() {
 
 /**
  * Hook: create registration via guest flow.
- * Used for visitors and logged in users with incomplete profiles.
+ * Used for unauthenticated visitors (guests) only.
  */
 export function useCreateGuestRegistration() {
   const queryClient = useQueryClient();

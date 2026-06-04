@@ -25,11 +25,11 @@ public class GetGuestBillingByIdImpl implements GetGuestBillingByIdUseCase {
         Billing billing = billingRepositoryPort.findById(billingId)
                 .orElseThrow(() -> new ResourceNotFoundException("Billing", billingId));
 
-        if (billing.getStatus() != BillingStatus.PENDING) {
+        if (billing.getStatus() != BillingStatus.PENDING && billing.getStatus() != BillingStatus.PAID) {
             throw new ForbiddenAccessException("This link is no longer active because the billing is already processed.");
         }
 
-        if (billing.getDueDate().isBefore(LocalDate.now())) {
+        if (billing.getStatus() == BillingStatus.PENDING && billing.getDueDate().isBefore(LocalDate.now())) {
             throw new ForbiddenAccessException("This payment link is expired due to unpaid status.");
         }
 
