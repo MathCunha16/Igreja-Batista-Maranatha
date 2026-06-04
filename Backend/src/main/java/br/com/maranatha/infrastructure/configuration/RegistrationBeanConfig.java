@@ -98,14 +98,16 @@ public class RegistrationBeanConfig {
             UserRepositoryPort userRepositoryPort,
             CreateUserUseCase createUserUseCase,
             UpdateUserUseCase updateUserUseCase,
-            CreateRegistrationUseCase createRegistrationUseCase
+            CreateRegistrationUseCase createRegistrationUseCase,
+            BillingRepositoryPort billingRepositoryPort
     ) {
         return new CreateGuestRegistrationImpl(
                 registrationRepositoryPort,
                 userRepositoryPort,
                 createUserUseCase,
                 updateUserUseCase,
-                createRegistrationUseCase
+                createRegistrationUseCase,
+                billingRepositoryPort
         );
     }
 

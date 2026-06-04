@@ -42,11 +42,11 @@ public interface RegistrationApi {
             @AuthenticationPrincipal Jwt jwt
     );
 
-    @Operation(summary = "Register for an event as a guest", description = "Creates a new user account (if not exists) and registers them for a specific event in a single guest checkout flow. If the event is paid, a billing will be automatically generated. If the user already has an active registration for this event, the process is blocked.")
+    @Operation(summary = "Register for an event as a guest", description = "Creates a new user account (if not exists) and registers them for a specific event in a single guest checkout flow. If the event is paid, a billing will be automatically generated. If the user already has a pending registration, the existing registration and billing will be returned. If the user has a confirmed active registration, the process is blocked.")
     @ApiResponses(value = {
-            @ApiResponse(responseCode = "201", description = "Guest registration created successfully",
+            @ApiResponse(responseCode = "201", description = "Guest registration created successfully (or existing pending registration retrieved)",
                     content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = RegistrationViewResponse.class))),
-            @ApiResponse(responseCode = "400", description = "Validation error, user already has an active registration for this event, or ticket sold out",
+            @ApiResponse(responseCode = "400", description = "Validation error, user already has a confirmed registration for this event, or ticket sold out",
                     content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class))),
             @ApiResponse(responseCode = "409", description = "Conflict (e.g. Email or CPF already exists for another user)",
                     content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class))),

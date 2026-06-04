@@ -33,7 +33,14 @@ function useCountdown(expirationDate: string) {
 }
 
 // ─── Paid Success Overlay ──────────────────────────────────────────────────────
-const PaidState: React.FC<{ amount: number; onContinue: () => void }> = ({ amount, onContinue }) => (
+interface PaidStateProps {
+  amount: number;
+  onContinue: () => void;
+  isGuestMode?: boolean;
+  guestEmail?: string;
+}
+
+const PaidState: React.FC<PaidStateProps> = ({ amount, onContinue, isGuestMode, guestEmail }) => (
   <div className={classes.paidOverlay}>
     <div className={classes.paidCard}>
       <div className={classes.paidGlow} />
@@ -45,7 +52,14 @@ const PaidState: React.FC<{ amount: number; onContinue: () => void }> = ({ amoun
         {new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(amount)}
       </Text>
       <Text c="dimmed" ta="center" size="sm" mb="xl">
-        Sua inscrição está confirmada. Você já pode acessar seu ingresso em <b>Meus Ingressos</b>.
+        {isGuestMode ? (
+          <>
+            Sua inscrição está confirmada. O comprovante foi enviado para o seu e-mail.<br /><br />
+            <b>Importante:</b> Você precisa fazer login com a conta do e-mail <b>{guestEmail}</b> para visualizar seu ingresso no site.
+          </>
+        ) : (
+          <>Sua inscrição está confirmada. Você já pode acessar seu ingresso em <b>Meus Ingressos</b>.</>
+        )}
       </Text>
       <Button
         fullWidth
@@ -55,17 +69,25 @@ const PaidState: React.FC<{ amount: number; onContinue: () => void }> = ({ amoun
         onClick={onContinue}
         leftSection={<IconCheck size={18} />}
       >
-        Ver Meus Ingressos
+        {isGuestMode ? 'Ir para a Página Inicial' : 'Ver Meus Ingressos'}
       </Button>
     </div>
   </div>
 );
 
 // ─── Main PIX Page ─────────────────────────────────────────────────────────────
-const PixContent: React.FC<{ billingId: string }> = ({ billingId }) => {
+const PixContent: React.FC<{ billingId: string; isGuestMode?: boolean; guestEmail?: string }> = ({
+  billingId,
+  isGuestMode = false,
+  guestEmail,
+}) => {
   const navigate = useNavigate();
-  const { data: billing } = useBillingStatus(billingId);
-  const { data: pixData, isLoading: loadingPix, isError: errorPix } = usePixData(billingId, !!billing && billing.status === 'PENDING');
+  const { data: billing } = useBillingStatus(billingId, isGuestMode);
+  const { data: pixData, isLoading: loadingPix, isError: errorPix } = usePixData(
+    billingId,
+    !!billing && billing.status === 'PENDING',
+    isGuestMode
+  );
 
   const isPaid = billing?.status === 'PAID';
   const isFailed = billing?.status === 'FAILED' || billing?.status === 'CANCELED';
@@ -79,7 +101,14 @@ const PixContent: React.FC<{ billingId: string }> = ({ billingId }) => {
     new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(v);
 
   if (isPaid && billing) {
-    return <PaidState amount={billing.amount} onContinue={() => navigate({ to: '/perfil/meus-ingressos' })} />;
+    return (
+      <PaidState
+        amount={billing.amount}
+        isGuestMode={isGuestMode}
+        guestEmail={guestEmail}
+        onContinue={() => navigate({ to: isGuestMode ? '/' : '/perfil/meus-ingressos' })}
+      />
+    );
   }
 
   return (
@@ -94,10 +123,10 @@ const PixContent: React.FC<{ billingId: string }> = ({ billingId }) => {
           variant="subtle"
           leftSection={<IconArrowLeft size={16} />}
           mb="lg"
-          onClick={() => navigate({ to: '/perfil/meus-ingressos' })}
+          onClick={() => navigate({ to: isGuestMode ? '/' : '/perfil/meus-ingressos' })}
           className={classes.backBtn}
         >
-          Meus Ingressos
+          {isGuestMode ? 'Voltar para o início' : 'Meus Ingressos'}
         </Button>
 
         <div className={classes.card}>
@@ -238,7 +267,11 @@ const PixContent: React.FC<{ billingId: string }> = ({ billingId }) => {
   );
 };
 
-export const PixPaymentPage: React.FC<{ billingId: string }> = ({ billingId }) => (
+export const PixPaymentPage: React.FC<{
+  billingId: string;
+  isGuestMode?: boolean;
+  guestEmail?: string;
+}> = ({ billingId, isGuestMode, guestEmail }) => (
   <Suspense
     fallback={
       <div style={{ display: 'flex', height: '100vh', alignItems: 'center', justifyContent: 'center' }}>
@@ -246,6 +279,6 @@ export const PixPaymentPage: React.FC<{ billingId: string }> = ({ billingId }) =
       </div>
     }
   >
-    <PixContent billingId={billingId} />
+    <PixContent billingId={billingId} isGuestMode={isGuestMode} guestEmail={guestEmail} />
   </Suspense>
 );

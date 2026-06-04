@@ -32,7 +32,6 @@ const AuthenticatedTicketList: React.FC<{ eventId: string; eventSlug: string }> 
   const [selectedTicket, setSelectedTicket] = useState<EventTicketViewResponse | null>(null);
 
   const activeTickets = ticketsData.content.filter((t) => t.active);
-  if (activeTickets.length === 0) return null;
 
   const handleBuy = useCallback(
     (ticket: EventTicketViewResponse) => {
@@ -54,8 +53,10 @@ const AuthenticatedTicketList: React.FC<{ eventId: string; eventSlug: string }> 
         },
       } as never);
     },
-    [user, eventId, navigate]
+    [user, eventId, navigate, eventSlug]
   );
+
+  if (activeTickets.length === 0) return null;
 
   return (
     <TicketGrid
@@ -80,7 +81,6 @@ const GuestTicketList: React.FC<{ eventId: string; eventSlug: string }> = ({ eve
   const navigate = useNavigate();
 
   const activeTickets = ticketsData.content.filter((t) => t.active);
-  if (activeTickets.length === 0) return null;
 
   const handleBuy = useCallback(
     (ticket: EventTicketViewResponse) => {
@@ -95,8 +95,10 @@ const GuestTicketList: React.FC<{ eventId: string; eventSlug: string }> = ({ eve
         },
       } as never);
     },
-    [eventId, navigate]
+    [eventId, navigate, eventSlug]
   );
+
+  if (activeTickets.length === 0) return null;
 
   return (
     <TicketGrid
@@ -162,7 +164,7 @@ const TicketGrid: React.FC<TicketGridProps> = ({
                       leftSection={<IconLock size={10} />}
                       mt={4}
                     >
-                      Acesso Restrito
+                      Requer Código de Acesso
                     </Badge>
                   )}
                 </div>

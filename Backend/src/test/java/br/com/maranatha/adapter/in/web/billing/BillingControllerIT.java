@@ -303,6 +303,86 @@ class BillingControllerIT extends BaseIntegrationTest {
                 .andExpect(status().isNotFound());
     }
 
+    // ========== GET GUEST BILLING TESTS ==========
+
+    @Test
+    @DisplayName("Should get guest billing by ID successfully when pending and not expired")
+    void shouldGetGuestBillingByIdSuccessfully() throws Exception {
+        UserEntity user = createAndSaveUser("Guest User", "guest-user@test.com", UserRole.MEMBER);
+        userRepositoryPort.save(mapToDomain(user));
+        EventEntity event = createAndSaveEvent("Billing Guest Event", "billing-guest-event");
+        EventTicketEntity ticket = createAndSaveEventTicket(event, "General", BigDecimal.valueOf(50.00), 20);
+        RegistrationEntity registration = createAndSaveRegistration(user, event, ticket, BillingStatus.PENDING);
+        BillingEntity billing = createAndSaveBilling(registration, BillingStatus.PENDING, "ext-guest");
+
+        mockMvc.perform(get("/api/v1/billings/guest/{id}", billing.getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(billing.getId().toString()))
+                .andExpect(jsonPath("$.registrationId").value(registration.getId().toString()))
+                .andExpect(jsonPath("$.amount").value(50.00))
+                .andExpect(jsonPath("$.status").value("PENDING"));
+    }
+
+    @Test
+    @DisplayName("Should return 403 when guest billing is already paid")
+    void shouldReturn403WhenGuestBillingIsAlreadyPaid() throws Exception {
+        UserEntity user = createAndSaveUser("Guest User 2", "guest-user2@test.com", UserRole.MEMBER);
+        userRepositoryPort.save(mapToDomain(user));
+        EventEntity event = createAndSaveEvent("Billing Guest Event 2", "billing-guest-event-2");
+        EventTicketEntity ticket = createAndSaveEventTicket(event, "General", BigDecimal.valueOf(50.00), 20);
+        RegistrationEntity registration = createAndSaveRegistration(user, event, ticket, BillingStatus.PAID);
+        BillingEntity billing = createAndSaveBilling(registration, BillingStatus.PAID, "ext-guest-paid");
+
+        mockMvc.perform(get("/api/v1/billings/guest/{id}", billing.getId()))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @DisplayName("Should return 403 when guest billing has expired")
+    void shouldReturn403WhenGuestBillingHasExpired() throws Exception {
+        UserEntity user = createAndSaveUser("Guest User 3", "guest-user3@test.com", UserRole.MEMBER);
+        userRepositoryPort.save(mapToDomain(user));
+        EventEntity event = createAndSaveEvent("Billing Guest Event 3", "billing-guest-event-3");
+        EventTicketEntity ticket = createAndSaveEventTicket(event, "General", BigDecimal.valueOf(50.00), 20);
+        RegistrationEntity registration = createAndSaveRegistration(user, event, ticket, BillingStatus.PENDING);
+        BillingEntity billing = createAndSaveExpiredBilling(registration, "ext-guest-expired");
+
+        mockMvc.perform(get("/api/v1/billings/guest/{id}", billing.getId()))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @DisplayName("Should get guest Pix QR Code successfully")
+    void shouldGetGuestPixQrCodeSuccessfully() throws Exception {
+        UserEntity user = createAndSaveUser("Guest User 4", "guest-user4@test.com", UserRole.MEMBER);
+        userRepositoryPort.save(mapToDomain(user));
+        EventEntity event = createAndSaveEvent("Billing Guest Event 4", "billing-guest-event-4");
+        EventTicketEntity ticket = createAndSaveEventTicket(event, "General", BigDecimal.valueOf(50.00), 20);
+        RegistrationEntity registration = createAndSaveRegistration(user, event, ticket, BillingStatus.PENDING);
+        BillingEntity billing = createAndSaveBilling(registration, BillingStatus.PENDING, "ext-guest-pix");
+
+        PixData pixData = new PixData("encoded-qr-code-base64", "copia-e-cola-payload", LocalDateTime.now().plusDays(1));
+        when(pixPort.getPixBilling("ext-guest-pix")).thenReturn(pixData);
+
+        mockMvc.perform(get("/api/v1/billings/guest/{id}/pix-qr-code", billing.getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.encodedImage").value("encoded-qr-code-base64"))
+                .andExpect(jsonPath("$.payload").value("copia-e-cola-payload"));
+    }
+
+    private BillingEntity createAndSaveExpiredBilling(RegistrationEntity registration, String externalTransactionId) {
+        BillingEntity billing = new BillingEntity();
+        billing.setId(UUID.randomUUID());
+        billing.setRegistration(registration);
+        billing.setExternalTransactionId(externalTransactionId);
+        billing.setBillingMethod(BillingMethod.PIX);
+        billing.setAmount(registration.getPricePaid());
+        billing.setStatus(BillingStatus.PENDING);
+        billing.setDueDate(LocalDate.now().minusDays(1)); // Expired yesterday
+        billing.setCreatedAt(LocalDateTime.now().minusDays(5));
+        return jpaBillingRepository.save(billing);
+    }
+
     private UserEntity createAndSaveUser(String name, String email, UserRole role) {
         UserEntity user = new UserEntity();
         user.setId(UUID.randomUUID());

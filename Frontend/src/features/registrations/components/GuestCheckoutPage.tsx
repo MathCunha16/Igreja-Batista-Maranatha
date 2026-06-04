@@ -219,6 +219,7 @@ export const GuestCheckoutPage: React.FC<GuestCheckoutPageProps> = ({
     initialValues: {
       fullName: '',
       email: '',
+      confirmEmail: '',
       password: '',
     },
     validate: {
@@ -226,6 +227,8 @@ export const GuestCheckoutPage: React.FC<GuestCheckoutPageProps> = ({
         v.trim().length < 3 ? 'Nome deve ter pelo menos 3 caracteres' : null,
       email: (v) =>
         /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) ? null : 'E-mail inválido',
+      confirmEmail: (v, values) =>
+        v.trim() !== values.email.trim() ? 'Os e-mails informados não coincidem' : null,
       password: (v) =>
         v.length < 6 ? 'A senha deve ter pelo menos 6 caracteres' : null,
     },
@@ -280,15 +283,28 @@ export const GuestCheckoutPage: React.FC<GuestCheckoutPageProps> = ({
           });
 
           if (isPaid && registration.billingId) {
-            // Auto-login so the PIX page can fetch billing data
-            await autoLoginAfterGuest(
-              step1Form.values.email.trim(),
-              step1Form.values.password
-            );
-            navigate({
-              to: '/pagamento/$billingId',
-              params: { billingId: registration.billingId },
-            } as never);
+            try {
+              // Auto-login so the PIX page can fetch billing data
+              await autoLoginAfterGuest(
+                step1Form.values.email.trim(),
+                step1Form.values.password
+              );
+              navigate({
+                to: '/pagamento/$billingId',
+                params: { billingId: registration.billingId },
+              } as never);
+            } catch {
+              // Auto-login failed (e.g. wrong password for existing email)
+              // Redirect to payment page as guest
+              navigate({
+                to: '/pagamento/$billingId',
+                params: { billingId: registration.billingId },
+                search: {
+                  guest: 'true',
+                  email: step1Form.values.email.trim(),
+                },
+              } as never);
+            }
           } else {
             setSucceeded(true);
           }
@@ -413,6 +429,10 @@ export const GuestCheckoutPage: React.FC<GuestCheckoutPageProps> = ({
                   withAsterisk
                   autoComplete="name"
                   {...step1Form.getInputProps('fullName')}
+                  onChange={(event) => {
+                    const cleanValue = event.currentTarget.value.replace(/[^A-Za-zÀ-ÿ\s]/g, "");
+                    step1Form.setFieldValue('fullName', cleanValue);
+                  }}
                 />
 
                 <TextInput
@@ -422,6 +442,15 @@ export const GuestCheckoutPage: React.FC<GuestCheckoutPageProps> = ({
                   type="email"
                   autoComplete="email"
                   {...step1Form.getInputProps('email')}
+                />
+
+                <TextInput
+                  label="Confirmar e-mail"
+                  placeholder="joao@email.com"
+                  withAsterisk
+                  type="email"
+                  autoComplete="email"
+                  {...step1Form.getInputProps('confirmEmail')}
                 />
 
                 <PasswordInput

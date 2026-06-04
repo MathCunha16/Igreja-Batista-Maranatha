@@ -7,10 +7,10 @@ export const billingKeys = {
 };
 
 /** Hook para buscar dados do billing (com Suspense) */
-export function useBilling(billingId: string) {
+export function useBilling(billingId: string, isGuest = false) {
   return useSuspenseQuery({
-    queryKey: billingKeys.byId(billingId),
-    queryFn: () => billingApi.getById(billingId),
+    queryKey: [...billingKeys.byId(billingId), isGuest],
+    queryFn: () => isGuest ? billingApi.getGuestById(billingId) : billingApi.getById(billingId),
   });
 }
 
@@ -18,10 +18,10 @@ export function useBilling(billingId: string) {
  * Hook para dados do PIX — polling automático a cada 5s enquanto PENDING.
  * Usa useQuery regular (não Suspense) para não travar o Suspense boundary no polling.
  */
-export function usePixData(billingId: string, enabled = true) {
+export function usePixData(billingId: string, enabled = true, isGuest = false) {
   return useQuery({
-    queryKey: billingKeys.pixData(billingId),
-    queryFn: () => billingApi.getPixData(billingId),
+    queryKey: [...billingKeys.pixData(billingId), isGuest],
+    queryFn: () => isGuest ? billingApi.getGuestPixData(billingId) : billingApi.getPixData(billingId),
     enabled,
     staleTime: 0,
   });
@@ -31,10 +31,10 @@ export function usePixData(billingId: string, enabled = true) {
  * Hook para polling do status do billing.
  * Para de fazer refetch quando o status não for mais PENDING.
  */
-export function useBillingStatus(billingId: string) {
+export function useBillingStatus(billingId: string, isGuest = false) {
   return useQuery({
-    queryKey: ['billing', billingId, 'status'],
-    queryFn: () => billingApi.getById(billingId),
+    queryKey: ['billing', billingId, 'status', isGuest],
+    queryFn: () => isGuest ? billingApi.getGuestById(billingId) : billingApi.getById(billingId),
     refetchInterval: (query) => {
       const status = query.state.data?.status;
       if (status === 'PENDING') return 5000; // poll a cada 5s

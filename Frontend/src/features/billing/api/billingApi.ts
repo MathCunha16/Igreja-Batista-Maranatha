@@ -13,4 +13,16 @@ export const billingApi = {
     const { data } = await api.get(`/billings/${billingId}/pix-qr-code`);
     return data;
   },
+
+  /** GET /billings/guest/{id} */
+  getGuestById: async (billingId: string): Promise<BillingViewResponse> => {
+    const { data } = await api.get(`/billings/guest/${billingId}`);
+    return data;
+  },
+
+  /** GET /billings/guest/{id}/pix-qr-code */
+  getGuestPixData: async (billingId: string): Promise<PixViewResponse> => {
+    const { data } = await api.get(`/billings/guest/${billingId}/pix-qr-code`);
+    return data;
+  },
 };

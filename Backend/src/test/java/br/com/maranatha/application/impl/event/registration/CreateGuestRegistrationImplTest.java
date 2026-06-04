@@ -6,8 +6,10 @@ import br.com.maranatha.application.port.in.user.CreateUserCommand;
 import br.com.maranatha.application.port.in.user.CreateUserUseCase;
 import br.com.maranatha.application.port.in.user.UpdateUserCommand;
 import br.com.maranatha.application.port.in.user.UpdateUserUseCase;
+import br.com.maranatha.application.port.out.persistence.BillingRepositoryPort;
 import br.com.maranatha.application.port.out.persistence.RegistrationRepositoryPort;
 import br.com.maranatha.application.port.out.persistence.UserRepositoryPort;
+import br.com.maranatha.domain.model.Billing;
 import br.com.maranatha.domain.model.Registration;
 import br.com.maranatha.domain.model.User;
 import br.com.maranatha.domain.model.enums.BillingMethod;
@@ -44,6 +46,9 @@ class CreateGuestRegistrationImplTest {
     @Mock
     private CreateRegistrationUseCase createRegistrationUseCase;
 
+    @Mock
+    private BillingRepositoryPort billingRepositoryPort;
+
     @InjectMocks
     private CreateGuestRegistrationImpl useCase;
 
@@ -69,13 +74,52 @@ class CreateGuestRegistrationImplTest {
         user.setEmail(EMAIL);
 
         Registration activeRegistration = new Registration();
-        activeRegistration.setStatus(BillingStatus.PENDING); // Active registration
+        activeRegistration.setStatus(BillingStatus.PAID); // Active registration (PAID)
 
         when(userRepositoryPort.findByEmail(EMAIL)).thenReturn(Optional.of(user));
         when(registrationRepositoryPort.findByUserIdAndEventId(userId, eventId)).thenReturn(Optional.of(activeRegistration));
 
         BusinessRuleException exception = assertThrows(BusinessRuleException.class, () -> useCase.execute(command));
         assertEquals("User is already registered for this event", exception.getMessage());
+
+        verify(createRegistrationUseCase, never()).execute(any());
+        verify(createUserUseCase, never()).execute(any());
+        verify(updateUserUseCase, never()).execute(any());
+    }
+
+    @Test
+    @DisplayName("Should return existing registration output when user already has a pending registration")
+    void shouldReturnExistingBillingWhenUserHasPendingRegistration() {
+        UUID eventId = UUID.randomUUID();
+        UUID ticketId = UUID.randomUUID();
+        UUID userId = UUID.randomUUID();
+        UUID registrationId = UUID.randomUUID();
+        UUID billingId = UUID.randomUUID();
+
+        CreateGuestRegistrationCommand command = new CreateGuestRegistrationCommand(
+                eventId, ticketId, FULL_NAME, EMAIL, PASSWORD, CPF, PHONE, null, BillingMethod.PIX
+        );
+
+        User user = new User();
+        user.setId(userId);
+        user.setEmail(EMAIL);
+
+        Registration pendingRegistration = new Registration();
+        pendingRegistration.setId(registrationId);
+        pendingRegistration.setStatus(BillingStatus.PENDING); // Pending registration
+
+        Billing billing = new Billing();
+        billing.setId(billingId);
+
+        when(userRepositoryPort.findByEmail(EMAIL)).thenReturn(Optional.of(user));
+        when(registrationRepositoryPort.findByUserIdAndEventId(userId, eventId)).thenReturn(Optional.of(pendingRegistration));
+        when(billingRepositoryPort.findByRegistrationId(registrationId)).thenReturn(Optional.of(billing));
+
+        CreateRegistrationOutput result = useCase.execute(command);
+
+        assertNotNull(result);
+        assertEquals(pendingRegistration, result.registration());
+        assertEquals(billingId, result.billingId());
 
         verify(createRegistrationUseCase, never()).execute(any());
         verify(createUserUseCase, never()).execute(any());

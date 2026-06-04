@@ -785,12 +785,12 @@ class RegistrationControllerIT extends BaseIntegrationTest {
     }
 
     @Test
-    @DisplayName("Should return 400 when guest already has active registration")
-    void shouldReturn400WhenGuestAlreadyHasActiveRegistration() throws Exception {
+    @DisplayName("Should return 400 when guest already has active confirmed registration")
+    void shouldReturn400WhenGuestAlreadyHasActiveConfirmedRegistration() throws Exception {
         UserEntity existingUser = createAndSaveUser("Registered Guest", "registered_guest@test.com", UserRole.MEMBER);
         EventEntity event = createAndSaveEvent("Guest Seminar", "guest-seminar");
         EventTicketEntity ticket = createAndSaveEventTicket(event, "Standard", BigDecimal.valueOf(30.00), 50);
-        createAndSaveRegistration(existingUser, event, ticket, BillingStatus.PENDING);
+        createAndSaveRegistration(existingUser, event, ticket, BillingStatus.PAID);
 
         CreateGuestRegistrationRequest request = new CreateGuestRegistrationRequest(
                 ticket.getId(),
@@ -807,6 +807,35 @@ class RegistrationControllerIT extends BaseIntegrationTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(jsonMapper.writeValueAsString(request)))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("Should retrieve existing pending registration and billing instead of duplicating")
+    void shouldRetrieveExistingPendingRegistrationInsteadOfDuplicating() throws Exception {
+        UserEntity existingUser = createAndSaveUser("Pending Guest", "pending_guest@test.com", UserRole.MEMBER);
+        EventEntity event = createAndSaveEvent("Guest Conference", "guest-conference");
+        EventTicketEntity ticket = createAndSaveEventTicket(event, "Standard", BigDecimal.valueOf(30.00), 50);
+        RegistrationEntity registration = createAndSaveRegistration(existingUser, event, ticket, BillingStatus.PENDING);
+        BillingEntity billing = createAndSaveBilling(registration, BillingStatus.PENDING, "existing-external-transaction");
+
+        CreateGuestRegistrationRequest request = new CreateGuestRegistrationRequest(
+                ticket.getId(),
+                "Pending Guest",
+                "pending_guest@test.com",
+                "Password123",
+                "12345678909",
+                "11999999999",
+                null,
+                BillingMethod.PIX
+        );
+
+        mockMvc.perform(post("/api/v1/events/{eventId}/registrations/guest", event.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(jsonMapper.writeValueAsString(request)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").value(registration.getId().toString()))
+                .andExpect(jsonPath("$.billingId").value(billing.getId().toString()))
+                .andExpect(jsonPath("$.status").value("PENDING"));
     }
 
     @Test
