@@ -61,6 +61,38 @@ public interface BillingApi {
             @AuthenticationPrincipal Jwt jwt
     );
 
+    @Operation(summary = "Get guest billing by ID", description = "Retrieves information about a billing without requiring authentication. Only works if the billing status is 'PENDING' and it is not expired.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Billing found",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = BillingViewResponse.class))),
+            @ApiResponse(responseCode = "403", description = "Access denied - payment link expired or already processed",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class))),
+            @ApiResponse(responseCode = "404", description = "Billing not found",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class)))
+    })
+    @GetMapping("/guest/{id}")
+    ResponseEntity<BillingViewResponse> getGuestBillingById(
+            @PathVariable UUID id
+    );
+
+    @Operation(summary = "Get Guest Pix QR Code", description = "Retrieves the Pix QR Code and Copy/Paste payload for a specific billing without requiring authentication. Only works if status is 'PENDING' and it is not expired.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Pix data retrieved successfully",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = PixViewResponse.class))),
+            @ApiResponse(responseCode = "400", description = "Billing method is not PIX",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class))),
+            @ApiResponse(responseCode = "403", description = "Access denied - payment link expired or already processed",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class))),
+            @ApiResponse(responseCode = "404", description = "Billing not found",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class))),
+            @ApiResponse(responseCode = "502", description = "External service error (Asaas)",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class)))
+    })
+    @GetMapping("/guest/{id}/pix-qr-code")
+    ResponseEntity<PixViewResponse> getGuestPixQrCode(
+            @PathVariable UUID id
+    );
+
     @Operation(summary = "List my billings", description = "Retrieves a paginated list of billings for the authenticated user.")
     @ApiResponses(value = {
             @ApiResponse(responseCode = "200", description = "Billings retrieved successfully",

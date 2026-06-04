@@ -26,11 +26,27 @@ export interface RegistrationViewResponse {
 export interface CreateRegistrationRequest {
   ticketId: string;
   accessCode?: string;
-  /** Obrigatório se perfil incompleto */
+  /** Required if profile is incomplete */
   cpf?: string;
-  /** Obrigatório se perfil incompleto */
+  /** Required if profile is incomplete */
   phone?: string;
-  /** Obrigatório para ingressos pagos */
+  /** Required for paid tickets */
+  billingMethod?: 'PIX';
+}
+
+/**
+ * Payload for the POST /events/{eventId}/registrations/guest endpoint.
+ * Used by both unlogged users and logged users with incomplete profiles.
+ * The `password` field is only sent when the user is unlogged (account creation).
+ */
+export interface CreateGuestRegistrationRequest {
+  ticketId: string;
+  fullName: string;
+  email: string;
+  password: string;
+  cpf?: string;
+  phone?: string;
+  accessCode?: string;
   billingMethod?: 'PIX';
 }
 

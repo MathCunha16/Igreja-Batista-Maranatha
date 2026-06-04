@@ -1,6 +1,8 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { registrationsApi } from '../api/registrationsApi';
-import type { CreateRegistrationRequest } from '../types';
+import type { CreateGuestRegistrationRequest, CreateRegistrationRequest } from '../types';
+import { api } from '@/api/client';
+import { useAuthStore } from '@/store/useAuthStore';
 
 export const registrationKeys = {
   myRegistrations: (page: number) => ['registrations', 'me', page] as const,
@@ -8,7 +10,7 @@ export const registrationKeys = {
   byId: (id: string) => ['registrations', id] as const,
 };
 
-/** Hook: minhas inscrições */
+/** Hook: my registrations */
 export function useMyRegistrations(page = 0, size = 10) {
   return useSuspenseQuery({
     queryKey: registrationKeys.myRegistrations(page),
@@ -16,7 +18,7 @@ export function useMyRegistrations(page = 0, size = 10) {
   });
 }
 
-/** Hook: inscrições de um evento (ADMIN) */
+/** Hook: event registrations (ADMIN) */
 export function useEventRegistrations(eventId: string, page = 0, size = 20) {
   return useSuspenseQuery({
     queryKey: registrationKeys.byEvent(eventId, page),
@@ -24,7 +26,7 @@ export function useEventRegistrations(eventId: string, page = 0, size = 20) {
   });
 }
 
-/** Hook: criar inscrição */
+/** Hook: create registration (logged in user with complete profile) */
 export function useCreateRegistration() {
   const queryClient = useQueryClient();
 
@@ -37,7 +39,6 @@ export function useCreateRegistration() {
       request: CreateRegistrationRequest;
     }) => registrationsApi.create(eventId, request),
     onSuccess: (_, { eventId }) => {
-      // Invalidar tickets (quantidade vendida muda) e minhas inscrições
       queryClient.invalidateQueries({ queryKey: ['tickets', eventId] });
       queryClient.invalidateQueries({ queryKey: ['registrations', 'me'] });
       queryClient.invalidateQueries({ queryKey: ['registrations', 'event', eventId] });
@@ -45,7 +46,45 @@ export function useCreateRegistration() {
   });
 }
 
-/** Hook: cancelar inscrição */
+/**
+ * Hook: create registration via guest flow.
+ * Used for unauthenticated visitors (guests) only.
+ */
+export function useCreateGuestRegistration() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: ({
+      eventId,
+      request,
+    }: {
+      eventId: string;
+      request: CreateGuestRegistrationRequest;
+    }) => registrationsApi.createForGuest(eventId, request),
+    onSuccess: (_, { eventId }) => {
+      queryClient.invalidateQueries({ queryKey: ['tickets', eventId] });
+      queryClient.invalidateQueries({ queryKey: ['registrations', 'me'] });
+      queryClient.invalidateQueries({ queryKey: ['registrations', 'event', eventId] });
+    },
+  });
+}
+
+/**
+ * Automatically log in after guest flow.
+ * Necessary so the user can access the billing/PIX endpoint
+ * immediately after purchase, without needing to log in manually.
+ */
+export async function autoLoginAfterGuest(
+  email: string,
+  password: string
+): Promise<void> {
+  const { data } = await api.post('/auth/login', { email, password });
+  useAuthStore
+    .getState()
+    .setAuthData(data.accessToken, data.refreshToken, data.expiresIn);
+}
+
+/** Hook: cancel registration */
 export function useCancelRegistration() {
   const queryClient = useQueryClient();
 
@@ -58,7 +97,7 @@ export function useCancelRegistration() {
   });
 }
 
-/** Hook: realizar check-in */
+/** Hook: perform check-in */
 export function useCheckInRegistration() {
   const queryClient = useQueryClient();
 

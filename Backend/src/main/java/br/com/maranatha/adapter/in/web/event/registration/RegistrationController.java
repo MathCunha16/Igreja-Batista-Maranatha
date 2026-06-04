@@ -1,9 +1,6 @@
 package br.com.maranatha.adapter.in.web.event.registration;
 
-import br.com.maranatha.adapter.in.web.event.registration.dto.CheckInRequest;
-import br.com.maranatha.adapter.in.web.event.registration.dto.CreateRegistrationRequest;
-import br.com.maranatha.adapter.in.web.event.registration.dto.RegistrationViewResponse;
-import br.com.maranatha.adapter.in.web.event.registration.dto.RegistrationViewResponseWithUserDetails;
+import br.com.maranatha.adapter.in.web.event.registration.dto.*;
 import br.com.maranatha.adapter.in.web.util.UriLocationBuilderHelper;
 import br.com.maranatha.application.exception.ForbiddenAccessException;
 import br.com.maranatha.application.port.in.event.registration.*;
@@ -28,6 +25,7 @@ import java.util.UUID;
 public class RegistrationController implements RegistrationApi{
 
     private final CreateRegistrationUseCase createRegistrationUseCase;
+    private final CreateGuestRegistrationUseCase createGuestRegistrationUseCase;
     private final GetAllByUserUseCase getAllByUserUseCase;
     private final GetAllByEventUseCase getAllByEventUseCase;
     private final GetRegistrationByIdUseCase getRegistrationByIdUseCase;
@@ -37,8 +35,9 @@ public class RegistrationController implements RegistrationApi{
     private final RegistrationWebMapper registrationWebMapper;
     private final UriLocationBuilderHelper uriLocationBuilderHelper;
 
-    public RegistrationController(CreateRegistrationUseCase createRegistrationUseCase, GetAllByUserUseCase getAllByUserUseCase, GetAllByEventUseCase getAllByEventUseCase, GetRegistrationByIdUseCase getRegistrationByIdUseCase, GenerateRegistrationQRCodeUseCase generateRegistrationQRCodeUseCase, CheckInRegistrationUseCase checkInRegistrationUseCase, CancelRegistrationUseCase cancelRegistrationCommand, RegistrationWebMapper registrationWebMapper, UriLocationBuilderHelper uriLocationBuilderHelper) {
+    public RegistrationController(CreateRegistrationUseCase createRegistrationUseCase, CreateGuestRegistrationUseCase createGuestRegistrationUseCase, GetAllByUserUseCase getAllByUserUseCase, GetAllByEventUseCase getAllByEventUseCase, GetRegistrationByIdUseCase getRegistrationByIdUseCase, GenerateRegistrationQRCodeUseCase generateRegistrationQRCodeUseCase, CheckInRegistrationUseCase checkInRegistrationUseCase, CancelRegistrationUseCase cancelRegistrationCommand, RegistrationWebMapper registrationWebMapper, UriLocationBuilderHelper uriLocationBuilderHelper) {
         this.createRegistrationUseCase = createRegistrationUseCase;
+        this.createGuestRegistrationUseCase = createGuestRegistrationUseCase;
         this.getAllByUserUseCase = getAllByUserUseCase;
         this.getAllByEventUseCase = getAllByEventUseCase;
         this.getRegistrationByIdUseCase = getRegistrationByIdUseCase;
@@ -61,6 +60,19 @@ public class RegistrationController implements RegistrationApi{
         UUID userId = UUID.fromString(jwt.getClaimAsString("sub"));
         CreateRegistrationCommand command = registrationWebMapper.toCommand(request, eventId, userId);
         CreateRegistrationOutput output = createRegistrationUseCase.execute(command);
+        URI location = uriLocationBuilderHelper.buildLocationUri(output.registration().getId());
+        return ResponseEntity.created(location).body(registrationWebMapper.toResponse(output));
+    }
+
+    @PostMapping("/events/{eventId}/registrations/guest")
+    @Override
+    public ResponseEntity<RegistrationViewResponse> createForGuests(
+            @PathVariable UUID eventId,
+            @RequestBody @Valid CreateGuestRegistrationRequest request
+            )
+    {
+        CreateGuestRegistrationCommand command = registrationWebMapper.toGuestRegistrationCommand(request, eventId);
+        CreateRegistrationOutput output = createGuestRegistrationUseCase.execute(command);
         URI location = uriLocationBuilderHelper.buildLocationUri(output.registration().getId());
         return ResponseEntity.created(location).body(registrationWebMapper.toResponse(output));
     }

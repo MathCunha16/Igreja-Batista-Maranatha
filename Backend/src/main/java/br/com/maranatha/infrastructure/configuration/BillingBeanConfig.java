@@ -45,4 +45,14 @@ public class BillingBeanConfig {
     public DeleteBillingByIdUseCase deleteBillingByIdUseCase(BillingRepositoryPort billingRepositoryPort, BillingPort billingPort) {
         return new DeleteBillingByIdImpl(billingRepositoryPort, billingPort);
     }
+
+    @Bean
+    public GetGuestBillingByIdUseCase getGuestBillingByIdUseCase(BillingRepositoryPort billingRepositoryPort) {
+        return new GetGuestBillingByIdImpl(billingRepositoryPort);
+    }
+
+    @Bean
+    public GetGuestPixQrCodeUseCase getGuestPixQrCodeUseCase(BillingRepositoryPort billingRepositoryPort, PixPort pixPort){
+        return new GetGuestPixQrCodeImpl(billingRepositoryPort, pixPort);
+    }
 }

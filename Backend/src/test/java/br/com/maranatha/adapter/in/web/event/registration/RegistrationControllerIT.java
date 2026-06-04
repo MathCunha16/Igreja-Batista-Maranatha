@@ -2,6 +2,7 @@ package br.com.maranatha.adapter.in.web.event.registration;
 
 import br.com.maranatha.adapter.in.web.event.registration.dto.CheckInRequest;
 import br.com.maranatha.adapter.in.web.event.registration.dto.CreateRegistrationRequest;
+import br.com.maranatha.adapter.in.web.event.registration.dto.CreateGuestRegistrationRequest;
 import br.com.maranatha.adapter.out.persistence.billing.BillingEntity;
 import br.com.maranatha.adapter.out.persistence.billing.SpringDataBillingRepository;
 import br.com.maranatha.adapter.out.persistence.event.EventEntity;
@@ -721,6 +722,144 @@ class RegistrationControllerIT extends BaseIntegrationTest {
                                 .subject(admin.getId().toString())
                                 .claim("scope", "ADMIN"))))
                 .andExpect(status().isNotFound());
+    }
+
+    // ========== CREATE GUEST REGISTRATION TESTS ==========
+
+    @Test
+    @DisplayName("Should create guest registration and user successfully")
+    void shouldCreateGuestRegistrationAndUserSuccessfully() throws Exception {
+        EventEntity event = createAndSaveEvent("Guest Camp", "guest-camp");
+        EventTicketEntity ticket = createAndSaveEventTicket(event, "Standard", BigDecimal.valueOf(50.00), 50);
+
+        CreateGuestRegistrationRequest request = new CreateGuestRegistrationRequest(
+                ticket.getId(),
+                "Guest User",
+                "guest_new@test.com",
+                "Password123",
+                "12345678909",
+                "11999999999",
+                null,
+                BillingMethod.PIX
+        );
+
+        mockMvc.perform(post("/api/v1/events/{eventId}/registrations/guest", event.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(jsonMapper.writeValueAsString(request)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").exists())
+                .andExpect(jsonPath("$.eventId").value(event.getId().toString()))
+                .andExpect(jsonPath("$.ticketId").value(ticket.getId().toString()))
+                .andExpect(jsonPath("$.pricePaid").value(50.00))
+                .andExpect(jsonPath("$.status").value("PENDING"))
+                .andExpect(jsonPath("$.billingId").exists());
+        
+        assertNotNull(jpaUserRepository.findByEmail("guest_new@test.com").orElse(null));
+    }
+
+    @Test
+    @DisplayName("Should create guest registration and reuse existing user")
+    void shouldCreateGuestRegistrationAndReuseExistingUser() throws Exception {
+        UserEntity existingUser = createAndSaveUser("Existing Guest", "existing_guest@test.com", UserRole.MEMBER);
+        EventEntity event = createAndSaveEvent("Guest Festival", "guest-festival");
+        EventTicketEntity ticket = createAndSaveEventTicket(event, "Standard", BigDecimal.valueOf(30.00), 50);
+
+        CreateGuestRegistrationRequest request = new CreateGuestRegistrationRequest(
+                ticket.getId(),
+                "Existing Guest",
+                "existing_guest@test.com",
+                "Password123",
+                "12345678909",
+                "11999999999",
+                null,
+                BillingMethod.PIX
+        );
+
+        mockMvc.perform(post("/api/v1/events/{eventId}/registrations/guest", event.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(jsonMapper.writeValueAsString(request)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").exists())
+                .andExpect(jsonPath("$.userId").value(existingUser.getId().toString()))
+                .andExpect(jsonPath("$.status").value("PENDING"));
+    }
+
+    @Test
+    @DisplayName("Should return 400 when guest already has active confirmed registration")
+    void shouldReturn400WhenGuestAlreadyHasActiveConfirmedRegistration() throws Exception {
+        UserEntity existingUser = createAndSaveUser("Registered Guest", "registered_guest@test.com", UserRole.MEMBER);
+        EventEntity event = createAndSaveEvent("Guest Seminar", "guest-seminar");
+        EventTicketEntity ticket = createAndSaveEventTicket(event, "Standard", BigDecimal.valueOf(30.00), 50);
+        createAndSaveRegistration(existingUser, event, ticket, BillingStatus.PAID);
+
+        CreateGuestRegistrationRequest request = new CreateGuestRegistrationRequest(
+                ticket.getId(),
+                "Registered Guest",
+                "registered_guest@test.com",
+                "Password123",
+                "12345678909",
+                "11999999999",
+                null,
+                BillingMethod.PIX
+        );
+
+        mockMvc.perform(post("/api/v1/events/{eventId}/registrations/guest", event.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(jsonMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName("Should retrieve existing pending registration and billing instead of duplicating")
+    void shouldRetrieveExistingPendingRegistrationInsteadOfDuplicating() throws Exception {
+        UserEntity existingUser = createAndSaveUser("Pending Guest", "pending_guest@test.com", UserRole.MEMBER);
+        EventEntity event = createAndSaveEvent("Guest Conference", "guest-conference");
+        EventTicketEntity ticket = createAndSaveEventTicket(event, "Standard", BigDecimal.valueOf(30.00), 50);
+        RegistrationEntity registration = createAndSaveRegistration(existingUser, event, ticket, BillingStatus.PENDING);
+        BillingEntity billing = createAndSaveBilling(registration, BillingStatus.PENDING, "existing-external-transaction");
+
+        CreateGuestRegistrationRequest request = new CreateGuestRegistrationRequest(
+                ticket.getId(),
+                "Pending Guest",
+                "pending_guest@test.com",
+                "Password123",
+                "12345678909",
+                "11999999999",
+                null,
+                BillingMethod.PIX
+        );
+
+        mockMvc.perform(post("/api/v1/events/{eventId}/registrations/guest", event.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(jsonMapper.writeValueAsString(request)))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").value(registration.getId().toString()))
+                .andExpect(jsonPath("$.billingId").value(billing.getId().toString()))
+                .andExpect(jsonPath("$.status").value("PENDING"));
+    }
+
+    @Test
+    @DisplayName("Should return 400 when guest request is invalid")
+    void shouldReturn400WhenGuestRequestIsInvalid() throws Exception {
+        EventEntity event = createAndSaveEvent("Bad Event", "bad-event");
+        EventTicketEntity ticket = createAndSaveEventTicket(event, "Standard", BigDecimal.valueOf(30.00), 50);
+
+        // Blank name and invalid email
+        CreateGuestRegistrationRequest request = new CreateGuestRegistrationRequest(
+                ticket.getId(),
+                "",
+                "invalid-email",
+                "Password123",
+                "12345678909",
+                "11999999999",
+                null,
+                BillingMethod.PIX
+        );
+
+        mockMvc.perform(post("/api/v1/events/{eventId}/registrations/guest", event.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(jsonMapper.writeValueAsString(request)))
+                .andExpect(status().isBadRequest());
     }
 
     // ========== HELPER METHODS ==========

@@ -1,12 +1,10 @@
 package br.com.maranatha.adapter.in.web.event.registration;
 
+import br.com.maranatha.adapter.in.web.event.registration.dto.CreateGuestRegistrationRequest;
 import br.com.maranatha.adapter.in.web.event.registration.dto.CreateRegistrationRequest;
 import br.com.maranatha.adapter.in.web.event.registration.dto.RegistrationViewResponse;
 import br.com.maranatha.adapter.in.web.event.registration.dto.RegistrationViewResponseWithUserDetails;
-import br.com.maranatha.application.port.in.event.registration.CreateRegistrationCommand;
-import br.com.maranatha.application.port.in.event.registration.CreateRegistrationOutput;
-import br.com.maranatha.application.port.in.event.registration.RegistrationWithBilling;
-import br.com.maranatha.application.port.in.event.registration.RegistrationWithUserDetails;
+import br.com.maranatha.application.port.in.event.registration.*;
 import br.com.maranatha.domain.model.Registration;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -40,6 +38,9 @@ public interface RegistrationWebMapper {
     @Mapping(target = "createdAt", source = "registration.createdAt")
     @Mapping(target = "billingId", source = "billingId")
     RegistrationViewResponse toResponse(RegistrationWithBilling registrationWithBilling);
+
+    @Mapping(target = "eventId", source = "eventId")
+    CreateGuestRegistrationCommand toGuestRegistrationCommand(CreateGuestRegistrationRequest request, UUID eventId);
 
     @Mapping(target = "id", source = "registration.id")
     @Mapping(target = "eventId", source = "registration.eventId")

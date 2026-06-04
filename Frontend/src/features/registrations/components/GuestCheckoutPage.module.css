@@ -1,0 +1,274 @@
+/* GuestCheckoutPage.module.css — dark/purple aesthetic consistent with the rest of the app */
+
+.wrapper {
+  min-height: 100vh;
+  background: var(--mantine-color-body);
+  padding-bottom: 4rem;
+}
+
+/* ── Hero header ────────────────────────────────────────────── */
+.hero {
+  background: linear-gradient(135deg, #0d0d0d 0%, #1a0c2e 60%, #0f0f1a 100%);
+  border-bottom: 1px solid rgba(168, 85, 247, 0.15);
+  padding: 2.5rem 1rem 2rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.hero::before {
+  content: '';
+  position: absolute;
+  top: -60px;
+  right: -60px;
+  width: 280px;
+  height: 280px;
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.25) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.heroInner {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 0.85rem;
+  text-decoration: none;
+  margin-bottom: 1.5rem;
+  transition: color 0.2s;
+}
+
+.backLink:hover {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.heroTitle {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.heroSubtitle {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 0.9rem;
+  margin-top: 0.4rem;
+}
+
+/* ── Step indicator ─────────────────────────────────────────── */
+.stepBar {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  margin-top: 1.75rem;
+}
+
+.stepDot {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.stepCircle {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  flex-shrink: 0;
+  transition: all 0.25s;
+}
+
+.stepCircle[data-active='true'] {
+  background: var(--mantine-color-vibe-purple-6);
+  color: #fff;
+  box-shadow: 0 0 16px rgba(168, 85, 247, 0.5);
+}
+
+.stepCircle[data-done='true'] {
+  background: #16a34a;
+  color: #fff;
+}
+
+.stepCircle[data-inactive='true'] {
+  background: rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.35);
+}
+
+.stepLabel {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.stepLabel[data-active='true'] {
+  color: #e9d5ff;
+}
+
+.stepLabel[data-inactive='true'] {
+  color: rgba(255, 255, 255, 0.35);
+}
+
+.stepConnector {
+  flex: 1;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.12);
+  margin: 0 0.75rem;
+}
+
+/* ── Main content ───────────────────────────────────────────── */
+.content {
+  max-width: 640px;
+  margin: 2rem auto 0;
+  padding: 0 1rem;
+}
+
+/* ── Ticket summary card ────────────────────────────────────── */
+.summaryCard {
+  background: linear-gradient(135deg, rgba(26, 26, 26, 0.8) 0%, rgba(38, 22, 54, 0.6) 100%);
+  border: 1px solid rgba(168, 85, 247, 0.2);
+  border-radius: 12px;
+  padding: 1.25rem;
+  margin-bottom: 1.75rem;
+}
+
+.summaryTicketName {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.summaryPrice {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: #c084fc;
+  letter-spacing: -0.03em;
+}
+
+.summaryFree {
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: #4ade80;
+  letter-spacing: -0.03em;
+}
+
+/* ── Form card ──────────────────────────────────────────────── */
+.formCard {
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 16px;
+  padding: 1.75rem;
+}
+
+.formTitle {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #e9d5ff;
+  margin-bottom: 1.25rem;
+}
+
+/* ── Password hint ──────────────────────────────────────────── */
+.passwordHint {
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.45);
+  margin-top: 0.25rem;
+  line-height: 1.4;
+}
+
+/* ── PIX method selector ────────────────────────────────────── */
+.pixBadge {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid rgba(168, 85, 247, 0.4);
+  border-radius: 10px;
+  background: rgba(168, 85, 247, 0.06);
+  margin-bottom: 1.25rem;
+}
+
+.pixBadgeText {
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* ── Actions ────────────────────────────────────────────────── */
+.actions {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.actions > * {
+  flex: 1;
+}
+
+/* ── Success state ──────────────────────────────────────────── */
+.successWrapper {
+  max-width: 520px;
+  margin: 4rem auto;
+  padding: 0 1rem;
+  text-align: center;
+}
+
+.successIcon {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #16a34a, #15803d);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 1.5rem;
+  box-shadow: 0 0 40px rgba(22, 163, 74, 0.35);
+}
+
+.successTitle {
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.75rem;
+}
+
+.successSubtitle {
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.successDivider {
+  margin: 1.75rem 0;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.emailBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(168, 85, 247, 0.1);
+  border: 1px solid rgba(168, 85, 247, 0.25);
+  border-radius: 8px;
+  padding: 0.6rem 1rem;
+  font-size: 0.85rem;
+  color: #d8b4fe;
+  margin-bottom: 1.5rem;
+}
+
+/* ── Security note ──────────────────────────────────────────── */
+.securityNote {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  font-size: 0.75rem;
+  color: rgba(255, 255, 255, 0.3);
+  margin-top: 1.25rem;
+}

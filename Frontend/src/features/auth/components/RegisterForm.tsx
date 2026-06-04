@@ -92,7 +92,7 @@ export function RegisterForm() {
             radius="md"
             {...form.getInputProps("fullName")}
             onChange={(event) => {
-              const cleanValue = event.currentTarget.value.replace(/[^A-Za-zÀ-ÿ\s]/g, "");
+              const cleanValue = event.currentTarget.value.replace(/[^A-Za-zÀ-ÿ\s'-]/g, "");
               form.setFieldValue("fullName", cleanValue);
             }}
           />

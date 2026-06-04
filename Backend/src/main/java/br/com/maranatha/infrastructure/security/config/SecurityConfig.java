@@ -63,11 +63,14 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/v1/auth/reset-password").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/users").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/v1/prayer-requests").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/v1/events/*/registrations/guest").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/albums/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/ministries/my-ministries").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/v1/ministries/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/notices/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/events/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/events/*/tickets").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/billings/guest/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/cultos/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html").permitAll()
                         .anyRequest().authenticated())
@@ -91,10 +94,8 @@ public class SecurityConfig {
         configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"));
         configuration.setAllowedHeaders(List.of("*"));
         configuration.setAllowCredentials(true);
-
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", configuration);
-
         return source;
     }
 

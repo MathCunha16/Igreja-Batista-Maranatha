@@ -2,6 +2,8 @@ package br.com.maranatha.infrastructure.configuration;
 
 import br.com.maranatha.application.impl.event.registration.*;
 import br.com.maranatha.application.port.in.event.registration.*;
+import br.com.maranatha.application.port.in.user.CreateUserUseCase;
+import br.com.maranatha.application.port.in.user.UpdateUserUseCase;
 import br.com.maranatha.application.port.out.external.billing.BillingPort;
 import br.com.maranatha.application.port.out.external.billing.CustomerPort;
 import br.com.maranatha.application.port.out.persistence.*;
@@ -89,4 +91,24 @@ public class RegistrationBeanConfig {
                 applicationEventPublisher
         );
     }
+
+    @Bean
+    public CreateGuestRegistrationUseCase createGuestRegistrationUseCase(
+            RegistrationRepositoryPort registrationRepositoryPort,
+            UserRepositoryPort userRepositoryPort,
+            CreateUserUseCase createUserUseCase,
+            UpdateUserUseCase updateUserUseCase,
+            CreateRegistrationUseCase createRegistrationUseCase,
+            BillingRepositoryPort billingRepositoryPort
+    ) {
+        return new CreateGuestRegistrationImpl(
+                registrationRepositoryPort,
+                userRepositoryPort,
+                createUserUseCase,
+                updateUserUseCase,
+                createRegistrationUseCase,
+                billingRepositoryPort
+        );
+    }
+
 }

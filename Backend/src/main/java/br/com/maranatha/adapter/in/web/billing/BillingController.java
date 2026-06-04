@@ -2,10 +2,7 @@ package br.com.maranatha.adapter.in.web.billing;
 
 import br.com.maranatha.adapter.in.web.billing.dto.BillingViewResponse;
 import br.com.maranatha.adapter.in.web.billing.dto.PixViewResponse;
-import br.com.maranatha.application.port.in.billing.DeleteBillingByIdUseCase;
-import br.com.maranatha.application.port.in.billing.GetAllBillingsByUserUseCase;
-import br.com.maranatha.application.port.in.billing.GetBillingByIdAndRequesterIdUseCase;
-import br.com.maranatha.application.port.in.billing.GetPixQrCodeUseCase;
+import br.com.maranatha.application.port.in.billing.*;
 import br.com.maranatha.application.port.out.external.billing.dto.PixData;
 import br.com.maranatha.domain.model.Billing;
 import org.springframework.data.domain.Page;
@@ -23,17 +20,25 @@ public class BillingController implements BillingApi {
 
     private final GetBillingByIdAndRequesterIdUseCase getBillingByIdAndRequesterIdUseCase;
     private final GetPixQrCodeUseCase getPixQrCodeUseCase;
+    private final GetGuestBillingByIdUseCase getGuestBillingByIdUseCase;
+    private final GetGuestPixQrCodeUseCase getGuestPixQrCodeUseCase;
     private final GetAllBillingsByUserUseCase getAllBillingsByUserUseCase;
     private final DeleteBillingByIdUseCase deleteBillingByIdUseCase;
     private final BillingWebMapper billingWebMapper;
 
     public BillingController(
             GetBillingByIdAndRequesterIdUseCase getBillingByIdAndRequesterIdUseCase,
-            GetPixQrCodeUseCase getPixQrCodeUseCase, GetAllBillingsByUserUseCase getAllBillingsByUserUseCase, DeleteBillingByIdUseCase deleteBillingByIdUseCase,
+            GetPixQrCodeUseCase getPixQrCodeUseCase,
+            GetGuestBillingByIdUseCase getGuestBillingByIdUseCase,
+            GetGuestPixQrCodeUseCase getGuestPixQrCodeUseCase,
+            GetAllBillingsByUserUseCase getAllBillingsByUserUseCase,
+            DeleteBillingByIdUseCase deleteBillingByIdUseCase,
             BillingWebMapper billingWebMapper
     ) {
         this.getBillingByIdAndRequesterIdUseCase = getBillingByIdAndRequesterIdUseCase;
         this.getPixQrCodeUseCase = getPixQrCodeUseCase;
+        this.getGuestBillingByIdUseCase = getGuestBillingByIdUseCase;
+        this.getGuestPixQrCodeUseCase = getGuestPixQrCodeUseCase;
         this.getAllBillingsByUserUseCase = getAllBillingsByUserUseCase;
         this.deleteBillingByIdUseCase = deleteBillingByIdUseCase;
         this.billingWebMapper = billingWebMapper;
@@ -74,6 +79,20 @@ public class BillingController implements BillingApi {
         UUID userId = UUID.fromString(jwt.getClaimAsString("sub"));
         Page<Billing> billings = getAllBillingsByUserUseCase.execute(userId, page, size);
         return ResponseEntity.ok(billings.map(billingWebMapper::toResponse));
+    }
+
+    @Override
+    @GetMapping("/guest/{id}")
+    public ResponseEntity<BillingViewResponse> getGuestBillingById(@PathVariable UUID id) {
+        Billing billing = getGuestBillingByIdUseCase.execute(id);
+        return ResponseEntity.ok(billingWebMapper.toResponse(billing));
+    }
+
+    @Override
+    @GetMapping("/guest/{id}/pix-qr-code")
+    public ResponseEntity<PixViewResponse> getGuestPixQrCode(@PathVariable UUID id) {
+        PixData pixData = getGuestPixQrCodeUseCase.execute(id);
+        return ResponseEntity.ok(billingWebMapper.toPixResponse(pixData));
     }
 
     @DeleteMapping("/{billingId}")

@@ -16,7 +16,9 @@ import { Route as PerfilRouteRouteImport } from './routes/perfil/route'
 import { Route as OracaoRouteRouteImport } from './routes/oracao/route'
 import { Route as AvisosRouteRouteImport } from './routes/avisos/route'
 import { Route as AdminRouteRouteImport } from './routes/admin/route'
+import { Route as PagamentoBillingIdRouteImport } from './routes/pagamento/$billingId'
 import { Route as AdminUsuariosRouteRouteImport } from './routes/admin/usuarios/route'
+import { Route as IngressoEventIdTicketIdRouteImport } from './routes/ingresso/$eventId/$ticketId'
 import { Route as AdminUsuariosUserIdRouteRouteImport } from './routes/admin/usuarios/$userId/route'
 
 const RegisterLazyRouteImport = createFileRoute('/register')()
@@ -39,9 +41,6 @@ const PerfilMinisteriosLazyRouteImport = createFileRoute(
 )()
 const PerfilMeusIngressosLazyRouteImport = createFileRoute(
   '/perfil/meus-ingressos',
-)()
-const PagamentoBillingIdLazyRouteImport = createFileRoute(
-  '/pagamento/$billingId',
 )()
 const MinisteriosMinistryIdLazyRouteImport = createFileRoute(
   '/ministerios/$ministryId',
@@ -211,13 +210,6 @@ const PerfilMeusIngressosLazyRoute = PerfilMeusIngressosLazyRouteImport.update({
 } as any).lazy(() =>
   import('./routes/perfil/meus-ingressos.lazy').then((d) => d.Route),
 )
-const PagamentoBillingIdLazyRoute = PagamentoBillingIdLazyRouteImport.update({
-  id: '/pagamento/$billingId',
-  path: '/pagamento/$billingId',
-  getParentRoute: () => rootRouteImport,
-} as any).lazy(() =>
-  import('./routes/pagamento/$billingId.lazy').then((d) => d.Route),
-)
 const MinisteriosMinistryIdLazyRoute =
   MinisteriosMinistryIdLazyRouteImport.update({
     id: '/ministerios/$ministryId',
@@ -252,6 +244,13 @@ const AdminScannerLazyRoute = AdminScannerLazyRouteImport.update({
   path: '/scanner',
   getParentRoute: () => AdminRouteRoute,
 } as any).lazy(() => import('./routes/admin/scanner.lazy').then((d) => d.Route))
+const PagamentoBillingIdRoute = PagamentoBillingIdRouteImport.update({
+  id: '/pagamento/$billingId',
+  path: '/pagamento/$billingId',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() =>
+  import('./routes/pagamento/$billingId.lazy').then((d) => d.Route),
+)
 const AdminUsuariosRouteRoute = AdminUsuariosRouteRouteImport.update({
   id: '/usuarios',
   path: '/usuarios',
@@ -343,6 +342,13 @@ const AdminCultosNovoLazyRoute = AdminCultosNovoLazyRouteImport.update({
 } as any).lazy(() =>
   import('./routes/admin/cultos/novo.lazy').then((d) => d.Route),
 )
+const IngressoEventIdTicketIdRoute = IngressoEventIdTicketIdRouteImport.update({
+  id: '/ingresso/$eventId/$ticketId',
+  path: '/ingresso/$eventId/$ticketId',
+  getParentRoute: () => rootRouteImport,
+} as any).lazy(() =>
+  import('./routes/ingresso/$eventId/$ticketId.lazy').then((d) => d.Route),
+)
 const AdminUsuariosUserIdRouteRoute =
   AdminUsuariosUserIdRouteRouteImport.update({
     id: '/$userId',
@@ -431,12 +437,12 @@ export interface FileRoutesByFullPath {
   '/recuperar-senha': typeof RecuperarSenhaLazyRoute
   '/register': typeof RegisterLazyRoute
   '/admin/usuarios': typeof AdminUsuariosRouteRouteWithChildren
+  '/pagamento/$billingId': typeof PagamentoBillingIdRoute
   '/admin/scanner': typeof AdminScannerLazyRoute
   '/cultos/$cultoId': typeof CultosCultoIdLazyRoute
   '/eventos/$eventSlug': typeof EventosEventSlugLazyRoute
   '/galeria/$albumId': typeof GaleriaAlbumIdLazyRoute
   '/ministerios/$ministryId': typeof MinisteriosMinistryIdLazyRoute
-  '/pagamento/$billingId': typeof PagamentoBillingIdLazyRoute
   '/perfil/meus-ingressos': typeof PerfilMeusIngressosLazyRoute
   '/perfil/ministerios': typeof PerfilMinisteriosLazyRoute
   '/admin/': typeof AdminIndexLazyRoute
@@ -449,6 +455,7 @@ export interface FileRoutesByFullPath {
   '/perfil/': typeof PerfilIndexLazyRoute
   '/sobre/': typeof SobreIndexLazyRoute
   '/admin/usuarios/$userId': typeof AdminUsuariosUserIdRouteRouteWithChildren
+  '/ingresso/$eventId/$ticketId': typeof IngressoEventIdTicketIdRoute
   '/admin/cultos/novo': typeof AdminCultosNovoLazyRoute
   '/admin/eventos/novo': typeof AdminEventosNovoLazyRoute
   '/admin/galeria/novo': typeof AdminGaleriaNovoLazyRoute
@@ -478,12 +485,12 @@ export interface FileRoutesByTo {
   '/login': typeof LoginLazyRoute
   '/recuperar-senha': typeof RecuperarSenhaLazyRoute
   '/register': typeof RegisterLazyRoute
+  '/pagamento/$billingId': typeof PagamentoBillingIdRoute
   '/admin/scanner': typeof AdminScannerLazyRoute
   '/cultos/$cultoId': typeof CultosCultoIdLazyRoute
   '/eventos/$eventSlug': typeof EventosEventSlugLazyRoute
   '/galeria/$albumId': typeof GaleriaAlbumIdLazyRoute
   '/ministerios/$ministryId': typeof MinisteriosMinistryIdLazyRoute
-  '/pagamento/$billingId': typeof PagamentoBillingIdLazyRoute
   '/perfil/meus-ingressos': typeof PerfilMeusIngressosLazyRoute
   '/perfil/ministerios': typeof PerfilMinisteriosLazyRoute
   '/admin': typeof AdminIndexLazyRoute
@@ -495,6 +502,7 @@ export interface FileRoutesByTo {
   '/oracao': typeof OracaoIndexLazyRoute
   '/perfil': typeof PerfilIndexLazyRoute
   '/sobre': typeof SobreIndexLazyRoute
+  '/ingresso/$eventId/$ticketId': typeof IngressoEventIdTicketIdRoute
   '/admin/cultos/novo': typeof AdminCultosNovoLazyRoute
   '/admin/eventos/novo': typeof AdminEventosNovoLazyRoute
   '/admin/galeria/novo': typeof AdminGaleriaNovoLazyRoute
@@ -530,12 +538,12 @@ export interface FileRoutesById {
   '/recuperar-senha': typeof RecuperarSenhaLazyRoute
   '/register': typeof RegisterLazyRoute
   '/admin/usuarios': typeof AdminUsuariosRouteRouteWithChildren
+  '/pagamento/$billingId': typeof PagamentoBillingIdRoute
   '/admin/scanner': typeof AdminScannerLazyRoute
   '/cultos/$cultoId': typeof CultosCultoIdLazyRoute
   '/eventos/$eventSlug': typeof EventosEventSlugLazyRoute
   '/galeria/$albumId': typeof GaleriaAlbumIdLazyRoute
   '/ministerios/$ministryId': typeof MinisteriosMinistryIdLazyRoute
-  '/pagamento/$billingId': typeof PagamentoBillingIdLazyRoute
   '/perfil/meus-ingressos': typeof PerfilMeusIngressosLazyRoute
   '/perfil/ministerios': typeof PerfilMinisteriosLazyRoute
   '/admin/': typeof AdminIndexLazyRoute
@@ -548,6 +556,7 @@ export interface FileRoutesById {
   '/perfil/': typeof PerfilIndexLazyRoute
   '/sobre/': typeof SobreIndexLazyRoute
   '/admin/usuarios/$userId': typeof AdminUsuariosUserIdRouteRouteWithChildren
+  '/ingresso/$eventId/$ticketId': typeof IngressoEventIdTicketIdRoute
   '/admin/cultos/novo': typeof AdminCultosNovoLazyRoute
   '/admin/eventos/novo': typeof AdminEventosNovoLazyRoute
   '/admin/galeria/novo': typeof AdminGaleriaNovoLazyRoute
@@ -584,12 +593,12 @@ export interface FileRouteTypes {
     | '/recuperar-senha'
     | '/register'
     | '/admin/usuarios'
+    | '/pagamento/$billingId'
     | '/admin/scanner'
     | '/cultos/$cultoId'
     | '/eventos/$eventSlug'
     | '/galeria/$albumId'
     | '/ministerios/$ministryId'
-    | '/pagamento/$billingId'
     | '/perfil/meus-ingressos'
     | '/perfil/ministerios'
     | '/admin/'
@@ -602,6 +611,7 @@ export interface FileRouteTypes {
     | '/perfil/'
     | '/sobre/'
     | '/admin/usuarios/$userId'
+    | '/ingresso/$eventId/$ticketId'
     | '/admin/cultos/novo'
     | '/admin/eventos/novo'
     | '/admin/galeria/novo'
@@ -631,12 +641,12 @@ export interface FileRouteTypes {
     | '/login'
     | '/recuperar-senha'
     | '/register'
+    | '/pagamento/$billingId'
     | '/admin/scanner'
     | '/cultos/$cultoId'
     | '/eventos/$eventSlug'
     | '/galeria/$albumId'
     | '/ministerios/$ministryId'
-    | '/pagamento/$billingId'
     | '/perfil/meus-ingressos'
     | '/perfil/ministerios'
     | '/admin'
@@ -648,6 +658,7 @@ export interface FileRouteTypes {
     | '/oracao'
     | '/perfil'
     | '/sobre'
+    | '/ingresso/$eventId/$ticketId'
     | '/admin/cultos/novo'
     | '/admin/eventos/novo'
     | '/admin/galeria/novo'
@@ -682,12 +693,12 @@ export interface FileRouteTypes {
     | '/recuperar-senha'
     | '/register'
     | '/admin/usuarios'
+    | '/pagamento/$billingId'
     | '/admin/scanner'
     | '/cultos/$cultoId'
     | '/eventos/$eventSlug'
     | '/galeria/$albumId'
     | '/ministerios/$ministryId'
-    | '/pagamento/$billingId'
     | '/perfil/meus-ingressos'
     | '/perfil/ministerios'
     | '/admin/'
@@ -700,6 +711,7 @@ export interface FileRouteTypes {
     | '/perfil/'
     | '/sobre/'
     | '/admin/usuarios/$userId'
+    | '/ingresso/$eventId/$ticketId'
     | '/admin/cultos/novo'
     | '/admin/eventos/novo'
     | '/admin/galeria/novo'
@@ -734,16 +746,17 @@ export interface RootRouteChildren {
   LoginLazyRoute: typeof LoginLazyRoute
   RecuperarSenhaLazyRoute: typeof RecuperarSenhaLazyRoute
   RegisterLazyRoute: typeof RegisterLazyRoute
+  PagamentoBillingIdRoute: typeof PagamentoBillingIdRoute
   CultosCultoIdLazyRoute: typeof CultosCultoIdLazyRoute
   EventosEventSlugLazyRoute: typeof EventosEventSlugLazyRoute
   GaleriaAlbumIdLazyRoute: typeof GaleriaAlbumIdLazyRoute
   MinisteriosMinistryIdLazyRoute: typeof MinisteriosMinistryIdLazyRoute
-  PagamentoBillingIdLazyRoute: typeof PagamentoBillingIdLazyRoute
   CultosIndexLazyRoute: typeof CultosIndexLazyRoute
   EventosIndexLazyRoute: typeof EventosIndexLazyRoute
   GaleriaIndexLazyRoute: typeof GaleriaIndexLazyRoute
   MinisteriosIndexLazyRoute: typeof MinisteriosIndexLazyRoute
   SobreIndexLazyRoute: typeof SobreIndexLazyRoute
+  IngressoEventIdTicketIdRoute: typeof IngressoEventIdTicketIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -902,13 +915,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PerfilMeusIngressosLazyRouteImport
       parentRoute: typeof PerfilRouteRoute
     }
-    '/pagamento/$billingId': {
-      id: '/pagamento/$billingId'
-      path: '/pagamento/$billingId'
-      fullPath: '/pagamento/$billingId'
-      preLoaderRoute: typeof PagamentoBillingIdLazyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/ministerios/$ministryId': {
       id: '/ministerios/$ministryId'
       path: '/ministerios/$ministryId'
@@ -943,6 +949,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/scanner'
       preLoaderRoute: typeof AdminScannerLazyRouteImport
       parentRoute: typeof AdminRouteRoute
+    }
+    '/pagamento/$billingId': {
+      id: '/pagamento/$billingId'
+      path: '/pagamento/$billingId'
+      fullPath: '/pagamento/$billingId'
+      preLoaderRoute: typeof PagamentoBillingIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/admin/usuarios': {
       id: '/admin/usuarios'
@@ -1034,6 +1047,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/cultos/novo'
       preLoaderRoute: typeof AdminCultosNovoLazyRouteImport
       parentRoute: typeof AdminRouteRoute
+    }
+    '/ingresso/$eventId/$ticketId': {
+      id: '/ingresso/$eventId/$ticketId'
+      path: '/ingresso/$eventId/$ticketId'
+      fullPath: '/ingresso/$eventId/$ticketId'
+      preLoaderRoute: typeof IngressoEventIdTicketIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/admin/usuarios/$userId': {
       id: '/admin/usuarios/$userId'
@@ -1234,16 +1254,17 @@ const rootRouteChildren: RootRouteChildren = {
   LoginLazyRoute: LoginLazyRoute,
   RecuperarSenhaLazyRoute: RecuperarSenhaLazyRoute,
   RegisterLazyRoute: RegisterLazyRoute,
+  PagamentoBillingIdRoute: PagamentoBillingIdRoute,
   CultosCultoIdLazyRoute: CultosCultoIdLazyRoute,
   EventosEventSlugLazyRoute: EventosEventSlugLazyRoute,
   GaleriaAlbumIdLazyRoute: GaleriaAlbumIdLazyRoute,
   MinisteriosMinistryIdLazyRoute: MinisteriosMinistryIdLazyRoute,
-  PagamentoBillingIdLazyRoute: PagamentoBillingIdLazyRoute,
   CultosIndexLazyRoute: CultosIndexLazyRoute,
   EventosIndexLazyRoute: EventosIndexLazyRoute,
   GaleriaIndexLazyRoute: GaleriaIndexLazyRoute,
   MinisteriosIndexLazyRoute: MinisteriosIndexLazyRoute,
   SobreIndexLazyRoute: SobreIndexLazyRoute,
+  IngressoEventIdTicketIdRoute: IngressoEventIdTicketIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
