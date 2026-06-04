@@ -163,7 +163,7 @@ export const EventDetails: React.FC<EventDetailsProps> = ({ eventSlug }) => {
 
           {event.active && (
             <Suspense fallback={<Skeleton height={100} mt="xl" radius="md" />}>
-              <PublicEventTickets eventId={event.id} />
+              <PublicEventTickets eventId={event.id} eventSlug={event.slug} />
             </Suspense>
           )}
         </div>

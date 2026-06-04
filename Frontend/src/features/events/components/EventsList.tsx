@@ -10,7 +10,13 @@ export const EventsList: React.FC = () => {
   return (
     <section>
       <div className={classes.pageHero}>
-        <div className={classes.heroGlow} />
+        <div className={classes.bgGlowsContainer}>
+          <div className={classes.glowBlob1} />
+          <div className={classes.glowBlob2} />
+          <div className={classes.glowBlob3} />
+          <div className={classes.glowBlob4} />
+          <div className={classes.glowBlob5} />
+        </div>
         <Container size="md" style={{ position: 'relative', zIndex: 1 }}>
           <Title className={classes.title}>
             Próximos <span className={classes.highlight}>Eventos</span>
