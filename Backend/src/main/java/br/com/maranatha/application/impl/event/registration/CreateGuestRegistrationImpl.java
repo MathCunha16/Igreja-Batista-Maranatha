@@ -46,14 +46,18 @@ public class CreateGuestRegistrationImpl implements CreateGuestRegistrationUseCa
         }
 
         if (user != null) {
+
+            boolean hasCpf = user.getCpf() != null && !user.getCpf().isBlank();
+            boolean hasPhone = user.getPhone() != null && !user.getPhone().isBlank();
+
             return createRegistrationUseCase.execute(
                     new CreateRegistrationCommand(
                             command.eventId(),
                             command.ticketId(),
                             user.getId(),
                             command.accessCode(),
-                            command.cpf(),
-                            command.phone(),
+                            hasCpf ? user.getCpf() : command.cpf(),
+                            hasPhone ? user.getPhone() : command.phone(),
                             command.billingMethod()
                     ));
         }

@@ -213,4 +213,50 @@ class CreateGuestRegistrationImplTest {
                 cmd.billingMethod().equals(BillingMethod.PIX)
         ));
     }
+
+    @Test
+    @DisplayName("Should successfully register and reuse existing user's CPF and phone as truth source")
+    void shouldRegisterSuccessfullyAndReuseExistingUserCpfAndPhone() {
+        UUID eventId = UUID.randomUUID();
+        UUID ticketId = UUID.randomUUID();
+        UUID userId = UUID.randomUUID();
+        UUID registrationId = UUID.randomUUID();
+        UUID billingId = UUID.randomUUID();
+
+        // Guest form sends different CPF and Phone
+        CreateGuestRegistrationCommand command = new CreateGuestRegistrationCommand(
+                eventId, ticketId, FULL_NAME, EMAIL, PASSWORD, "99999999999", "99999999999", null, BillingMethod.PIX
+        );
+
+        // User already has a valid CPF and Phone in DB
+        User user = new User();
+        user.setId(userId);
+        user.setEmail(EMAIL);
+        user.setCpf(CPF);
+        user.setPhone(PHONE);
+
+        Registration registration = new Registration();
+        registration.setId(registrationId);
+
+        CreateRegistrationOutput expectedOutput = new CreateRegistrationOutput(registration, billingId);
+
+        when(userRepositoryPort.findByEmail(EMAIL)).thenReturn(Optional.of(user));
+        when(registrationRepositoryPort.findByUserIdAndEventId(userId, eventId)).thenReturn(Optional.empty());
+        when(createRegistrationUseCase.execute(any(CreateRegistrationCommand.class))).thenReturn(expectedOutput);
+
+        CreateRegistrationOutput result = useCase.execute(command);
+
+        assertNotNull(result);
+        assertEquals(registrationId, result.registration().getId());
+
+        // Verify that the repository data (CPF and PHONE) was sent to the UseCase, not the command inputs
+        verify(createRegistrationUseCase).execute(argThat(cmd ->
+                cmd.eventId().equals(eventId) &&
+                cmd.ticketId().equals(ticketId) &&
+                cmd.userId().equals(userId) &&
+                cmd.cpf().equals(CPF) &&
+                cmd.phone().equals(PHONE) &&
+                cmd.billingMethod().equals(BillingMethod.PIX)
+        ));
+    }
 }
