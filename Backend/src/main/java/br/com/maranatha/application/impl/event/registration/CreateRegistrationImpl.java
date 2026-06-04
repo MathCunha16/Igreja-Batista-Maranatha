@@ -32,7 +32,7 @@ public class CreateRegistrationImpl implements CreateRegistrationUseCase {
     private final EventRepositoryPort eventRepositoryPort;
     private final UserRepositoryPort userRepositoryPort;
     private final BillingRepositoryPort billingRepositoryPort;
-    private final CustomerPort customerPort;
+    private final CustomerPort customerPort; // Used for Asaas customer creation
     private final BillingPort billingPort;
 
     private final Logger logger = org.slf4j.LoggerFactory.getLogger(CreateRegistrationImpl.class);

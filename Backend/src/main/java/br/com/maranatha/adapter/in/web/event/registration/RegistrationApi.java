@@ -1,9 +1,6 @@
 package br.com.maranatha.adapter.in.web.event.registration;
 
-import br.com.maranatha.adapter.in.web.event.registration.dto.CheckInRequest;
-import br.com.maranatha.adapter.in.web.event.registration.dto.CreateRegistrationRequest;
-import br.com.maranatha.adapter.in.web.event.registration.dto.RegistrationViewResponse;
-import br.com.maranatha.adapter.in.web.event.registration.dto.RegistrationViewResponseWithUserDetails;
+import br.com.maranatha.adapter.in.web.event.registration.dto.*;
 import br.com.maranatha.adapter.in.web.exception.ApiErrorResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -43,6 +40,25 @@ public interface RegistrationApi {
             @PathVariable UUID eventId,
             @RequestBody @Valid CreateRegistrationRequest request,
             @AuthenticationPrincipal Jwt jwt
+    );
+
+    @Operation(summary = "Register for an event as a guest", description = "Creates a new user account (if not exists) and registers them for a specific event in a single guest checkout flow. If the event is paid, a billing will be automatically generated. If the user already has an active registration for this event, the process is blocked.")
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "201", description = "Guest registration created successfully",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = RegistrationViewResponse.class))),
+            @ApiResponse(responseCode = "400", description = "Validation error, user already has an active registration for this event, or ticket sold out",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class))),
+            @ApiResponse(responseCode = "409", description = "Conflict (e.g. Email or CPF already exists for another user)",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class))),
+            @ApiResponse(responseCode = "404", description = "Event or Ticket not found",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class))),
+            @ApiResponse(responseCode = "502", description = "External service (Payment Gateway) unavailable",
+                    content = @Content(mediaType = MediaType.APPLICATION_JSON_VALUE, schema = @Schema(implementation = ApiErrorResponse.class)))
+    })
+    @PostMapping("/events/{eventId}/registrations/guest")
+    ResponseEntity<RegistrationViewResponse> createForGuests(
+            @PathVariable UUID eventId,
+            @RequestBody @Valid CreateGuestRegistrationRequest request
     );
 
     @Operation(summary = "List event registrations", description = "Retrieves a paginated list of all registrations for a specific event, including user full name and profile image URL. Requires ADMIN role.")
