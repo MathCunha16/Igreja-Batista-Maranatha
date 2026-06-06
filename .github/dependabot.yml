@@ -8,20 +8,11 @@ updates:
       day: "monday"
       time: "08:00"
       timezone: "America/Sao_Paulo"
-    open-pull-requests-limit: 10
+    open-pull-requests-limit: 1
     groups:
-      # Group development dependencies to reduce PR noise
-      devDependencies:
-        dependency-type: "development"
-        update-types:
-          - "patch"
-          - "minor"
-      # Group production dependencies for patch and minor updates
-      production-dependencies:
-        dependency-type: "production"
-        update-types:
-          - "patch"
-          - "minor"
+      all-frontend-dependencies:
+        patterns:
+          - "*"
 
   # Backend dependency updates (Gradle)
   - package-ecosystem: "gradle"
@@ -31,7 +22,11 @@ updates:
       day: "monday"
       time: "08:00"
       timezone: "America/Sao_Paulo"
-    open-pull-requests-limit: 10
+    open-pull-requests-limit: 1
+    groups:
+      all-backend-dependencies:
+        patterns:
+          - "*"
 
   # GitHub Actions workflow updates
   - package-ecosystem: "github-actions"
@@ -41,9 +36,13 @@ updates:
       day: "monday"
       time: "08:00"
       timezone: "America/Sao_Paulo"
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 1
+    groups:
+      all-actions:
+        patterns:
+          - "*"
 
-  # Root directory Docker updates (updates root docker-compose.yml)
+  # Root directory Docker updates
   - package-ecosystem: "docker"
     directory: "/"
     schedule:
@@ -51,9 +50,13 @@ updates:
       day: "monday"
       time: "08:00"
       timezone: "America/Sao_Paulo"
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 1
+    groups:
+      all-docker-root:
+        patterns:
+          - "*"
 
-  # Frontend Docker updates (updates Frontend/Dockerfile)
+  # Frontend Docker updates
   - package-ecosystem: "docker"
     directory: "/Frontend"
     schedule:
@@ -61,9 +64,13 @@ updates:
       day: "monday"
       time: "08:00"
       timezone: "America/Sao_Paulo"
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 1
+    groups:
+      all-docker-frontend:
+        patterns:
+          - "*"
 
-  # Backend Docker updates (updates Backend/Dockerfile, ignores dev services in Backend/docker-compose.yml)
+  # Backend Docker updates
   - package-ecosystem: "docker"
     directory: "/Backend"
     schedule:
@@ -71,7 +78,11 @@ updates:
       day: "monday"
       time: "08:00"
       timezone: "America/Sao_Paulo"
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 1
+    groups:
+      all-docker-backend:
+        patterns:
+          - "*"
     ignore:
       - dependency-name: "postgres"
       - dependency-name: "minio/minio"
