@@ -7,7 +7,7 @@ plugins {
 }
 
 val mapstructVersion = "1.5.5.Final" // MapStruct version
-val minIOVersion = "8.6.0" // MinIO version
+val minIOVersion = "9.0.1" // MinIO version
 val testContainersVersion = "2.0.5" // TestContainers version
 val swaggerOpenAPIVersion = "2.8.5" // Swagger OpenAPI version
 val slugifyVersion = "3.0.7" // Slugify version
