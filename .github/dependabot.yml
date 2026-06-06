@@ -1,0 +1,78 @@
+version: 2
+updates:
+  # Frontend dependency updates (npm)
+  - package-ecosystem: "npm"
+    directory: "/Frontend"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "08:00"
+      timezone: "America/Sao_Paulo"
+    open-pull-requests-limit: 10
+    groups:
+      # Group development dependencies to reduce PR noise
+      devDependencies:
+        dependency-type: "development"
+        update-types:
+          - "patch"
+          - "minor"
+      # Group production dependencies for patch and minor updates
+      production-dependencies:
+        dependency-type: "production"
+        update-types:
+          - "patch"
+          - "minor"
+
+  # Backend dependency updates (Gradle)
+  - package-ecosystem: "gradle"
+    directory: "/Backend"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "08:00"
+      timezone: "America/Sao_Paulo"
+    open-pull-requests-limit: 10
+
+  # GitHub Actions workflow updates
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "08:00"
+      timezone: "America/Sao_Paulo"
+    open-pull-requests-limit: 5
+
+  # Root directory Docker updates (updates root docker-compose.yml)
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "08:00"
+      timezone: "America/Sao_Paulo"
+    open-pull-requests-limit: 5
+
+  # Frontend Docker updates (updates Frontend/Dockerfile)
+  - package-ecosystem: "docker"
+    directory: "/Frontend"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "08:00"
+      timezone: "America/Sao_Paulo"
+    open-pull-requests-limit: 5
+
+  # Backend Docker updates (updates Backend/Dockerfile, ignores dev services in Backend/docker-compose.yml)
+  - package-ecosystem: "docker"
+    directory: "/Backend"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "08:00"
+      timezone: "America/Sao_Paulo"
+    open-pull-requests-limit: 5
+    ignore:
+      - dependency-name: "postgres"
+      - dependency-name: "minio/minio"
+      - dependency-name: "n8nio/n8n"
