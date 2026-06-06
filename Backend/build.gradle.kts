@@ -6,7 +6,7 @@ plugins {
     id("jacoco")
 }
 
-val mapstructVersion = "1.5.5.Final" // MapStruct version
+val mapstructVersion = "1.6.3" // MapStruct version
 val minIOVersion = "8.6.0" // MinIO version
 val testContainersVersion = "1.21.3" // TestContainers version
 val swaggerOpenAPIVersion = "2.8.5" // Swagger OpenAPI version
