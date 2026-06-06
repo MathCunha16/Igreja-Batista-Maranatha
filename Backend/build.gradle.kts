@@ -10,7 +10,7 @@ val mapstructVersion = "1.5.5.Final" // MapStruct version
 val minIOVersion = "8.6.0" // MinIO version
 val testContainersVersion = "1.21.3" // TestContainers version
 val swaggerOpenAPIVersion = "2.8.5" // Swagger OpenAPI version
-val slugifyVersion = "3.0.7" // Slugify version
+val slugifyVersion = "4.0.0" // Slugify version
 val zxingVersion = "3.5.4" // Zxing version
 val dotEnvVersion ="5.1.0" // DotEnv version
 
