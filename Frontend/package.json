@@ -32,7 +32,7 @@
   "devDependencies": {
     "@eslint/js": "^9.39.1",
     "@tanstack/router-plugin": "^1.167.27",
-    "@types/node": "^24.12.2",
+    "@types/node": "^25.9.2",
     "@types/react": "^19.2.7",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react-swc": "^4.2.2",
