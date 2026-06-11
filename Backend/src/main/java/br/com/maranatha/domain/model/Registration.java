@@ -101,6 +101,11 @@ public class Registration extends BaseEntity {
     }
 
     public void cancelFreeRegistration() {
+
+        if (this.pricePaid == null || this.pricePaid.compareTo(BigDecimal.ZERO) != 0) {
+            throw new BusinessRuleException("Only free registrations can be canceled (pricePaid=" + this.pricePaid + ")");
+        }
+
         if (this.status != BillingStatus.PAID) {
             throw new BusinessRuleException("Cannot cancel free registration with status: " + this.status);
         }
@@ -128,7 +133,7 @@ public class Registration extends BaseEntity {
         this.setUpdatedAt(LocalDateTime.now());
     }
 
-    public boolean hasCheckedIn(){
+    public boolean hasCheckedIn() {
         return this.checkInTime != null;
     }
 

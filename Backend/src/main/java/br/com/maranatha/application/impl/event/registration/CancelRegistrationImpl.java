@@ -67,9 +67,9 @@ public class CancelRegistrationImpl implements CancelRegistrationUseCase {
             throw new BusinessRuleException("Cannot cancel registration after 48 hours of event start");
         }
 
-        boolean isPaidEvent = registration.getPricePaid() != null && registration.getPricePaid().compareTo(java.math.BigDecimal.ZERO) > 0;
+        boolean isPaidRegistration = registration.getPricePaid() != null && registration.getPricePaid().compareTo(java.math.BigDecimal.ZERO) > 0;
 
-        if (isPaidEvent) {
+        if (isPaidRegistration) {
             Billing billing = billingRepositoryPort.findByRegistrationId(command.registrationId())
                     .orElseThrow(() -> new ResourceNotFoundException("Billing", command.registrationId()));
 
