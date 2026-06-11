@@ -115,10 +115,29 @@ class CancelEventImplTest {
         verify(eventRepositoryPort, never()).save(any());
     }
 
+    @Test
+    void shouldCancelEventWithFreeRegistration() {
+        Registration freeRegistration = createRegistration(BillingStatus.PAID);
+        freeRegistration.setPricePaid(java.math.BigDecimal.ZERO); // Free registration
+
+        when(eventRepositoryPort.findById(eventId)).thenReturn(Optional.of(event));
+        when(registrationRepositoryPort.findAllByEventId(eventId)).thenReturn(List.of(freeRegistration));
+
+        cancelEventUseCase.execute(eventId);
+
+        assertFalse(event.isActive());
+        org.junit.jupiter.api.Assertions.assertEquals(BillingStatus.CANCELED, freeRegistration.getStatus());
+        verify(billingRepositoryPort, never()).findByRegistrationId(any());
+        verify(registrationRepositoryPort).saveAll(List.of(freeRegistration));
+        verify(eventTicketRepositoryPort).deactivateAllByEventId(eventId);
+        verify(eventRepositoryPort).save(event);
+    }
+
     private Registration createRegistration(BillingStatus status) {
         Registration registration = new Registration();
         registration.setId(UUID.randomUUID());
         registration.setStatus(status);
+        registration.setPricePaid(java.math.BigDecimal.valueOf(100));
         return registration;
     }
 

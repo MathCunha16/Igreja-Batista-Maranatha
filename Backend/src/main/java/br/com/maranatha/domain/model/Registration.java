@@ -100,6 +100,14 @@ public class Registration extends BaseEntity {
         this.setUpdatedAt(LocalDateTime.now());
     }
 
+    public void cancelFreeRegistration() {
+        if (this.status != BillingStatus.PAID) {
+            throw new BusinessRuleException("Cannot cancel free registration with status: " + this.status);
+        }
+        this.status = BillingStatus.CANCELED;
+        this.setUpdatedAt(LocalDateTime.now());
+    }
+
     public LocalDateTime getCheckInTime() {
         return checkInTime;
     }

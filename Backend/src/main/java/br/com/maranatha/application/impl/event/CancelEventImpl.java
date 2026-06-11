@@ -47,11 +47,17 @@ public class CancelEventImpl implements CancelEventUseCase {
         List<Registration> registrations = registrationRepositoryPort.findAllByEventId(eventId);
         for (Registration registrationItem : registrations) {
             if (registrationItem.getStatus().equals(BillingStatus.PAID)) {
-                registrationItem.changeStatusTo(BillingStatus.REFUND_REQUESTED);
-                Billing billing = billingRepositoryPort.findByRegistrationId(registrationItem.getId())
-                        .orElseThrow(() -> new ResourceNotFoundException("Billing", registrationItem.getId()));
-                billing.changeStatusTo(BillingStatus.REFUND_REQUESTED);
-                billingRepositoryPort.save(billing);
+                boolean isPaidRegistration = registrationItem.getPricePaid() != null && registrationItem.getPricePaid().compareTo(java.math.BigDecimal.ZERO) > 0;
+
+                if (isPaidRegistration) {
+                    registrationItem.changeStatusTo(BillingStatus.REFUND_REQUESTED);
+                    Billing billing = billingRepositoryPort.findByRegistrationId(registrationItem.getId())
+                            .orElseThrow(() -> new ResourceNotFoundException("Billing", registrationItem.getId()));
+                    billing.changeStatusTo(BillingStatus.REFUND_REQUESTED);
+                    billingRepositoryPort.save(billing);
+                } else {
+                    registrationItem.cancelFreeRegistration();
+                }
             } else if (registrationItem.getStatus().equals(BillingStatus.PENDING)) {
                 registrationItem.changeStatusTo(BillingStatus.CANCELED);
             }
