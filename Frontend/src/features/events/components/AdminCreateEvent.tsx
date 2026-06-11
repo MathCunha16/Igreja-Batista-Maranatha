@@ -107,6 +107,7 @@ export const AdminCreateEvent: React.FC = () => {
           placeholder="Descreva o evento detalhadamente"
           mb="md"
           withAsterisk
+          autosize
           minRows={4}
           {...form.getInputProps('description')}
         />

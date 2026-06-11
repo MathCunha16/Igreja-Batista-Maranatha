@@ -26,19 +26,19 @@ export const EventCard: React.FC<EventCardProps> = ({ event }) => {
   return (
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     <Link to={"/eventos/$eventSlug" as any} params={{ eventSlug: event.slug } as any} className={classes.card}>
-      <div 
-        className={classes.image} 
-        style={{ backgroundImage: `url(${event.bannerUrl || '/placeholder-event.jpg'})` }}
-      >
+      <div className={classes.imageSection}>
+        <div 
+          className={classes.image} 
+          style={{ backgroundImage: `url(${event.bannerUrl || '/placeholder-event.jpg'})` }}
+        />
         <div className={classes.dateBadge}>
           <Text className={classes.dateDay}>{startDate.getDate()}</Text>
           <Text className={classes.dateMonth}>{startDate.toLocaleString('pt-BR', { month: 'short' }).toUpperCase()}</Text>
         </div>
       </div>
-      <div className={classes.overlay} />
-      
+
       <div className={classes.content}>
-        <Group justify="space-between" mb="xs">
+        <Group justify="space-between" mb={4}>
           <Badge color={event.active ? 'vibe-purple' : 'gray'} variant="filled">
             {event.active ? 'ATIVO' : 'ENCERRADO'}
           </Badge>

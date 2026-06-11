@@ -107,6 +107,10 @@ if [ "$BACKEND_HEALTHY" = false ] || [ "$FRONTEND_HEALTHY" = false ]; then
     rollback
 fi
 
+# Extra delay to ensure backend is fully started and settled after passing health check
+log "Health check passed. Waiting 15 seconds for the services to settle..."
+sleep 15
+
 # 5. Switch traffic: update nginx.conf to point to the new color
 log "Switching traffic from '$ACTIVE' to '$TARGET'..."
 sed -i "s/maranatha-api-$ACTIVE/maranatha-api-$TARGET/g"           "$NGINX_CONF"
