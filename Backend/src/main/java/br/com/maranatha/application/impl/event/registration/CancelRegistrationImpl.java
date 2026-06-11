@@ -67,19 +67,25 @@ public class CancelRegistrationImpl implements CancelRegistrationUseCase {
             throw new BusinessRuleException("Cannot cancel registration after 48 hours of event start");
         }
 
-        Billing billing = billingRepositoryPort.findByRegistrationId(command.registrationId())
-                .orElseThrow(() -> new ResourceNotFoundException("Billing", command.registrationId()));
+        boolean isPaidRegistration = registration.getPricePaid() != null && registration.getPricePaid().compareTo(java.math.BigDecimal.ZERO) > 0;
 
-        if (billing.getStatus().equals(BillingStatus.PAID)) {
-            handleRefund(billing);
-        } else if (billing.getStatus().equals(BillingStatus.PENDING)) {
-            handleCancellation(billing);
+        if (isPaidRegistration) {
+            Billing billing = billingRepositoryPort.findByRegistrationId(command.registrationId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Billing", command.registrationId()));
+
+            if (billing.getStatus().equals(BillingStatus.PAID)) {
+                handleRefund(billing);
+            } else if (billing.getStatus().equals(BillingStatus.PENDING)) {
+                handleCancellation(billing);
+            } else {
+                throw new BusinessRuleException("Cannot cancel a registration with billing status: " + billing.getStatus());
+            }
+
+            billingRepositoryPort.save(billing);
+            registration.changeStatusTo(billing.getStatus());
         } else {
-            throw new BusinessRuleException("Cannot cancel a registration with billing status: " + billing.getStatus());
+            registration.cancelFreeRegistration();
         }
-
-        billingRepositoryPort.save(billing);
-        registration.changeStatusTo(billing.getStatus());
 
         ticket.restoreTicket();
         ticket.setUpdatedAt(LocalDateTime.now());

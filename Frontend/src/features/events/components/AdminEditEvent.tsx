@@ -128,6 +128,7 @@ export const AdminEditEvent: React.FC<{ eventId: string }> = ({ eventId }) => {
           placeholder="Descreva o evento detalhadamente"
           mb="md"
           withAsterisk
+          autosize
           minRows={4}
           {...form.getInputProps('description')}
         />

@@ -86,6 +86,36 @@ class CancelRegistrationImplTest {
     }
 
     @Test
+    @DisplayName("Should cancel free registration successfully")
+    void shouldCancelFreeRegistrationSuccessfully() {
+        UUID requesterId = UUID.randomUUID();
+        UUID registrationId = UUID.randomUUID();
+        UUID eventId = UUID.randomUUID();
+        UUID ticketId = UUID.randomUUID();
+
+        Registration registration = buildRegistration(registrationId, eventId, ticketId, requesterId, BillingStatus.PAID, null);
+        registration.setPricePaid(BigDecimal.ZERO); // Free ticket
+
+        Event event = buildEvent(eventId, LocalDateTime.now().plusDays(7));
+        EventTicket ticket = buildTicket(ticketId, eventId, 3);
+        CancelRegistrationCommand command = new CancelRegistrationCommand(requesterId, registrationId, false);
+
+        when(registrationRepositoryPort.findByIdAndUserId(registrationId, requesterId)).thenReturn(Optional.of(registration));
+        when(eventRepositoryPort.findById(eventId)).thenReturn(Optional.of(event));
+        when(eventTicketRepositoryPort.findById(ticketId)).thenReturn(Optional.of(ticket));
+        when(eventTicketRepositoryPort.save(any(EventTicket.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(registrationRepositoryPort.save(any(Registration.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        Registration result = useCase.execute(command);
+
+        assertEquals(BillingStatus.CANCELED, result.getStatus());
+        assertEquals(2, ticket.getQuantitySold());
+        verify(billingRepositoryPort, never()).findByRegistrationId(any());
+        verify(billingRepositoryPort, never()).save(any());
+        verify(applicationEventPublisher, never()).publishEvent(any());
+    }
+
+    @Test
     @DisplayName("Should throw BusinessRuleException when canceling checked-in registration")
     void shouldThrowBusinessRuleExceptionWhenCancelingCheckedInRegistration() {
         UUID requesterId = UUID.randomUUID();
