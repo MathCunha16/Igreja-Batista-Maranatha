@@ -1,584 +1,402 @@
-# 📘 Backend - API Igreja Batista Maranatha
+# Igreja Batista Maranatha - Backend API
 
-## 📑 Índice
+Este repositório contém o código-fonte do backend da plataforma da Igreja Batista Maranatha. O projeto foi projetado seguindo a **Arquitetura Hexagonal (Ports & Adapters)** com **Spring Boot 4.0.1** e **Java 21**, entregando uma API REST robusta, segura, resiliente e altamente integrada a gateways de pagamento e automações.
 
-1. [Visão Geral](#-visão-geral)
-2. [Tecnologias Utilizadas](#-tecnologias-utilizadas)
-3. [Arquitetura do Projeto](#-arquitetura-do-projeto)
-4. [Pré-requisitos](#-pré-requisitos)
-5. [Configuração do Ambiente](#-configuração-do-ambiente)
-   - [5.1. Clonar o Repositório](#51-clonar-o-repositório)
-   - [5.2. Configurar PostgreSQL e MinIO](#52-configurar-postgresql-e-minio)
-   - [5.3. Gerar Chaves RSA (PEM)](#53-gerar-chaves-rsa-pem)
-   - [5.4. Configurar Variáveis de Ambiente](#54-configurar-variáveis-de-ambiente)
-6. [Como Executar o Projeto](#-como-executar-o-projeto)
-7. [Executar Testes](#-executar-testes)
-8. [Estrutura de Pastas](#-estrutura-de-pastas)
-9. [Endpoints Principais da API](#-endpoints-principais-da-api)
-10. [Documentação Swagger](#-documentação-swagger)
-11. [Migrações de Banco de Dados (Flyway)](#-migrações-de-banco-de-dados-flyway)
-12. [Armazenamento de Arquivos (MinIO)](#-armazenamento-de-arquivos-minio)
-13. [Boas Práticas e Padrões](#-boas-práticas-e-padrões)
+## Sumário
 
----
-
-## 🌟 Visão Geral
-
-Esta é a API REST do sistema de gerenciamento da **Igreja Batista Maranatha**, desenvolvida com **Spring Boot** seguindo os princípios da **Arquitetura Hexagonal (Ports & Adapters)**. 
-
-A API oferece funcionalidades para:
-- ✅ **Autenticação e Autorização** com JWT (Access Token + Refresh Token)
-- ✅ **Gerenciamento de Usuários** (criação, consulta, upload de foto de perfil)
-- ✅ **Armazenamento de Arquivos** via MinIO
-- ✅ **Controle de Acesso** baseado em Roles (ADMIN, MEMBER)
-- ✅ **Documentação Automática** via Swagger/OpenAPI
-- ✅ **Testes de Integração** com Testcontainers
+1. [Visão Geral](#visão-geral)
+2. [Stack Tecnológica](#stack-tecnológica)
+3. [Arquitetura Hexagonal (Ports & Adapters)](#arquitetura-hexagonal-ports--adapters)
+4. [Estrutura do Projeto](#estrutura-do-projeto)
+5. [Segurança e Criptografia](#segurança-e-criptografia)
+    - [Autenticação JWT com Chaves RSA Assimétricas](#autenticação-jwt-com-chaves-rsa-assimétricas)
+    - [Assinatura e Prevenção de Ataques de Tempo em QR Codes](#assinatura-e-prevenção-de-ataques-de-tempo-em-qr-codes)
+6. [Integrações e Adaptadores Externos](#integrações-e-adaptadores-externos)
+    - [Gateway de Pagamento Asaas (PIX e Reembolsos)](#gateway-de-pagamento-asaas-pix-e-reembolsos)
+    - [E-mails Transacionais Brevo e Rastreabilidade de Envio](#e-mails-transacionais-brevo-e-rastreabilidade-de-envio)
+    - [Automação n8n e Processador Assíncrono de Mídia](#automação-n8n-e-processador-assíncrono-de-mídia)
+7. [Padrões de Resiliência e Agendamento](#padrões-de-resiliência-e-agendamento)
+    - [Transactional Outbox Pattern para E-mails](#transactional-outbox-pattern-para-e-mails)
+    - [Máquina de Estados Finita para Cobranças](#máquina-de-estados-finita-para-cobrancas)
+    - [Processamento Consistente de Reembolsos com Eventos JTA](#processamento-consistente-de-reembolsos-com-eventos-jta)
+8. [Integração de Banco de Dados e Mapeamento JPA](#integração-de-banco-de-dados-e-mapeamento-jpa)
+    - [Restrições e Constraints de Negócio](#restrições-e-constraints-de-negócio)
+    - [Mapeamento de Enums Nativos do PostgreSQL](#mapeamento-de-enums-nativos-do-postgresql)
+9. [Como Configurar e Executar o Projeto Localmente](#como-configurar-e-executar-o-projeto-localmente)
+    - [Docker Compose](#docker-compose)
+    - [Geração de Chaves RSA](#geração-de-chaves-rsa)
+    - [Variáveis de Ambiente](#variáveis-de-ambiente)
+    - [Executando a Aplicação](#executando-a-aplicação)
+    - [Executando Testes e Cobertura](#executando-testes-e-cobertura)
 
 ---
 
-## 🛠 Tecnologias Utilizadas
+## Visão Geral
 
-| Tecnologia | Versão | Descrição |
-|-----------|--------|-----------|
-| **Java** | 17+ | Linguagem de programação |
-| **Spring Boot** | 3.x | Framework principal |
-| **Spring Security** | 6.x | Autenticação e autorização |
-| **Spring Data JPA** | 3.x | Persistência de dados |
-| **PostgreSQL** | 17 | Banco de dados relacional |
-| **Flyway** | - | Versionamento de schema do banco |
-| **MinIO** | - | Object Storage (S3-compatible) |
-| **JWT (Nimbus JOSE)** | - | Geração e validação de tokens JWT com RSA |
-| **Gradle** | 8.x | Build tool |
-| **Testcontainers** | - | Testes de integração com containers Docker |
-| **Swagger/OpenAPI** | 3.x | Documentação interativa da API |
-| **MapStruct** | - | Mapeamento de DTOs |
-| **BCrypt** | - | Hash de senhas |
+A API centraliza toda a lógica de negócios da igreja, suportando o controle de acessos (RBAC), gerenciamento de inscrições e emissão de ingressos, conciliação financeira automatizada via PIX, importação distribuída de fotos, moderação de dados e fluxo assíncrono de e-mails. A arquitetura do sistema garante o desacoplamento das dependências externas, permitindo a substituição de qualquer infraestrutura (banco de dados, storage ou gateways) com impacto nulo na lógica central da aplicação.
 
 ---
 
-## 🏗 Arquitetura do Projeto
+## Stack Tecnológica
 
-O projeto segue a **Arquitetura Hexagonal (Ports & Adapters)**, que separa a lógica de negócio das dependências externas:
+O ecossistema do backend utiliza as seguintes tecnologias:
+
+*   **Runtime & Build**: Java 21 (JDK 21 LTS) e Gradle.
+*   **Framework Principal**: Spring Boot 4.0.1 (com Web MVC para REST, WebClient reativo para integrações e Spring Mail para mensagens).
+*   **Segurança**: Spring Security e OAuth2 Resource Server com Nimbus JOSE/JWT.
+*   **Banco de Dados & Migrações**: PostgreSQL 17 e Flyway Database Migrations.
+*   **Armazenamento de Objetos (Object Storage)**: MinIO (compatível com a API AWS S3) para guarda de mídias e uploads.
+*   **Processamento e Geração de Imagens**: Google ZXing 3.5.4 (gerador de QR Codes matriciais para ingressos).
+*   **Mapeamento de Objetos**: MapStruct 1.5.5.Final (mapeadores de tempo de compilação sem reflexão computacional).
+*   **Motor de Templates**: Thymeleaf 3.x (gerador de HTML rico para e-mails transacionais).
+*   **Ferramentas de Qualidade**: JaCoCo (mínimo de 80% de cobertura exigido no build) e SonarQube.
+*   **Infraestrutura de Testes**: JUnit 5, Mockito e Testcontainers (Postgres, MinIO e JDBC).
+
+---
+
+## Arquitetura Hexagonal (Ports & Adapters)
+
+O projeto é estruturado sob o paradigma da Arquitetura Hexagonal, isolando o núcleo de domínio de detalhes técnicos como bancos de dados, frameworks HTTP e provedores de nuvem.
 
 ```
-Backend/
-├── src/main/java/br/com/maranatha/
-│   ├── domain/                    # Camada de Domínio (Entidades de Negócio)
-│   │   ├── model/                 # User, RefreshToken, etc.
-│   │   └── model/enums/           # UserRole, etc.
-│   │
-│   ├── application/               # Camada de Aplicação (Casos de Uso)
-│   │   ├── port/in/               # Portas de Entrada (Interfaces dos Use Cases)
-│   │   ├── port/out/              # Portas de Saída (Interfaces de Repositórios, etc.)
-│   │   └── impl/                  # Implementação dos Use Cases
-│   │
-│   ├── adapter/                   # Camada de Adaptadores
-│   │   ├── in/web/                # Adaptadores de Entrada (Controllers REST)
-│   │   │   ├── auth/              # AuthController, DTOs
-│   │   │   └── user/              # UserController, DTOs
-│   │   └── out/                   # Adaptadores de Saída
-│   │       ├── persistence/       # Adaptadores JPA (Entities, Repositories)
-│   │       └── security/          # JwtAdapter, PasswordEncoder
-│   │
-│   └── infrastructure/            # Camada de Infraestrutura
-│       ├── configuration/         # Configurações do Spring (Beans, Security)
-│       ├── security/              # Handlers customizados de segurança
-│       └── persistence/           # Seeders, inicializadores
+                   ┌─────────────────────────────────────────┐
+                   │                 ADAPTERS                │
+                   │  ┌───────────────────────────────────┐  │
+                   │  │              IN PORTS             │  │
+ ┌──────────┐      │  │  ┌─────────────────────────────┐  │  │
+ │  REST    ├─────┼──┼──►     USE CASES / SERVICE      │  │  │
+ │  CLIENT  │      │  │  │  ┌───────────────────────┐  │  │  │
+ └──────────┘      │  │  │  │     DOMAIN MODELS     │  │  │  │
+                   │  │  │  │   - Regras Puras      │  │  │  │
+ ┌──────────┐      │  │  │  │   - State Machine     │  │  │  │
+ │  CRON    ├─────┼──┼──►  └───────────────────────┘  │  │  │
+ │  JOBS    │      │  │  └─────────────────────────────┘  │  │
+ └──────────┘      │  └───────────────────────────────────┘  │
+                   │  ┌───────────────────────────────────┐  │
+                   │  │             OUT PORTS             │  │
+                   │  │  ┌─────────────────────────────┐  │  │
+                   │  │  │  - Repositories (JPA)      │  │  │
+                   │  │  │  - Object Storage (MinIO)   │  │  │
+                   │  │  │  - Gateway Asaas (PIX)      │  │  │
+                   │  │  │  - Email Client (Brevo)     │  │  │
+                   │  │  │  - Webhook n8n              │  │  │
+                   │  │  └──────────────┬──────────────┘  │  │
+                   │  └─────────────────┼─────────────────┘  │
+                   └────────────────────┼────────────────────┘
+                                        │
+                                        ▼
+                            ┌──────────────────────┐
+                            │ INFRASTRUCTURE (JPA, │
+                            │ MinIO, Brevo, Asaas) │
+                            └──────────────────────┘
+```
+
+*   **Domain (Domínio)**: Contém as entidades puras e enums de negócio (`br.com.maranatha.domain`). É desprovida de quaisquer anotações de frameworks (como `@Entity` ou `@Autowired`), garantindo independência tecnológica.
+*   **Application (Aplicação)**: Define os casos de uso do sistema (`br.com.maranatha.application`). Contém as interfaces de entrada (In Ports) consumidas pela web, as interfaces de saída (Out Ports) implementadas pelos adaptadores de infraestrutura e a lógica de orquestração dos fluxos.
+*   **Adapter (Adaptadores)**: Implementa as conexões externas à aplicação (`br.com.maranatha.adapter`). É dividida em adaptadores de entrada (`in` - controladores REST, listeners de filas, schedulers de cron) e adaptadores de saída (`out` - repositórios JPA, conexões S3, clients HTTP).
+*   **Infrastructure (Infraestrutura)**: Agrupa todas as configurações gerais gerenciadas pelo Spring Framework (`br.com.maranatha.infrastructure`), como definições de Beans, configurações do filtro de segurança (Web Security) e mapeamento de propriedades.
+
+---
+
+## Estrutura do Projeto
+
+A distribuição de arquivos segue estritamente a separação hexagonal por pacotes:
+
+```
+src/main/java/br/com/maranatha/
+├── domain/                            # Modelos puros e enums de regras de negócio
+│   └── model/                         # Entidades puras (User, Registration, Billing, etc.)
 │
-└── src/main/resources/
-    ├── application.yaml           # Configuração principal
-    ├── application-dev.yml        # Configuração de desenvolvimento
-    ├── application-prod.yml       # Configuração de produção
-    ├── db/migration/              # Scripts Flyway
-    └── keys/                      # Chaves RSA (público e privado)
-        ├── public_key.pem
-        └── private_key.pem
+├── application/                       # Casos de uso e portas de entrada/saída
+│   ├── impl/                          # Implementação lógica dos casos de uso (Use Cases)
+│   ├── port/                          # Definições de portas
+│   │   ├── in/                        # Interfaces chamadas pelos controladores REST
+│   │   └── out/                       # Interfaces para persistência e integrações externas
+│   └── utils/                         # Utilitários de criptografia e geradores de QR Code
+│
+├── adapter/                           # Adaptadores tecnológicos de entrada e saída
+│   ├── in/                            # Adaptadores de Entrada (Ingress)
+│   │   ├── asaas/                     # Webhooks do gateway Asaas
+│   │   ├── brevo/                     # Webhooks de eventos de e-mail da Brevo
+│   │   ├── scheduler/                 # Tarefas agendadas e rotinas cron em background
+│   │   └── web/                       # Controladores REST HTTP e Swagger docs
+│   └── out/                           # Adaptadores de Saída (Egress)
+│       ├── external/                  # Clientes WebClient (Asaas, Brevo, n8n)
+│       ├── persistence/               # Mapeamento de Entidades JPA e Repositórios JPA
+│       ├── security/                  # Implementações de criptografia e codificação
+│       └── storage/                   # Cliente e operações com o bucket MinIO (S3)
+│
+└── infrastructure/                    # Configurações do framework Spring e Beans
+    ├── configuration/                 # Declaração manual de Beans e configurações de rede
+    ├── exception/                     # Tratamento de exceções e mapeador de HTTP Status
+    └── security/                      # Filtros de autenticação, CORS e tratamento de acesso
 ```
-
-### Explicação das Camadas:
-
-- **Domain**: Contém as entidades de negócio puras (sem dependências externas)
-- **Application**: Lógica de aplicação (casos de uso), orquestra o domínio
-- **Adapter**: Adaptadores que conectam o mundo externo ao domínio
-  - **in/web**: Controllers REST que recebem requisições HTTP
-  - **out**: Implementações de repositórios, integrações externas
-- **Infrastructure**: Configurações do framework (Spring, Security, etc.)
 
 ---
 
-## ✅ Pré-requisitos
+## Segurança e Criptografia
 
-Antes de começar, certifique-se de ter instalado:
+### Autenticação JWT com Chaves RSA Assimétricas
 
-- ☑️ **Java 17+** ([Download](https://adoptium.net/))
-- ☑️ **Gradle 8.x** (ou use o wrapper `./gradlew`)
-- ☑️ **Docker & Docker Compose** ([Download](https://www.docker.com/))
-- ☑️ **OpenSSL** (para gerar chaves RSA)
+O sistema adota o fluxo stateless com **JWT (JSON Web Token)** assinado de maneira assimétrica com o algoritmo **RSA-256**.
+*   A assinatura dos tokens é executada utilizando a chave privada RSA (`private_key.pem`) de posse exclusiva do servidor de autenticação.
+*   A validação dos tokens é realizada pelo Resource Server com a chave pública correspondente (`public_key.pem`).
+*   As credenciais do usuário são hasheadas no banco de dados utilizando **BCrypt** com salt de alta complexidade.
+*   A invalidação de sessão é gerida por meio de um ciclo de vida estruturado com `accessToken` (tempo de expiração curto) e `refreshToken` persistido em banco de dados e rotacionado a cada requisição.
+
+### Assinatura e Prevenção de Ataques de Tempo em QR Codes
+
+Para garantir que os ingressos apresentados no check-in dos eventos não sejam forjados ou gerados maliciosamente, a API assina a combinação de dados do ingresso.
+
+1.  **Formato do Código**: O payload do QR Code gerado é composto no formato `{registrationId}.{signature}`.
+2.  **Geração do Hash**: A assinatura é um código HMAC-SHA256 gerado a partir do `registrationId` utilizando a chave privada secreta definida nas propriedades de segurança (`qr-code-secret`).
+3.  **Prevenção de Timing Attacks**: Na validação do check-in, o backend verifica se a assinatura é legítima. A comparação do hash enviado contra o esperado é executada em tempo constante usando a classe `MessageDigest.isEqual()`, eliminando qualquer vulnerabilidade de vazamento de informações baseado no tempo de resposta da CPU:
+
+```typescript
+public boolean isValid(String data, String signature) {
+    if (signature == null || signature.isBlank()) return false;
+
+    String expected = generateSignature(data);
+    byte[] expectedBytes = Base64.getUrlDecoder().decode(expected);
+    byte[] providedBytes;
+
+    try {
+        providedBytes = Base64.getUrlDecoder().decode(signature);
+    } catch (IllegalArgumentException ex) {
+        return false;
+    }
+
+    // Comparação segura em tempo constante (evita timing attacks)
+    return MessageDigest.isEqual(expectedBytes, providedBytes);
+}
+```
 
 ---
 
-## ⚙️ Configuração do Ambiente
+## Integrações e Adaptadores Externos
 
-### 5.1. Clonar o Repositório
+### Gateway de Pagamento Asaas (PIX e Reembolsos)
 
-```bash
-git clone https://github.com/MathCunha16/Igreja-Batista-Maranatha.git
-cd Igreja-Batista-Maranatha/Backend
+A aplicação utiliza o **Asaas** como gateway principal para gestão de transações via PIX.
+*   **Filtro de Erros Integrado**: O adaptador `AsaasConfig` registra um filtro HTTP reativo (`ExchangeFilterFunction`) que captura as respostas de erro `4xx` enviadas pelo Asaas, extrai o array de mensagens descritivas do JSON do gateway e as traduz em exceções de regras de negócios locais (`BusinessRuleException`), propagando a mensagem legível até o frontend.
+*   **Webhooks**: O endpoint `/api/v1/asaas/webhooks` é público (sem validação JWT) mas exige segurança através da validação obrigatória do token de acesso estático enviado pelo Asaas no cabeçalho `asaas-access-token` contra o segredo local do webhook.
+*   **Sincronização de Cadastro**: Ao cadastrar ou atualizar um perfil com CPF e telefone, a API cria ou sincroniza o cliente na API do Asaas e armazena o `asaas_customer_id` no banco de dados local.
+
+### E-mails Transacionais Brevo e Rastreabilidade de Envio
+
+Para envio de e-mails transacionais (como credenciais de acesso, ingressos em PDF e comprovantes de pagamento), a aplicação integra-se ao serviço **Brevo** utilizando Spring Mail.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant App as UseCase / Service
+    participant Outbox as DB (email_logs)
+    participant Worker as EmailLogScheduler (Cron)
+    participant Brevo as Provedor Brevo API
+    participant Webhook as Webhook Controller
+
+    App->>Outbox: Grava Email (status = PENDING) com Template e Variáveis
+    Note over Worker: Ativa a cada 5 minutos (Outbox Sweep)
+    Worker->>Outbox: Busca registros PENDING (max 3 tentativas)
+    Worker->>Outbox: Altera status para PROCESSING
+    Worker->>Brevo: Envia Email via SMTP com header X-Mailin-custom = UUID do Log
+    Brevo-->>Worker: Sucesso (Status 250)
+    Worker->>Outbox: Altera status para SENT
+    
+    Note over Brevo: Processa entrega ao destinatário (Entrega, Abertura, Bounce)
+    
+    Brevo->>Webhook: POST Webhook com evento e xMailinCustom (UUID)
+    Webhook->>Outbox: Atualiza status do log para DELIVERED / OPENED / BOUNCED
 ```
 
-### 5.2. Configurar PostgreSQL e MinIO
+*   **Rastreamento Unificado**: Cada e-mail disparado recebe o cabeçalho personalizado `X-Mailin-custom` com o identificador único (`UUID`) do log registrado no banco de dados do sistema.
+*   **Auditoria via Webhook**: A API do Brevo repassa o valor do cabeçalho original em todas as notificações de entrega encaminhadas de volta para o webhook da aplicação em `/api/v1/brevo/webhooks`. Desta forma, a API atualiza o status de entrega do e-mail no banco de dados local para `delivered`, `opened` ou `bounced`, dando controle total de auditoria aos administradores.
 
-O projeto já possui um arquivo `docker-compose.yml` configurado com **PostgreSQL** e **MinIO**.
+### Automação n8n e Processador Assíncrono de Mídia
 
-#### Subir os containers:
+O scraping e download das fotos de álbuns compartilhados do Google Photos são tarefas custosas e que envolvem complexidade de rede. O backend delega esse processamento para uma automação no **n8n**.
+*   Ao solicitar a importação do álbum público do Google Photos, a API dispara uma chamada via `WebClient` ao webhook do n8n contendo o `googlePhotosUrl`, o `albumId` e o `adminId` que requisitou a operação.
+*   A requisição é validada pelo n8n por meio do cabeçalho seguro `maranatha-api-token`.
+*   O fluxo no n8n processa, baixa e envia as fotos de volta para a API local (cadastrando as fotos no álbum correspondente).
+*   Durante a importação, o backend notifica o administrador em tempo real por meio de conexões SSE.
+
+---
+
+## Padrões de Resiliência e Agendamento
+
+### Transactional Outbox Pattern para E-mails
+
+A aplicação evita perdas de mensagens causadas por falhas de conectividade com a rede externa adotando o **Transactional Outbox Pattern**.
+*   Durante a execução de qualquer Use Case (como confirmação de inscrição), o e-mail não é enviado de imediato. Em vez disso, um registro contendo o destinatário, assunto, template HTML e as variáveis de renderização (em formato JSONB do Postgres) é persistido na tabela `email_logs` dentro da mesma transação de banco de dados do caso de uso.
+*   A classe `EmailLogScheduler` realiza varreduras agendadas no banco a cada 5 minutos (`fixedDelay = 300000`).
+*   Registros pendentes são selecionados e enviados em lotes. Se o serviço de e-mail estiver indisponível, a transação local do outbox falha e o e-mail permanece elegível para reenvio.
+*   Existe uma tolerância de até **3 tentativas** por mensagem antes que o status seja alterado permanentemente para `FAILED`.
+
+### Máquina de Estados Finita para Cobranças
+
+As inscrições e faturas do sistema são governadas por uma máquina de estados finita rigorosa. As transições de status são validadas de forma orientada a objetos diretamente no domínio enum `BillingStatus`, impedindo atualizações inconsistentes:
+
+```java
+public enum BillingStatus {
+    PENDING {
+        @Override
+        public boolean canTransitionTo(BillingStatus newStatus) {
+            return newStatus == PAID || newStatus == FAILED || newStatus == CANCELED;
+        }
+    },
+    PAID {
+        @Override
+        public boolean canTransitionTo(BillingStatus newStatus) {
+            return newStatus == REFUND_REQUESTED;
+        }
+    },
+    FAILED, REFUNDED, CANCELED // Estados finais
+    // ...
+}
+```
+
+### Processamento Consistente de Reembolsos com Eventos JTA
+
+As operações de estorno financeiro demandam alta consistência. Para evitar que falhas em chamadas de APIs externas deixem o banco de dados local dessincronizado ou corrompido, o cancelamento financeiro utiliza eventos de transação do Spring:
+
+```java
+@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+@Transactional(propagation = Propagation.REQUIRES_NEW)
+public void handleRefundEvent(UUID billingId) {
+    billingRepositoryPort.findById(billingId)
+            .ifPresent(this::tryRefund);
+}
+```
+
+*   O método anotado com `@TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)` aguarda o sucesso absoluto da transação de cancelamento local (gravação das intenções de estorno e atualização de auditoria).
+*   Apenas **após o commit** bem-sucedido no Postgres, a chamada HTTP de devolução de fundos ao gateway Asaas é realizada.
+*   Se a API externa falhar ou estiver instável, a transação do banco local está segura e uma rotina secundária periódica (`BillingRefundScheduler.processPendingRefunds`) retoma o processamento das faturas com status `REFUND_REQUESTED` automaticamente.
+
+---
+
+## Integração de Banco de Dados e Mapeamento JPA
+
+### Restrições e Constraints de Negócio
+
+Para prevenir inconsistências lógicas em concorrências concorrentes ou manipulações indevidas na API, a integridade é garantida no nível físico do banco de dados relacional:
+*   **ck_event_tickets_quantity_sold_range**: Check Constraint no PostgreSQL que impede que a quantidade de ingressos vendidos ultrapasse o limite máximo estabelecido pelo lote (`quantity_sold <= quantity_total`), evitando o problema de *overbooking* financeiro.
+*   **uk_registrations_user_event**: Unique Key composta que garante que um usuário (ou visitante) realize **no máximo uma inscrição por evento**, protegendo as estatísticas de vagas do sistema.
+
+### Mapeamento de Enums Nativos do PostgreSQL
+
+O projeto usa tipos enums nativos do banco de dados criados pelo Flyway (`CREATE TYPE "user_role" AS ENUM ('ADMIN', 'MEMBER')`). Para viabilizar a persistência dos tipos usando Hibernate de forma transparente (sem a necessidade de conversões pesadas no código de domínio), as entidades usam a diretiva `@ColumnTransformer` do Hibernate para forçar o casting em nível de query nativa JDBC:
+
+```java
+@Enumerated(EnumType.STRING)
+@Column(name = "role", nullable = false)
+@ColumnTransformer(write = "?::user_role") // Executa o cast nativo no banco
+private UserRole role;
+```
+
+---
+
+## Como Configurar e Executar o Projeto Localmente
+
+### Docker Compose
+
+Inicie as instâncias locais do banco de dados (PostgreSQL) e do serviço de arquivos (MinIO):
 
 ```bash
 docker-compose up -d
 ```
 
-Isso iniciará:
-- **PostgreSQL** na porta `5432`
-- **MinIO** nas portas `9000` (API) e `9001` (Console)
+### Geração de Chaves RSA
 
-#### Configurar o bucket no MinIO:
-
-1. Acesse o console do MinIO: [http://localhost:9001](http://localhost:9001)
-2. Faça login com as credenciais:
-   - **Usuário**: `admin`
-   - **Senha**: `password123`
-3. Crie um bucket chamado `maranatha-storage`
-4. (Opcional) Configure o bucket como público se quiser acesso direto às imagens
-
-#### Verificar se os containers estão rodando:
-
-```bash
-docker-compose ps
-```
-
-#### Parar os containers:
-
-```bash
-docker-compose down
-```
-
-#### Parar e remover volumes (CUIDADO - apaga os dados):
-
-```bash
-docker-compose down -v
-```
-
-### 5.3. Gerar Chaves RSA (PEM)
-
-O projeto utiliza **chaves RSA no formato PEM** para assinar e validar tokens JWT. Você precisa gerar um par de chaves (pública e privada).
-
-#### Passos para gerar as chaves:
-
-1. **Navegue até a pasta de resources**:
+A API necessita de um par de chaves RSA em formato PEM para assinar os tokens JWT. Gere as chaves no diretório de recursos da aplicação:
 
 ```bash
 cd src/main/resources
 mkdir -p keys
 cd keys
-```
 
-2. **Gere a chave privada RSA (2048 bits)**:
-
-```bash
+# Chave privada
 openssl genrsa -out private_key.pem 2048
-```
 
-3. **Extraia a chave pública correspondente**:
-
-```bash
+# Extração da chave pública correspondente
 openssl rsa -in private_key.pem -pubout -out public_key.pem
 ```
 
-4. **Verifique os arquivos criados**:
+*Nota: Certifique-se de manter os arquivos `.pem` sob proteção local e nunca comitá-los no controle de versão Git.*
 
-```bash
-ls -lh
-# Você deve ver:
-# private_key.pem (chave privada)
-# public_key.pem (chave pública)
-```
+### Variáveis de Ambiente
 
-⚠️ **IMPORTANTE**: 
-- **NUNCA** commite a chave privada (`private_key.pem`) no Git!
-- Adicione `src/main/resources/keys/*.pem` ao `.gitignore`
-- Em produção, use variáveis de ambiente ou um gerenciador de segredos (AWS Secrets Manager, Vault, etc.)
+Crie um arquivo `.env` na raiz da pasta `Backend/` e defina as chaves de configuração conforme o exemplo:
 
-#### Exemplo de `.gitignore` para as chaves:
-
-```gitignore
-# Chaves RSA (NÃO COMMITTAR)
-src/main/resources/keys/*.pem
-```
-
-### 5.4. Configurar Variáveis de Ambiente
-
-O projeto usa variáveis de ambiente para configurações sensíveis. Crie um arquivo `.env` na raiz do Backend (ou configure no sistema):
-
-```bash
-# Profile do Spring
+```env
 SPRING_PROFILES_ACTIVE=dev
 
-# Banco de Dados (PostgreSQL)
+# Conectividade do PostgreSQL
 DB_HOST=localhost
 DB_PORT=5432
 DB_NAME=maranatha_db
 DB_USERNAME=postgres
 DB_PASSWORD=postgres
 
-# MinIO (Object Storage)
+# Conectividade do MinIO
 MINIO_URL=http://localhost:9000
 MINIO_ACCESS_KEY=admin
 MINIO_SECRET_KEY=password123
 MINIO_BUCKET_NAME=maranatha-storage
 STORAGE_PUBLIC_URL=http://localhost:9000/maranatha-storage
 
-# JWT (Chaves RSA)
+# Caminho dos Segredos JWT
 JWT_PUBLIC_KEY_PATH=classpath:keys/public_key.pem
 JWT_PRIVATE_KEY_PATH=classpath:keys/private_key.pem
 
-# SonarQube (Análise de Código - Opcional)
-SONAR_TOKEN=seu_token_sonarqube
-SONAR_PORT=9000
+# SMTP do Brevo
+MAIL_HOST=smtp-relay.brevo.com
+MAIL_PORT=587
+MAIL_USER=seu_usuario_SMTP
+MAIL_KEY=sua_chave_SMTP
+BREVO_WEBHOOK_SECRET=token_secreto_brevo
+
+# Configurações do Gateway Asaas
+ASAAS_API_KEY=sua_api_key_asaas
+ASAAS_API_URL=https://sandbox.asaas.com/api/v3
+ASAAS_WEBHOOK_URL=http://localhost:8080/api/v1/asaas/webhooks
+ASAAS_WEBHOOK_SECRET=token_secreto_webhooks_asaas
+
+# Segredos Internos
+QR_CODE_SECRET=sua_chave_secreta_para_assinatura_de_ingressos
+JWT_RECOVERY_SECRET=sua_chave_secreta_para_tokens_de_recuperacao
+FRONTEND_URL=http://localhost:5173
+
+# Automação n8n
+N8N_WEBHOOK_URL=http://localhost:5678
+N8N_PHOTO_EXTRACTOR_SECRET=token_secreto_n8n
 ```
 
-Ou exporte as variáveis diretamente no terminal:
+### Executando a Aplicação
+
+Inicie o servidor local em modo de desenvolvimento usando o Gradle Wrapper:
 
 ```bash
-export SPRING_PROFILES_ACTIVE=dev
-export DB_HOST=localhost
-export DB_PORT=5432
-export DB_NAME=maranatha_db
-export DB_USERNAME=postgres
-export DB_PASSWORD=postgres
-export MINIO_URL=http://localhost:9000
-export MINIO_ACCESS_KEY=admin
-export MINIO_SECRET_KEY=password123
-export MINIO_BUCKET_NAME=maranatha-storage
-export STORAGE_PUBLIC_URL=http://localhost:9000/maranatha-storage
-```
-
----
-
-## 🚀 Como Executar o Projeto
-
-### Opção 1: Usando Gradle Wrapper (Recomendado)
-
-```bash
-# Compilar e executar
 ./gradlew bootRun
 ```
 
-### Opção 2: Usando Gradle instalado
+A API estará online em [http://localhost:8080](http://localhost:8080) e as rotas documentadas interativas estarão disponíveis na interface do Swagger UI em [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html).
 
-```bash
-gradle bootRun
-```
+### Executando Testes e Cobertura
 
-### Opção 3: Gerar JAR e executar
+O projeto utiliza **Testcontainers** para testes integrados. Certifique-se de que o motor do Docker está ativo em sua máquina antes de rodar os testes.
 
-```bash
-# Gerar o JAR
-./gradlew clean build -x test
-
-# Executar o JAR
-java -jar build/libs/api-igreja-batista-maranatha-0.0.1-SNAPSHOT.jar
-```
-
-A aplicação estará disponível em:
-
-- **API**: `http://localhost:8080`
-- **Swagger**: `http://localhost:8080/swagger-ui.html`
-
----
-
-## 🧪 Executar Testes
-
-O projeto possui **testes unitários e de integração** usando **Testcontainers** (PostgreSQL e MinIO rodando em containers Docker durante os testes).
-
-### Executar todos os testes:
+*   Executar todos os testes da aplicação:
 
 ```bash
 ./gradlew test
 ```
 
-### Executar com relatório de cobertura (JaCoCo):
+*   Executar testes gerando o relatório do JaCoCo:
 
 ```bash
 ./gradlew test jacocoTestReport
 ```
 
-O relatório estará disponível em `build/reports/jacoco/test/html/index.html`.
+*   Exibir o relatório HTML gerado pelo JaCoCo:
 
-### Executar apenas testes de integração:
-
-```bash
-./gradlew test --tests "*IT"
-```
-
-### Exemplos de testes no projeto:
-
-- **AuthControllerIT**: Testa login, refresh token, logout
-- **UserControllerIT**: Testa criação de usuário, upload de foto
-- **SecurityConfigIT**: Testa acesso não autorizado
-- **InfrastructureHealthIT**: Verifica se Postgres e MinIO estão rodando
-
----
-
-## 📂 Estrutura de Pastas
-
-```
-Backend/
-├── src/
-│   ├── main/
-│   │   ├── java/br/com/maranatha/
-│   │   │   ├── adapter/
-│   │   │   │   ├── in/web/             # Controllers REST
-│   │   │   │   │   ├── auth/           # AuthController, AuthApi
-│   │   │   │   │   ├── user/           # UserController, UserApi
-│   │   │   │   │   └── exception/      # GlobalExceptionHandler
-│   │   │   │   └── out/
-│   │   │   │       ├── persistence/    # JPA Repositories, Entities
-│   │   │   │       │   ├── user/       # UserEntity, UserRepository
-│   │   │   │       │   └── refreshtoken/
-│   │   │   │       └── security/       # JwtAdapter, PasswordEncoderAdapter
-│   │   │   ├── application/
-│   │   │   │   ├── impl/               # Implementação dos Use Cases
-│   │   │   │   │   ├── auth/           # LoginImpl, RefreshTokenImpl
-│   │   │   │   │   └── user/           # CreateUserImpl, GetUserSummaryImpl
-│   │   │   │   ├── port/in/            # Interfaces dos Use Cases
-│   │   │   │   └── port/out/           # Interfaces de Repositórios
-│   │   │   ├── domain/
-│   │   │   │   └── model/              # User, RefreshToken (Entidades de Domínio)
-│   │   │   └── infrastructure/
-│   │   │       ├── configuration/      # Beans, SecurityConfig, OpenApiConfig
-│   │   │       ├── security/           # CustomAuthenticationEntryPoint
-│   │   │       └── persistence/        # StorageSeeder
-│   │   └── resources/
-│   │       ├── application.yaml        # Configuração principal
-│   │       ├── application-dev.yml     # Profile de desenvolvimento
-│   │       ├── application-prod.yml    # Profile de produção
-│   │       ├── application-test.yml    # Profile de testes (gerado dinamicamente)
-│   │       ├── db/migration/           # Scripts Flyway (V1__create_users.sql, etc.)
-│   │       ├── keys/                   # Chaves RSA (PEM)
-│   │       │   ├── public_key.pem
-│   │       │   └── private_key.pem
-│   │       └── assets/                 # Imagens padrão (default-avatar.png)
-│   └── test/
-│       └── java/br/com/maranatha/
-│           ├── adapter/in/web/         # Testes de Controllers (IT)
-│           ├── application/impl/       # Testes de Use Cases
-│           └── infrastructure/         # BaseIntegrationTest, InfrastructureHealthIT
-├── build.gradle                        # Configuração do Gradle
-├── settings.gradle
-├── docker-compose.yml                  # Docker Compose para Postgres e MinIO
-└── README.md                           # Este arquivo
-```
-
----
-
-## 🔗 Endpoints Principais da API
-
-### 📌 Autenticação (`/api/v1/auth`)
-
-| Método | Endpoint | Descrição | Autenticação |
-|--------|----------|-----------|--------------|
-| `POST` | `/api/v1/auth/login` | Realiza login e retorna tokens (accessToken + refreshToken) | ❌ Pública |
-| `POST` | `/api/v1/auth/refresh-token` | Gera um novo accessToken usando um refreshToken válido | ❌ Pública |
-| `POST` | `/api/v1/auth/logout` | Invalida o refreshToken (logout) | ✅ Requer JWT |
-
-#### Exemplo de Login:
-
-```bash
-curl -X POST http://localhost:8080/api/v1/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{
-    "email": "usuario@exemplo.com",
-    "password": "senha123"
-  }'
-```
-
-**Resposta:**
-
-```json
-{
-  "accessToken": "eyJhbGciOiJSUzI1NiJ9...",
-  "expiresIn": 900,
-  "refreshToken": "f47ac10b-58cc-4372-a567-0e02b2c3d479"
-}
-```
-
-### 📌 Usuários (`/api/v1/users`)
-
-| Método | Endpoint | Descrição | Autenticação |
-|--------|----------|-----------|--------------|
-| `POST` | `/api/v1/users` | Cria um novo usuário (cadastro) | ❌ Pública |
-| `GET` | `/api/v1/users/me` | Retorna informações do usuário autenticado | ✅ Requer JWT |
-| `PATCH` | `/api/v1/users/{userId}/photo` | Faz upload da foto de perfil | ✅ Requer JWT |
-
-#### Exemplo de Criação de Usuário:
-
-```bash
-curl -X POST http://localhost:8080/api/v1/users \
-  -H "Content-Type: application/json" \
-  -d '{
-    "fullName": "João Silva",
-    "email": "joao@exemplo.com",
-    "password": "senha123"
-  }'
-```
-
-**Resposta:**
-
-```json
-{
-  "id": "123e4567-e89b-12d3-a456-426614174000",
-  "profileImageKey": "defaults/user-avatar.png"
-}
-```
-
-#### Exemplo de Upload de Foto de Perfil:
-
-```bash
-curl -X PATCH http://localhost:8080/api/v1/users/{userId}/photo \
-  -H "Authorization: Bearer {seu-access-token}" \
-  -F "file=@/caminho/para/foto.jpg"
-```
-
-**Resposta:**
-
-```json
-{
-  "profileImageUrl": "http://localhost:9000/maranatha-storage/users/{userId}/foto.jpg"
-}
-```
-
----
-
-## 📖 Documentação Swagger
-
-A documentação interativa da API está disponível via **Swagger UI**:
-
-- **URL**: [http://localhost:8080/swagger-ui.html](http://localhost:8080/swagger-ui.html)
-- **JSON**: [http://localhost:8080/v3/api-docs](http://localhost:8080/v3/api-docs)
-
-### Como testar endpoints no Swagger:
-
-1. Acesse o Swagger UI
-2. Faça login via endpoint `/api/v1/auth/login`
-3. Copie o `accessToken` retornado
-4. Clique em **Authorize** no topo da página
-5. Cole o token no formato: `Bearer {seu-token}`
-6. Teste os endpoints protegidos
-
-⚠️ **Em produção**, o Swagger é **desabilitado** (veja `application-prod.yml`).
-
----
-
-## 🗄 Migrações de Banco de Dados (Flyway)
-
-O projeto usa **Flyway** para versionamento do schema do banco de dados.
-
-### Scripts de migração:
-
-Os scripts estão em `src/main/resources/db/migration/` e seguem o padrão:
-
-```
-V{versao}__{descricao}.sql
-```
-
-Exemplos:
-
-- `V1__create_users_table.sql`
-- `V2__create_refresh_tokens_table.sql`
-- `V3__add_profile_image_column.sql`
-
-### Executar migrações manualmente:
-
-```bash
-./gradlew flywayMigrate
-```
-
-### Verificar status das migrações:
-
-```bash
-./gradlew flywayInfo
-```
-
-### Limpar banco (CUIDADO - apenas em dev):
-
-```bash
-./gradlew flywayClean
-```
-
----
-
-## 💾 Armazenamento de Arquivos (MinIO)
-
-O projeto usa **MinIO** como serviço de armazenamento de objetos (compatível com S3).
-
-### Configuração:
-
-- **Bucket**: `maranatha-storage`
-- **Imagem padrão**: `defaults/user-avatar.png` (criada automaticamente pelo `StorageSeeder`)
-
-### Como funciona:
-
-1. **StorageSeeder**: Na inicialização, verifica se o bucket existe e cria a imagem padrão
-2. **Upload de foto de perfil**: Salva em `users/{userId}/{filename}`
-3. **URL pública**: `http://localhost:9000/maranatha-storage/users/{userId}/foto.jpg`
-
-### Acessar console do MinIO:
-
-- **URL**: [http://localhost:9001](http://localhost:9001)
-- **Usuário**: `admin`
-- **Senha**: `password123`
-
----
-
-## 🎯 Boas Práticas e Padrões
-
-### ✅ Arquitetura Hexagonal
-
-- **Domínio isolado**: Sem dependências de frameworks
-- **Portas e Adaptadores**: Interfaces definem contratos
-- **Inversão de Dependência**: Aplicação não conhece infraestrutura
-
-### ✅ Segurança
-
-- **JWT com RSA-256**: Tokens assinados com chaves assimétricas
-- **Refresh Token**: Armazenado no banco com hash SHA-256
-- **BCrypt**: Senhas são hasheadas antes de salvar
-- **Stateless**: Sessões não são armazenadas no servidor
-
-### ✅ Testes
-
-- **Testcontainers**: Testes de integração com Postgres e MinIO reais
-- **MockMvc**: Testes de Controllers
-- **@SpringBootTest**: Testes com contexto completo do Spring
-
-### ✅ Documentação
-
-- **Swagger/OpenAPI**: Documentação automática
-- **DTOs separados**: Request/Response desacoplados do domínio
-- **Javadoc**: Comentários em classes críticas
-
-### ✅ Versionamento
-
-- **Flyway**: Migrations versionadas
-- **API versionada**: `/api/v1/...`
-
----
-
-## 📞 Suporte
-
-Para dúvidas ou problemas, entre em contato:
-- **Email**: matheuscunhaprado@proton.me
-- **Issues**: [GitHub Issues](https://github.com/MathCunha16/Igreja-Batista-Maranatha/issues)
-
----
-
-**Desenvolvido com ❤️ pela equipe de tecnologia da Igreja Batista Maranatha**
+O relatório de cobertura estará disponível no caminho `build/reports/jacoco/test/html/index.html`.
