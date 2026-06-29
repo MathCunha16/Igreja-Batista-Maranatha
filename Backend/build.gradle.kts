@@ -1,16 +1,16 @@
 plugins {
     java
-    id("org.springframework.boot") version "4.0.1"
+    id("org.springframework.boot") version "4.1.0"
     id("io.spring.dependency-management") version "1.1.7"
-    id("org.sonarqube") version "6.3.1.5724"
+    id("org.sonarqube") version "7.3.1.8318"
     id("jacoco")
 }
 
-val mapstructVersion = "1.5.5.Final" // MapStruct version
-val minIOVersion = "8.6.0" // MinIO version
-val testContainersVersion = "1.21.3" // TestContainers version
-val swaggerOpenAPIVersion = "2.8.5" // Swagger OpenAPI version
-val slugifyVersion = "3.0.7" // Slugify version
+val mapstructVersion = "1.6.3" // MapStruct version
+val minIOVersion = "9.0.3" // MinIO version
+val testContainersVersion = "2.0.5" // TestContainers version
+val swaggerOpenAPIVersion = "3.0.3" // Swagger OpenAPI version
+val slugifyVersion = "4.0.0" // Slugify version
 val zxingVersion = "3.5.4" // Zxing version
 val dotEnvVersion ="5.1.0" // DotEnv version
 
